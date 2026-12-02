@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PneumoVibe — Benban Solar Park Mission Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>PneumoVibe v2.0 — Benban Solar Park Mission Control</title>
 <style>
   :root{
     --obsidian:#0B132B; --panel:rgba(28,37,65,.78); --panel2:rgba(17,25,48,.88);
@@ -11,10 +11,11 @@
     --white:#FFFFFF; --dim:#9FB3C8; --line:rgba(0,240,255,.35);
   }
   *{box-sizing:border-box; margin:0; padding:0;}
-  html,body{width:100%;height:100%;overflow:hidden;background:var(--obsidian);
-    font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--white);}
-  #scene-container{position:fixed;inset:0;}
-  #scene-container canvas{display:block;}
+  html,body{width:100vw;height:100vh;height:100dvh;overflow:hidden;background:var(--obsidian);
+    font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--white);
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}
+  #scene-container{position:fixed;inset:0;width:100vw;height:100dvh;}
+  #scene-container canvas{display:block;touch-action:none;}
   #scene-container.thermal{filter:hue-rotate(210deg) saturate(2.2) contrast(1.15);}
   .mono{font-variant-numeric:tabular-nums;font-family:"Consolas","SF Mono",monospace;}
   .hud-panel{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -96,9 +97,9 @@
   #mode-banner{padding:5px 16px;font-size:13px;font-weight:800;letter-spacing:2px;}
   #mode-banner.auto{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 14px rgba(0,240,255,.5);}
   #mode-banner.manual{color:var(--gold);border-color:var(--gold);box-shadow:0 0 14px rgba(255,183,3,.5);}
-  #pilot-switch{position:absolute;top:150px;right:12px;display:flex;flex-direction:column;gap:6px;padding:9px;align-items:stretch;}
+  #pilot-switch{display:flex;flex-direction:column;gap:6px;padding:9px;align-items:stretch;}
   #pilot-switch .lbl{font-size:10px;color:var(--dim);letter-spacing:1px;text-align:center;}
-  #exit-pilot{position:absolute;top:150px;left:12px;padding:9px 13px;font-weight:700;}
+  #exit-pilot{padding:9px 13px;font-weight:700;}
   #reticle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:130px;height:130px;pointer-events:none;}
   #reticle .ring{position:absolute;inset:22px;border:2px solid rgba(0,240,255,.65);border-radius:50%;}
   #reticle .ring.locked{border-color:var(--emerald);box-shadow:0 0 16px rgba(0,230,118,.7);}
@@ -109,8 +110,7 @@
     transform-origin:center;pointer-events:none;}
   #horizon::before,#horizon::after{content:"";position:absolute;top:-7px;width:2px;height:16px;background:rgba(255,183,3,.85);}
   #horizon::before{left:26px;} #horizon::after{right:26px;}
-  .tele-stack{position:absolute;top:300px;width:228px;padding:11px 13px;font-size:12.5px;line-height:1.5;}
-  #tele-left{left:12px;} #tele-right{right:12px;}
+  .tele-stack{width:228px;padding:11px 13px;font-size:12.5px;line-height:1.5;}
   .tele-stack h3{font-size:10.5px;letter-spacing:2px;color:var(--cyan);margin-bottom:6px;border-bottom:1px solid var(--line);padding-bottom:4px;}
   .tele-row{display:flex;justify-content:space-between;gap:6px;}
   .tele-row .k{color:var(--dim);} .tele-row .v{font-weight:700;}
@@ -119,16 +119,85 @@
   .motor{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;color:var(--dim);}
   .motor .track{width:100%;height:34px;background:rgba(255,255,255,.10);border-radius:3px;display:flex;align-items:flex-end;overflow:hidden;}
   .motor .fill{width:100%;background:var(--cyan);transition:height .12s;}
-  #cam-pills{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:7px;}
-  #clean-toggles{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:7px;align-items:center;font-size:11px;}
-  #virtual-controls{position:absolute;bottom:14px;left:12px;display:none;grid-template-columns:repeat(3,44px);gap:5px;padding:7px;}
-  #virtual-controls button{height:40px;font-size:15px;user-select:none;-webkit-user-select:none;touch-action:none;}
-  @media (pointer:coarse){ #virtual-controls{display:grid;} }
+  #clean-toggles{display:flex;gap:6px;padding:7px;align-items:center;font-size:11px;flex-wrap:wrap;}
   #help-box{position:fixed;left:10px;bottom:12px;z-index:34;padding:8px 12px;font-size:11px;color:var(--dim);line-height:1.6;max-width:300px;}
   #help-box b{color:var(--cyan);}
   body.rtl #sidebar{left:auto;right:10px;}
   body.rtl #minimap-wrap{right:auto;left:10px;}
   body.rtl #weather{margin-left:0;margin-right:auto;}
+  /* ---------- V2: sidebar toggle tab + fleet FAB ---------- */
+  #sidebar-toggle{position:fixed;left:318px;top:196px;z-index:36;width:22px;height:52px;padding:0;
+    font-size:13px;border-radius:0 6px 6px 0;background:var(--panel);border:1px solid var(--line);color:var(--cyan);}
+  #sidebar-toggle.closed{left:0;}
+  body.rtl #sidebar-toggle{left:auto;right:318px;border-radius:6px 0 0 6px;}
+  body.rtl #sidebar-toggle.closed{right:0;}
+  #fleet-fab{position:fixed;left:12px;bottom:12px;z-index:44;display:none;padding:12px 16px;min-height:48px;
+    font-size:14px;font-weight:800;letter-spacing:.5px;border-radius:26px;background:rgba(0,240,255,.22);
+    border:1px solid var(--cyan);box-shadow:0 0 16px rgba(0,240,255,.45);}
+  body.touch #fleet-fab{display:block;}
+  body.fleet-open #fleet-fab{display:none;}
+  /* ---------- V2: pilot drawer / actions / badges ---------- */
+  #btn-drawer{position:absolute;top:150px;right:12px;padding:9px 12px;font-weight:700;z-index:6;}
+  #pilot-drawer{position:absolute;top:196px;right:12px;width:252px;max-height:calc(100dvh - 300px);overflow-y:auto;
+    padding:10px;display:none;flex-direction:column;gap:8px;z-index:6;}
+  #pilot-hud.drawer-open #pilot-drawer{display:flex;}
+  #pilot-drawer #pilot-switch{position:static;}
+  #pilot-drawer #clean-toggles{position:static;transform:none;}
+  .tele-stack{position:absolute;top:212px;display:none;z-index:6;}
+  #tele-left{left:12px;} #tele-right{right:12px;}
+  #pilot-hud.drawer-open .tele-stack{display:block;}
+  #manual-alt-badge{padding:4px 14px;font-size:11.5px;font-weight:800;letter-spacing:1.5px;color:#3a2a00;
+    background:var(--gold);border:1px solid #ffe08a;border-radius:12px;display:none;box-shadow:0 0 14px rgba(255,183,3,.6);}
+  #manual-alt-badge.on{display:block;}
+  #pilot-actions{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px;
+    padding:7px;align-items:center;max-width:96vw;flex-wrap:wrap;justify-content:center;z-index:6;}
+  #pilot-actions button{white-space:nowrap;}
+  #pilot-actions button.modepill{font-size:13px;font-weight:800;letter-spacing:.5px;}
+  body.touch #pilot-actions button{min-height:48px;padding:10px 13px;font-size:13px;}
+  #clean-pulse{position:absolute;bottom:76px;left:50%;transform:translateX(-50%);padding:7px 18px;
+    font-size:13px;font-weight:800;letter-spacing:1px;color:var(--emerald);display:none;white-space:nowrap;
+    border-color:rgba(0,230,118,.6);}
+  #clean-pulse.on{display:block;animation:cleanPulse 1s ease-in-out infinite alternate;}
+  @keyframes cleanPulse{from{box-shadow:0 0 6px rgba(0,230,118,.25)}to{box-shadow:0 0 20px rgba(0,230,118,.75)}}
+  /* ---------- V2: dual virtual thumbsticks ---------- */
+  .stick{position:absolute;bottom:104px;width:126px;height:126px;border-radius:50%;z-index:6;display:none;
+    border:2px solid rgba(0,240,255,.55);background:radial-gradient(circle,rgba(0,240,255,.06) 0%,rgba(0,240,255,.16) 78%,rgba(0,240,255,.05) 100%);
+    box-shadow:0 0 18px rgba(0,240,255,.25), inset 0 0 24px rgba(0,240,255,.12);touch-action:none;}
+  body.touch #pilot-hud.on .stick{display:block;}
+  #stick-left{left:16px;}
+  #stick-right{right:16px;border-color:rgba(255,183,3,.6);box-shadow:0 0 18px rgba(255,183,3,.25), inset 0 0 24px rgba(255,183,3,.12);}
+  .stick-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;
+    transform:translate(-50%,-50%);background:rgba(0,240,255,.32);border:2px solid rgba(0,240,255,.8);
+    box-shadow:0 0 12px rgba(0,240,255,.5);pointer-events:none;}
+  #stick-right .stick-knob{background:rgba(255,183,3,.32);border-color:rgba(255,183,3,.85);box-shadow:0 0 12px rgba(255,183,3,.5);}
+  .stick-label{position:absolute;left:0;right:0;bottom:-22px;text-align:center;font-size:10px;letter-spacing:1px;color:var(--dim);pointer-events:none;}
+  /* ---------- V2: minimap collapse + showcase ---------- */
+  #minimap-wrap .mm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  #minimap-wrap.collapsed #minimap{display:none;}
+  #minimap-toggle{padding:1px 8px;font-size:11px;}
+  body.showcase #sidebar,body.showcase #sidebar-toggle,body.showcase #help-box,body.showcase #minimap-wrap,
+  body.showcase #metrics-row,body.showcase #controls-row,body.showcase #fleet-fab{display:none!important;}
+  .drone-card .b-enter{box-shadow:0 0 10px rgba(0,240,255,.55);animation:enterGlow 1.6s ease-in-out infinite alternate;}
+  @keyframes enterGlow{from{box-shadow:0 0 5px rgba(0,240,255,.35)}to{box-shadow:0 0 16px rgba(0,240,255,.8)}}
+  .dot{width:9px;height:9px;border-radius:50%;background:#3d5a80;flex:none;box-shadow:0 0 6px rgba(255,255,255,.25);}
+  /* ---------- V2: mobile layout ---------- */
+  @media (max-width:860px){
+    #metrics-row{flex-wrap:nowrap;overflow-x:auto;}
+    .metric{min-width:104px;padding:5px 8px;} .metric .val{font-size:15px;}
+    #controls-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}
+    #controls-row::-webkit-scrollbar{display:none;}
+    #controls-row button{white-space:nowrap;}
+    #title-row h1{font-size:13px;} #weather{display:none;}
+    #sidebar{left:0;right:0;top:auto;bottom:0;width:auto;max-height:56dvh;border-radius:14px 14px 0 0;
+      transform:translateY(0);transition:transform .4s ease,opacity .4s;}
+    #sidebar.hidden{transform:translateY(112%);opacity:0;}
+    #sidebar-toggle{display:none;}
+    #help-box{display:none;}
+    #minimap-wrap{transform:scale(.78);transform-origin:bottom right;}
+    .stick{bottom:118px;width:112px;height:112px;}
+    #pilot-actions{bottom:8px;}
+    #clean-pulse{bottom:120px;font-size:11.5px;}
+  }
   #loading{position:fixed;inset:0;z-index:100;background:var(--obsidian);display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:14px;font-size:15px;letter-spacing:2px;color:var(--cyan);}
   #loading .spin{width:44px;height:44px;border:3px solid rgba(0,240,255,.25);border-top-color:var(--cyan);border-radius:50%;animation:sp 1s linear infinite;}
@@ -142,7 +211,7 @@
 <!-- ================= FLEET MISSION CONTROL ================= -->
 <div id="topbar">
   <div id="title-row" class="hud-panel">
-    <h1>☀ PNEUMOVIBE MISSION CONTROL v2.4</h1>
+    <h1>☀ PNEUMOVIBE MISSION CONTROL v2.0</h1>
     <span class="sub" data-i18n="subtitle">BENBAN SOLAR PARK — SECTOR 4 · ASWAN, EGYPT</span>
     <span id="weather" class="mono">🌡 <b>38°C</b> · <span data-i18n="wind">Wind</span>: <b id="wind-val">14 km/h NW</b> · <span id="clock" class="mono">--:--:--</span></span>
   </div>
@@ -150,8 +219,6 @@
     <div class="metric hud-panel"><div class="lbl" data-i18n="m_clean">Farm Cleanliness</div><div class="val mono" id="m-clean">--%</div></div>
     <div class="metric hud-panel"><div class="lbl" data-i18n="m_power">Power Restored</div><div class="val green mono" id="m-power">+0.00 MW</div></div>
     <div class="metric hud-panel"><div class="lbl" data-i18n="m_water">Water Saved Today</div><div class="val mono" id="m-water">0 L</div></div>
-    <div class="metric hud-panel"><div class="lbl" data-i18n="m_rev">Revenue Recovered</div><div class="val gold mono" id="m-rev">$0</div></div>
-    <div class="metric hud-panel"><div class="lbl" data-i18n="m_safety">Panel Safety</div><div class="val green" style="font-size:13px;padding-top:5px;">0.0 kg CONTACT · ZERO MICRO-CRACKS</div></div>
   </div>
   <div id="controls-row" class="hud-panel">
     <button id="btn-dispatch" class="primary">🚀 <span data-i18n="dispatch">DISPATCH ALL</span></button>
@@ -165,6 +232,9 @@
     <button class="speed-btn" data-speed="2">2x</button>
     <button class="speed-btn" data-speed="3">3x</button>
     <span class="sep"></span>
+    <button id="btn-showcase" class="gold">🎬 SHOWCASE</button>
+    <button id="btn-quality" class="active">HD</button>
+    <button id="btn-touch">📱 TOUCH HUD</button>
     <button id="btn-audio">🔊 <span data-i18n="audio">AUDIO</span></button>
     <button id="btn-lang">EN / عربي</button>
   </div>
@@ -179,8 +249,11 @@
   </div>
 </div>
 
+<button id="sidebar-toggle" title="Collapse fleet panel">◀</button>
+<button id="fleet-fab">🚁 FLEET (4)</button>
+
 <div id="minimap-wrap" class="hud-panel">
-  <div class="lbl" data-i18n="minimap">TACTICAL MAP — SECTOR 4</div>
+  <div class="mm-head"><div class="lbl" data-i18n="minimap">TACTICAL MAP — SECTOR 4</div><button id="minimap-toggle">▾</button></div>
   <canvas id="minimap" width="232" height="232"></canvas>
 </div>
 
@@ -196,24 +269,30 @@
 
 <!-- ================= PILOT HUD ================= -->
 <div id="pilot-hud">
-  <button id="exit-pilot" class="hud-panel">← <span data-i18n="exit">FLEET COMMAND [ESC]</span></button>
   <div id="pilot-top">
     <div id="compass" class="hud-panel mono">HDG 000°</div>
     <div id="mode-banner" class="hud-panel auto">AUTO-PILOT ACTIVE</div>
+    <div id="manual-alt-badge">MANUAL ALTITUDE</div>
   </div>
-  <div id="pilot-switch" class="hud-panel">
-    <div class="lbl" data-i18n="switch">SWITCH DRONE</div>
-    <button class="switch-btn" data-drone="0">DR-01</button>
-    <button class="switch-btn" data-drone="1">DR-02</button>
-    <button class="switch-btn" data-drone="2">DR-03</button>
-    <button class="switch-btn" data-drone="3">DR-04</button>
-    <div class="lbl" data-i18n="camera">CAMERA [C]</div>
-    <button class="cam-btn active" data-cam="chase">CHASE</button>
-    <button class="cam-btn" data-cam="fpv">FPV</button>
-    <button class="cam-btn" data-cam="orbit">INSPECT</button>
-    <button id="btn-autopilot" class="primary">🤖 AUTO-PILOT [P]</button>
-    <button id="btn-thermal" class="gold">🌡 THERMAL [T]</button>
+  <button id="btn-drawer" class="hud-panel">⚙</button>
+  <div id="pilot-drawer" class="hud-panel">
+    <div id="pilot-switch">
+      <div class="lbl" data-i18n="switch">SWITCH DRONE</div>
+      <button class="switch-btn" data-drone="0">DR-01</button>
+      <button class="switch-btn" data-drone="1">DR-02</button>
+      <button class="switch-btn" data-drone="2">DR-03</button>
+      <button class="switch-btn" data-drone="3">DR-04</button>
+      <div class="lbl" data-i18n="camera">CAMERA [C]</div>
+      <button class="cam-btn active" data-cam="chase">CHASE</button>
+      <button class="cam-btn" data-cam="fpv">FPV</button>
+      <button class="cam-btn" data-cam="orbit">INSPECT</button>
+    </div>
+  <div id="clean-toggles" class="hud-panel">
+    <button id="tg-both" class="primary">🧹 DUAL CLEAN [F]</button>
+    <button id="tg-air" class="active">💨 AIR KNIFE</button>
+    <button id="tg-ultra" class="active">〰 ULTRASONIC</button>
   </div>
+  </div><!-- /pilot-drawer -->
   <div id="reticle"><div class="cross-h"></div><div class="cross-v"></div><div class="ring" id="reticle-ring"></div></div>
   <div id="horizon"></div>
   <div id="tele-left" class="tele-stack hud-panel">
@@ -243,17 +322,17 @@
     <div class="tele-row"><span class="k" data-i18n="t_opt">OPTICAL TRANSMITTANCE</span><span class="v mono" id="t-opt">74.2%</span></div>
     <div class="tele-row"><span class="k" data-i18n="t_hot">HOTSPOTS LOGGED</span><span class="v mono warn" id="t-hot">0 / 5</span></div>
   </div>
-  <div id="clean-toggles" class="hud-panel">
-    <button id="tg-both" class="primary">🧹 DUAL CLEAN [F]</button>
-    <button id="tg-air" class="active">💨 AIR KNIFE</button>
-    <button id="tg-ultra" class="active">〰 ULTRASONIC</button>
-    <button id="tg-lidar" class="active">📡 LiDAR LOCK</button>
+  <div id="clean-pulse" class="hud-panel mono">+CLEANING ACTIVE</div>
+  <div id="pilot-actions" class="hud-panel">
+    <button id="btn-autopilot" class="primary modepill">🤖 AUTO-PILOT</button>
+    <button id="btn-clean-toggle">💨 CLEAN ON</button>
+    <button id="btn-lidar-snap" class="active">🔒 15cm LiDAR</button>
+    <button id="btn-cam-cycle">📷 CAM</button>
+    <button id="btn-thermal" class="gold">🌡 FLIR</button>
+    <button id="exit-pilot">← <span data-i18n="exit">FLEET</span></button>
   </div>
-  <div id="virtual-controls" class="hud-panel">
-    <button data-k="KeyQ">⟲</button><button data-k="KeyW">▲</button><button data-k="KeyE">⟳</button>
-    <button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button>
-    <button data-k="ShiftLeft">⬇</button><button data-k="KeyF">🧹</button><button data-k="Space">⬆</button>
-  </div>
+  <div id="stick-left" class="stick"><div class="stick-knob"></div><div class="stick-label">MOVE · STRAFE</div></div>
+  <div id="stick-right" class="stick"><div class="stick-knob"></div><div class="stick-label">▲▼ ALT · ⟲⟳ YAW</div></div>
 </div>
 
 <script type="importmap">
@@ -286,7 +365,7 @@ const I18N = {
     m_power:'Power Restored', m_water:'Water Saved Today', m_rev:'Revenue Recovered', m_safety:'Panel Safety',
     dispatch:'DISPATCH ALL', pauseall:'PAUSE ALL', rthall:'ALL RTH', storm:'KHAMASEEN STORM', resoil:'RE-SOIL PANELS',
     audio:'AUDIO', fleet:'◈ LIVE FLEET ROSTER', minimap:'TACTICAL MAP — SECTOR 4', help_t:'CONTROLS',
-    help_body:'Orbit: drag · Zoom: wheel · Click a drone to select it, then ENTER DRONE to fly it. Keys in Pilot mode: W A S D move · Q/E yaw · Space/Shift up/down · F cleaning · C camera · P auto-pilot · T thermal · ESC exit.',
+    help_body:'Orbit: drag · Zoom: wheel · Tap a drone, then ENTER to fly it. Pilot keys: W A S D move · Q/E yaw · Space ascend · Shift/Z/Ctrl descend · L snap LiDAR 15cm · F clean · C camera · P auto-pilot · T thermal · ESC exit. Touch: dual thumbsticks.',
     exit:'FLEET COMMAND [ESC]', switch:'SWITCH DRONE', camera:'CAMERA [C]', tele_flight:'FLIGHT TELEMETRY',
     t_speed:'GROUND SPEED', t_alt:'ALTITUDE AGL', t_lidar:'LiDAR STANDOFF', t_lock:'LiDAR 15cm LOCK',
     t_recoil:'RECOIL VECTORING', tele_sys:'CLEANING SYSTEMS', t_batt:'BATTERY (6S LiPo)', t_volt:'VOLTAGE',
@@ -439,6 +518,105 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(420,32,18), new THREE.Shader
 }));
 scene.add(sky);
 
+/* Terrain height field — mirrors the displaced ground geometry exactly */
+function terrainHeightAt(x,z){
+  const d = Math.max(Math.abs(x+4), Math.abs(z));
+  const flat = THREE.MathUtils.smoothstep(d, 52, 110);
+  return (Math.sin(x*.045)*Math.cos(z*.05)*2.4 + Math.sin(x*.013+2.0)*Math.cos(z*.017)*4.2) * flat;
+}
+
+/* ---------- V2: Procedural PBR environment (PMREMGenerator) ---------- */
+{
+  const envScene = new THREE.Scene();
+  const envSky = new THREE.Mesh(new THREE.SphereGeometry(50,32,16), new THREE.ShaderMaterial({
+    side:THREE.BackSide,
+    vertexShader:`varying vec3 vW; void main(){ vW=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`varying vec3 vW;
+      void main(){ float h=clamp(vW.y,-1.0,1.0);
+        vec3 col=mix(vec3(0.95,0.78,0.52), vec3(0.62,0.80,0.95), smoothstep(-0.08,0.30,h));
+        col=mix(col, vec3(0.16,0.38,0.78), smoothstep(0.25,0.9,h));
+        if(h<0.0) col=mix(col, vec3(0.85,0.62,0.34), smoothstep(0.0,-0.5,h));
+        vec3 sd=normalize(vec3(0.55,0.62,0.26));
+        float s=max(dot(normalize(vW),sd),0.0);
+        col+=vec3(1.0,0.9,0.7)*pow(s,350.0)*22.0 + vec3(1.0,0.8,0.5)*pow(s,18.0)*1.1;
+        gl_FragColor=vec4(col,1.0); }`
+  }));
+  envScene.add(envSky);
+  const envGround = new THREE.Mesh(new THREE.CircleGeometry(48,24),
+    new THREE.MeshBasicMaterial({ color:0xd9a960 }));
+  envGround.rotation.x = -Math.PI/2; envGround.position.y = -2; envScene.add(envGround);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envRT = pmrem.fromScene(envScene, 0.035);
+  scene.environment = envRT.texture;
+  pmrem.dispose();
+}
+
+/* ---------- V2: Solar lens flare / halo + horizon glow ---------- */
+function glowTexture(inner, outer){
+  const c = makeCanvas(256,256), x = c.getContext('2d');
+  const g = x.createRadialGradient(128,128,0,128,128,128);
+  g.addColorStop(0,inner); g.addColorStop(.35,outer); g.addColorStop(1,'rgba(255,180,60,0)');
+  x.fillStyle = g; x.fillRect(0,0,256,256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const SUN_DIR = new THREE.Vector3(60,72,28).normalize();
+const flareGroup = new THREE.Group();
+{
+  const flare = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTexture('rgba(255,255,240,1)','rgba(255,205,110,.55)'),
+    blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:.95 }));
+  flare.position.copy(SUN_DIR).multiplyScalar(390); flare.scale.setScalar(150); flareGroup.add(flare);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTexture('rgba(255,240,200,.0)','rgba(255,215,130,.35)'),
+    blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:.8 }));
+  halo.position.copy(SUN_DIR).multiplyScalar(388); halo.scale.setScalar(330); flareGroup.add(halo);
+  const horizonGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTexture('rgba(255,205,120,.5)','rgba(255,180,80,.18)'),
+    blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:.55 }));
+  horizonGlow.position.set(SUN_DIR.x*380, 14, SUN_DIR.z*380); horizonGlow.scale.set(420,90,1); flareGroup.add(horizonGlow);
+}
+scene.add(flareGroup);
+
+/* ---------- V2: Distant layered mountain ridges + rolling dunes ---------- */
+{
+  const ridgeMat = new THREE.MeshStandardMaterial({ color:0xb98d54, roughness:1, metalness:0, flatShading:true });
+  const ridgeMat2 = new THREE.MeshStandardMaterial({ color:0x9a7443, roughness:1, metalness:0, flatShading:true });
+  for(let i=0;i<16;i++){
+    const a = (i/16)*Math.PI*2 + Math.sin(i*7.3)*.14;
+    const dist = 285 + (Math.sin(i*3.7)*.5+.5)*85;
+    const h = 20 + (Math.sin(i*5.1)*.5+.5)*30;
+    const w = 90 + (Math.sin(i*2.9)*.5+.5)*90;
+    const ridge = new THREE.Mesh(new THREE.ConeGeometry(w, h, 5), i%2? ridgeMat : ridgeMat2);
+    ridge.position.set(Math.cos(a)*dist, h*.28, Math.sin(a)*dist);
+    ridge.scale.z = .38; ridge.rotation.y = a + .6; scene.add(ridge);
+  }
+  const duneMat = new THREE.MeshStandardMaterial({ color:0xdbaf6b, roughness:1, metalness:0 });
+  for(let i=0;i<12;i++){
+    const a = (i/12)*Math.PI*2 + .3 + Math.sin(i*4.3)*.2;
+    const dist = 150 + (Math.sin(i*6.1)*.5+.5)*55;
+    const dune = new THREE.Mesh(new THREE.SphereGeometry(1,20,12), duneMat);
+    dune.scale.set(34+(i%4)*9, 4.5+(i%3)*1.8, 13+(i%5)*2.4);
+    dune.position.set(Math.cos(a)*dist, -.6, Math.sin(a)*dist);
+    dune.rotation.y = a; dune.receiveShadow = true; scene.add(dune);
+  }
+}
+
+/* ---------- V2: Ambient floating dust motes ---------- */
+const MOTE_N = 380;
+const moteGeo = new THREE.BufferGeometry();
+const motePos = new Float32Array(MOTE_N*3);
+for(let i=0;i<MOTE_N;i++){ motePos[i*3]=Math.random()*170-85; motePos[i*3+1]=Math.random()*26+.4; motePos[i*3+2]=Math.random()*150-75; }
+moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos,3));
+const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ color:0xffe2ae, size:.22, transparent:true, opacity:.5, depthWrite:false }));
+motes.frustumCulled = false; scene.add(motes);
+function updateMotes(dt, time){
+  for(let i=0;i<MOTE_N;i++){
+    motePos[i*3]   += Math.sin(time*.35 + i)*.14*dt*3 + dt*.55;
+    motePos[i*3+1] += Math.sin(time*.5 + i*1.7)*.05*dt*3;
+    motePos[i*3+2] += Math.cos(time*.28 + i*.6)*.12*dt*3;
+    if(motePos[i*3] > 88) motePos[i*3] = -88;
+    if(motePos[i*3+1] < .2) motePos[i*3+1] = .2; if(motePos[i*3+1] > 27) motePos[i*3+1] = 27;
+  }
+  moteGeo.attributes.position.needsUpdate = true;
+}
+
 /* ---------------- Terrain ---------------- */
 {
   const geo = new THREE.PlaneGeometry(400,400,110,110); geo.rotateX(-Math.PI/2);
@@ -471,9 +649,14 @@ class SolarRow {
     this.cx = ROW_X;
     /* --- canvases --- */
     this.base = makeCanvas(1024,256); this.dust = makeCanvas(1024,256); this.disp = makeCanvas(1024,256);
+    /* V2: roughness canvas — white = chalky matte dust, dark = polished mirror glass.
+       Painted in lock-step with the dust canvas so material response tracks cleaning. */
+    this.roughC = makeCanvas(512,128);
+    const rx = this.roughC.getContext('2d'); rx.fillStyle = '#2e2e2e'; rx.fillRect(0,0,512,128);
     this.drawBase(); this.soil(1);
     this.tex = new THREE.CanvasTexture(this.disp); this.tex.colorSpace = THREE.SRGBColorSpace;
     this.tex.anisotropy = 4;
+    this.roughTex = new THREE.CanvasTexture(this.roughC);
     /* --- cleanliness grid (fast accounting, no getImageData) --- */
     this.grid = new Float32Array(GRID_X*GRID_Y);
     this.resetGrid();
@@ -481,7 +664,7 @@ class SolarRow {
     this.group = new THREE.Group();
     const steel = new THREE.MeshStandardMaterial({ color:0x8f9aa6, roughness:.45, metalness:.85 });
     const darkSteel = new THREE.MeshStandardMaterial({ color:0x59636e, roughness:.55, metalness:.8 });
-    this.mat = new THREE.MeshStandardMaterial({ map:this.tex, roughness:.32, metalness:.55 });
+    this.mat = new THREE.MeshStandardMaterial({ map:this.tex, roughnessMap:this.roughTex, roughness:1.0, metalness:.68, envMapIntensity:1.25 });
     const panel = new THREE.Mesh(new THREE.BoxGeometry(ROW_LEN,.14,ROW_WID), this.mat);
     panel.position.set(0,0,0); panel.castShadow = true; panel.receiveShadow = true;
     const tiltG = new THREE.Group();
@@ -540,8 +723,9 @@ class SolarRow {
   }
   soil(full){
     const x = this.dust.getContext('2d'), W=1024, H=256;
-    x.globalCompositeOperation = 'source-over';
-    if(full) x.clearRect(0,0,W,H);
+    const rx = this.roughC.getContext('2d');
+    x.globalCompositeOperation = 'source-over'; rx.globalCompositeOperation = 'source-over';
+    if(full){ x.clearRect(0,0,W,H); rx.fillStyle = '#2e2e2e'; rx.fillRect(0,0,512,128); }
     const n = full? 2600 : 260;
     for(let i=0;i<n;i++){
       const px = Math.random()*W, py = Math.random()*H, r = 4+Math.random()*26;
@@ -549,7 +733,11 @@ class SolarRow {
       const a = .25+Math.random()*.55;
       g.addColorStop(0,`rgba(196,152,84,${a})`); g.addColorStop(.7,`rgba(178,134,70,${a*.75})`); g.addColorStop(1,'rgba(170,128,66,0)');
       x.fillStyle = g; x.beginPath(); x.arc(px,py,r,0,7); x.fill();
+      const rg = rx.createRadialGradient(px/2,py/2,0,px/2,py/2,r/2);
+      rg.addColorStop(0,`rgba(242,242,242,${Math.min(1,a+.25)})`); rg.addColorStop(1,'rgba(242,242,242,0)');
+      rx.fillStyle = rg; rx.beginPath(); rx.arc(px/2,py/2,r/2,0,7); rx.fill();
     }
+    if(this.roughTex) this.roughTex.needsUpdate = true;
     x.fillStyle = 'rgba(160,118,58,.20)';
     for(let i=0;i<40;i++){ const py = Math.random()*H; x.fillRect(0,py,W,1+Math.random()*3); }
     this.composite();
@@ -587,6 +775,12 @@ class SolarRow {
     g.addColorStop(0,`rgba(0,0,0,${strength})`); g.addColorStop(.65,`rgba(0,0,0,${strength*.6})`); g.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px,py,pr,0,7); ctx.fill();
     ctx.globalCompositeOperation = 'source-over';
+    /* V2: polish the same spot on the roughness canvas -> mirror glass */
+    const rx = this.roughC.getContext('2d');
+    const rg = rx.createRadialGradient(px/2,py/2,0,px/2,py/2,pr/2);
+    rg.addColorStop(0,`rgba(24,24,24,${strength})`); rg.addColorStop(.65,`rgba(24,24,24,${strength*.6})`); rg.addColorStop(1,'rgba(24,24,24,0)');
+    rx.fillStyle = rg; rx.beginPath(); rx.arc(px/2,py/2,pr/2,0,7); rx.fill();
+    if(this.roughTex) this.roughTex.needsUpdate = true;
     this.composite();
     const gx = Math.floor(u*GRID_X), gy = Math.floor(v*GRID_Y);
     const gr = Math.max(1, Math.round(radiusM/ROW_LEN*GRID_X));
@@ -612,6 +806,11 @@ class SolarRow {
     const g = x.createRadialGradient(px,py,0,px,py,r);
     g.addColorStop(0,'rgba(196,152,84,.55)'); g.addColorStop(1,'rgba(170,128,66,0)');
     x.fillStyle = g; x.beginPath(); x.arc(px,py,r,0,7); x.fill();
+    const rx = this.roughC.getContext('2d');
+    const rg = rx.createRadialGradient(px/2,py/2,0,px/2,py/2,r/2);
+    rg.addColorStop(0,'rgba(242,242,242,.6)'); rg.addColorStop(1,'rgba(242,242,242,0)');
+    rx.fillStyle = rg; rx.beginPath(); rx.arc(px/2,py/2,r/2,0,7); rx.fill();
+    if(this.roughTex) this.roughTex.needsUpdate = true;
     this.composite();
   }
 }
@@ -638,6 +837,7 @@ const hotspots = [];
    ================================================================ */
 const DOCK_POS = new THREE.Vector3(38, 0, 0);
 const pads = [];
+const dockLEDs = [];
 {
   const metal = new THREE.MeshStandardMaterial({ color:0x707a86, roughness:.4, metalness:.85 });
   const darkMetal = new THREE.MeshStandardMaterial({ color:0x39424d, roughness:.5, metalness:.8 });
@@ -660,13 +860,17 @@ const pads = [];
     const ringMat = new THREE.MeshBasicMaterial({ color:0x00F0FF });
     const ring = new THREE.Mesh(new THREE.TorusGeometry(1.85,.05,8,44), ringMat);
     ring.rotation.x = Math.PI/2; ring.position.y = .1; g.add(ring);
+    /* V2: animated charge progress ring (gold arc segment orbiting the pad) */
+    const progMat = new THREE.MeshBasicMaterial({ color:0xFFB703, transparent:true, opacity:.3 });
+    const prog = new THREE.Mesh(new THREE.TorusGeometry(1.55,.045,8,40,Math.PI*1.25), progMat);
+    prog.rotation.x = Math.PI/2; prog.position.y = .12; g.add(prog);
     const hMat = new THREE.MeshBasicMaterial({ color:0x00F0FF });
     const h = new THREE.Mesh(new THREE.PlaneGeometry(1.1,.22), hMat);
     h.rotation.x = -Math.PI/2; h.position.y = .1; g.add(h);
     const hv = new THREE.Mesh(new THREE.PlaneGeometry(.22,1.1), hMat);
     hv.rotation.x = -Math.PI/2; hv.position.y = .1; g.add(hv);
     scene.add(g);
-    pads.push({ pos:new THREE.Vector3(DOCK_POS.x+ox, 2.35, DOCK_POS.z+oz), ringMat, ring, group:g });
+    pads.push({ pos:new THREE.Vector3(DOCK_POS.x+ox, 2.35, DOCK_POS.z+oz), ringMat, ring, prog, progMat, group:g });
   });
   /* PV canopy on poles */
   const canopyMat = new THREE.MeshStandardMaterial({ map:canopyTexture(), roughness:.3, metalness:.5 });
@@ -688,7 +892,7 @@ const pads = [];
       vent.position.set(0, .55+v*.24, .79); cab.add(vent);
     }
     const led = new THREE.Mesh(new THREE.SphereGeometry(.09,8,8), new THREE.MeshBasicMaterial({ color:0x00E676 }));
-    led.position.set(1.35, 2.0, .8); cab.add(led);
+    led.position.set(1.35, 2.0, .8); cab.add(led); dockLEDs.push(led);
     const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.42,.3,.02),
       new THREE.MeshBasicMaterial({ color:0x00F0FF }));
     stripe.position.set(0, 2.12, .76); cab.add(stripe);
@@ -763,6 +967,14 @@ function buildDroneMesh(colorHex){
   /* identification LED strip */
   const strip = new THREE.Mesh(new THREE.BoxGeometry(1.17,.05,.06), new THREE.MeshBasicMaterial({ color:colorHex }));
   strip.position.set(0,.08,-.76); g.add(strip);
+  /* V2: aviation strobe lights — port red, starboard green, blinking white tail */
+  const strobePort = new THREE.Mesh(new THREE.SphereGeometry(.055,8,8), new THREE.MeshBasicMaterial({ color:0xff2222 }));
+  strobePort.position.set(-.95,.12,.6); g.add(strobePort);
+  const strobeStbd = new THREE.Mesh(new THREE.SphereGeometry(.055,8,8), new THREE.MeshBasicMaterial({ color:0x22ff66 }));
+  strobeStbd.position.set(.95,.12,.6); g.add(strobeStbd);
+  const strobeTail = new THREE.Mesh(new THREE.SphereGeometry(.06,8,8), new THREE.MeshBasicMaterial({ color:0xffffff }));
+  strobeTail.position.set(0,.1,-.95); g.add(strobeTail);
+  const strobes = { port:strobePort, stbd:strobeStbd, tail:strobeTail };
   /* damper springs + payload tray */
   for(const [sx,sz] of [[-.34,.3],[.34,.3],[-.34,-.3],[.34,-.3]]){
     const s = coilSpring(.09,.34,5); s.position.set(sx,-.17,sz); g.add(s);
@@ -783,6 +995,29 @@ function buildDroneMesh(colorHex){
     new THREE.MeshStandardMaterial({ color:0x39424d, metalness:.8, roughness:.35 }));
   fan.rotation.x = Math.PI/2; edf.add(fan);
   g.add(edf);
+  /* V2: bright core nozzle glow sprite at the EDF aperture */
+  const nozzleGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTexture('rgba(190,250,255,1)','rgba(0,240,255,.4)'),
+    blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0 }));
+  nozzleGlow.scale.setScalar(.85); nozzleGlow.position.set(0,-.42,.95); g.add(nozzleGlow);
+  /* V2: layered translucent Air Knife ribbons flowing from nozzle to surface */
+  const ribbonTexC = makeCanvas(64,256); { const rx2 = ribbonTexC.getContext('2d');
+    const grd = rx2.createLinearGradient(0,0,0,256);
+    grd.addColorStop(0,'rgba(255,255,255,.95)'); grd.addColorStop(.55,'rgba(255,255,255,.38)'); grd.addColorStop(1,'rgba(255,255,255,0)');
+    rx2.fillStyle = grd; rx2.fillRect(0,0,64,256); }
+  const ribbonTex = new THREE.CanvasTexture(ribbonTexC);
+  const ribbons = [];
+  for(let i=0;i<3;i++){
+    const rb = new THREE.Mesh(new THREE.PlaneGeometry(.34+i*.14, 1.35),
+      new THREE.MeshBasicMaterial({ map:ribbonTex, color:0x54f4ff, transparent:true, opacity:0,
+        side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending }));
+    rb.position.set((i-1)*.17, -1.12, .98 + Math.abs(i-1)*-.06);
+    rb.rotation.x = THREE.MathUtils.degToRad(16);
+    rb.visible = false; g.add(rb); ribbons.push(rb);
+  }
+  /* V2: emitter ground glow disc projected on the surface below */
+  const glowDisc = new THREE.Mesh(new THREE.CircleGeometry(.85,24),
+    new THREE.MeshBasicMaterial({ color:0x00F0FF, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending }));
+  glowDisc.rotation.x = -Math.PI/2; g.add(glowDisc);
   /* air curtain cone + streamlines */
   const cone = new THREE.Mesh(new THREE.ConeGeometry(.55,1.5,20,1,true),
     new THREE.MeshBasicMaterial({ color:0x00F0FF, transparent:true, opacity:.14, side:THREE.DoubleSide, depthWrite:false }));
@@ -815,7 +1050,7 @@ function buildDroneMesh(colorHex){
     new THREE.MeshBasicMaterial({ color:0x00F0FF }));
   selRing.rotation.x = Math.PI/2; selRing.position.y = -.4; selRing.visible = false; g.add(selRing);
   scene.add(g);
-  return { group:g, props, blurDiscs, leds, cone, streams, rings, beam, reticle, selRing, aperture };
+  return { group:g, props, blurDiscs, leds, cone, streams, rings, beam, reticle, selRing, aperture, strobes, ribbons, nozzleGlow, glowDisc };
 }
 
 /* ---------------- Dust plume particle pool ---------------- */
@@ -844,6 +1079,32 @@ function updatePlume(dt){
   }
   pGeo.attributes.position.needsUpdate = true;
 }
+/* ---------- V2: Rotor downwash dust rings over sand ---------- */
+const WASH_N = 26;
+const washPool = [];
+{
+  const wmat = ()=>new THREE.MeshBasicMaterial({ color:0xe3b96e, transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false });
+  for(let i=0;i<WASH_N;i++){
+    const m = new THREE.Mesh(new THREE.RingGeometry(.8,1.05,28), wmat());
+    m.rotation.x = -Math.PI/2; m.position.y = -100; scene.add(m);
+    washPool.push({ mesh:m, life:0 });
+  }
+}
+let washCursor = 0;
+function spawnWashRing(x,y,z){
+  const w = washPool[washCursor]; washCursor = (washCursor+1)%WASH_N;
+  w.mesh.position.set(x, y+.07, z); w.life = 1;
+}
+function updateWash(dt){
+  for(const w of washPool){
+    if(w.life<=0) continue; w.life -= dt*.75;
+    const t = 1-w.life;
+    w.mesh.scale.setScalar(.6 + t*3.6);
+    w.mesh.material.opacity = .34*(1-t)*(1-t);
+    if(w.life<=0) w.mesh.position.y = -100;
+  }
+}
+
 /* Sandstorm particles */
 const SMAX = 900;
 const sGeo = new THREE.BufferGeometry();
@@ -1017,6 +1278,37 @@ class Drone {
     /* cleaning FX */
     this.mesh.cone.visible = this.airOn; this.mesh.streams.visible = this.airOn;
     this.mesh.aperture.material.opacity = this.airOn ? .95 : .3;
+    /* V2: strobes — steady port/starboard, double-blink white tail */
+    const blinkPh = (time*1.3 + this.idx*.37) % 1;
+    this.mesh.strobes.tail.material.color.setHex(flying && (blinkPh<.07 || (blinkPh>.16&&blinkPh<.23)) ? 0xffffff : 0x333333);
+    this.mesh.strobes.port.material.color.setHex(flying? 0xff2222 : 0x551111);
+    this.mesh.strobes.stbd.material.color.setHex(flying? 0x22ff66 : 0x115522);
+    /* V2: air-knife ribbons + nozzle glow */
+    this.mesh.nozzleGlow.material.opacity = this.airOn ? .85 : (flying? .18 : 0);
+    this.mesh.ribbons.forEach((rb,i)=>{
+      rb.visible = this.airOn;
+      if(this.airOn){ rb.material.opacity = .34 + .2*Math.sin(time*26 + i*2.1);
+        rb.scale.y = 1 + .13*Math.sin(time*19 + i*1.4); rb.rotation.z = .06*Math.sin(time*13 + i); }
+    });
+    /* V2: ultrasonic rings hug the 25° panel plane when over a row */
+    this.mesh.rings.forEach(r=>{ r.rotation.x = Math.PI/2 - (under? TILT : 0); });
+    /* V2: emitter ground glow under the cleaning head */
+    {
+      const gd = this.mesh.glowDisc;
+      const surfY = under ? under.panelYAt(this.pos.z) : terrainHeightAt(this.pos.x, this.pos.z);
+      gd.position.y = -(this.pos.y - surfY) + .05;
+      gd.rotation.z = time*.7;
+      const glowTarget = this.airOn ? .34 : (this.ultraOn ? .22 : 0);
+      gd.material.opacity = lerp(gd.material.opacity, glowTarget, .25);
+      gd.material.color.setHex(this.airOn ? 0x00F0FF : 0xFFB703);
+      gd.visible = flying && gd.material.opacity > .02;
+    }
+    /* V2: rotor downwash dust rings when low over open sand / on takeoff */
+    this.washT = (this.washT||0) - dt;
+    if(flying && !under && this.washT<=0){
+      const gh = terrainHeightAt(this.pos.x, this.pos.z);
+      if(this.pos.y - gh < 3.4){ spawnWashRing(this.pos.x, gh, this.pos.z); this.washT = .22; }
+    }
     if(this.ultraOn){
       this.mesh.rings.forEach((r,i)=>{
         const ph = ((time*1.4 + i/3 + this.ringPhase) % 1);
@@ -1037,6 +1329,12 @@ class Drone {
       (this.state==='DOCKED' ? 0x00F0FF : 0xFFB703));
     const pulse = this.state==='CHARGING' ? .6+.4*Math.sin(time*5) : 1;
     this.pad.ring.scale.setScalar(pulse);
+    /* V2: pad charge progress ring */
+    if(this.pad.prog){
+      this.pad.prog.rotation.z = time*1.4 + this.idx;
+      this.pad.progMat.opacity = this.state==='CHARGING' ? .95 : (this.state==='DOCKED'? .35 : .12);
+      const ps = .8 + (this.battery/100)*.35; this.pad.prog.scale.setScalar(ps);
+    }
   }
 }
 function mostDirtyRow(exceptDroneIdx){
@@ -1090,7 +1388,7 @@ function applyCleaning(dt){
       d.cleanedArea += area;
       sim.waterSaved += area * 6.5;
       sim.revenue += area * .11;
-      if(d.airOn) spawnDust(d.pos.x + Math.sin(d.yaw)*.8, d.pos.y - .35, d.pos.z + Math.cos(d.yaw)*.8, 3, 1);
+      if(d.airOn) spawnDust(d.pos.x + Math.sin(d.yaw)*.8, d.pos.y - .35, d.pos.z + Math.cos(d.yaw)*.8, Math.max(1, Math.round(3*quality.particle)), 1);
     }
   }
 }
@@ -1100,7 +1398,6 @@ function updateMetrics(){
   $('m-clean').textContent = (fc*100).toFixed(1)+'%';
   $('m-power').textContent = '+'+(fc*4.82/0.992).toFixed(2)+' MW';
   $('m-water').textContent = fmt(sim.waterSaved)+' L · 0.0 L USED';
-  $('m-rev').textContent = '$'+fmt(sim.revenue + fc*12800);
   $('wind-val').textContent = Math.round(sim.wind)+' km/h NW';
 }
 
@@ -1127,22 +1424,21 @@ function buildCards(){
     const card = document.createElement('div'); card.className = 'drone-card';
     card.style.borderLeftColor = '#'+d.color.toString(16).padStart(6,'0');
     card.innerHTML = `
-      <div class="head"><span class="did">${d.id}</span>
+      <div class="head"><span class="dot"></span><span class="did">${d.id}</span>
         <span class="row-name">${I18N[lang].assigned}: <span class="rn"></span></span>
         <span class="pill"></span></div>
       <div class="bar-label"><span>🔋 BATTERY</span><span class="mono bv"></span></div>
       <div class="bar"><i class="bf"></i></div>
       <div class="bar-label"><span>🧹 <span class="rn2"></span></span><span class="mono cv"></span></div>
       <div class="bar"><i class="cf" style="background:var(--cyan)"></i></div>
-      <div class="bar-label"><span class="mono av"></span><span class="mono pv"></span></div>
+      <div class="bar-label"><span class="mono av"></span></div>
       <div class="btns">
-        <button class="b-start"></button><button class="b-rth">${I18N[lang].rth}</button>
+        <button class="b-start"></button>
         <button class="b-enter primary">${I18N[lang].enter}</button>
       </div>`;
     card.querySelector('.b-start').addEventListener('click', ()=>{ AudioSys.init();
       if(d.state==='PAUSED'){ d.resume(); } else if(d.state==='DOCKED'||d.state==='CHARGING'){ d.launch(); }
       else { d.pause(); } AudioSys.beep(700,.06,'sine',.08); });
-    card.querySelector('.b-rth').addEventListener('click', ()=>{ d.rth(false); AudioSys.beep(520,.07,'sine',.08); });
     card.querySelector('.b-enter').addEventListener('click', ()=>enterPilot(d));
     card.addEventListener('click', ()=>selectDrone(d,false));
     wrap.appendChild(card); cardEls.push(card);
@@ -1161,7 +1457,9 @@ function refreshCards(){
     card.querySelector('.cv').textContent = (rc*100).toFixed(1)+'%';
     card.querySelector('.cf').style.width = (rc*100)+'%';
     card.querySelector('.av').textContent = d.cleanedArea.toFixed(1)+' m² '+I18N[lang].cleaned;
-    card.querySelector('.pv').textContent = '⚡ '+(19.4 + d.battery*.058).toFixed(1)+' V';
+    const dot = card.querySelector('.dot');
+    const dc = '#'+d.color.toString(16).padStart(6,'0');
+    dot.style.background = dc; dot.style.boxShadow = '0 0 8px '+dc;
     card.querySelector('.b-start').textContent =
       (d.state==='PAUSED'||d.state==='DOCKED'||d.state==='CHARGING') ? I18N[lang].start : I18N[lang].pause;
     card.classList.toggle('selected', selectedDrone===d || (mode==='pilot' && pilot.drone===d));
@@ -1205,11 +1503,26 @@ renderer.domElement.addEventListener('pointerup', e=>{
    ================================================================ */
 const keys = {};
 let lidarLock = true;
+let manualAlt = false;
+/* SMART LiDAR: any manual vertical input instantly releases the 15 cm lock */
+function releaseLidarManual(){
+  if(lidarLock) lidarLock = false;
+  if(!manualAlt){ manualAlt = true; $('manual-alt-badge').classList.add('on'); }
+}
+function engageLidarSnap(silent){
+  lidarLock = true; manualAlt = false;
+  $('manual-alt-badge').classList.remove('on');
+  if(!silent){ toast('🔒 LiDAR SNAP — 15 cm LOCK RE-ENGAGED'); AudioSys.beep(1180,.08,'sine',.1); }
+}
 function enterPilot(d){
   AudioSys.init(); AudioSys.chime();
   pilot.drone = d; pilot.camMode = 'chase'; pilot.transition = 0;
   pilot.fromPos.copy(camera.position); pilot.fromTarget.copy(controls.target);
   mode = 'pilot'; selectDrone(d,false);
+  if(document.activeElement) document.activeElement.blur();
+  manualAlt = false; $('manual-alt-badge').classList.remove('on');
+  $('pilot-hud').classList.remove('drawer-open');
+  if(showcase.on) exitShowcase();
   if(d.state==='DOCKED' || d.state==='CHARGING') d.launch();
   if(d.state==='PAUSED') d.resume();
   d.pilotMode = 'auto';
@@ -1224,6 +1537,8 @@ function exitPilot(){
   const d = pilot.drone;
   if(d && d.state==='MANUAL'){ d.setState('TRANSIT'); d.pilotMode='auto'; }
   mode = 'fleet'; pilot.drone = null;
+  manualAlt = false; $('manual-alt-badge').classList.remove('on');
+  resetSticks();
   $('sidebar').classList.remove('hidden'); $('help-box').style.display='block';
   $('pilot-hud').classList.remove('on'); controls.enabled = true;
   controls.target.set(-6,1,0);
@@ -1234,12 +1549,13 @@ function updateModeBanner(){
   const b = $('mode-banner');
   if(d.pilotMode==='auto'){ b.textContent = '🤖 AUTO-PILOT ACTIVE — '+d.id; b.className = 'hud-panel auto'; }
   else { b.textContent = '🕹 MANUAL FLIGHT — '+d.id; b.className = 'hud-panel manual'; }
-  $('btn-autopilot').textContent = d.pilotMode==='auto' ? '🕹 GO MANUAL' : '🤖 AUTO-PILOT [P]';
+  $('btn-autopilot').textContent = d.pilotMode==='auto' ? '🤖 AUTO-PILOT' : '🕹 MANUAL';
+  $('btn-autopilot').classList.toggle('primary', d.pilotMode==='auto');
 }
 function setPilotAuto(on){
   const d = pilot.drone; if(!d) return;
   d.pilotMode = on ? 'auto' : 'manual';
-  if(on){ if(d.state==='MANUAL') d.setState('TRANSIT'); toast('🤖 AUTO-PILOT ENGAGED'); }
+  if(on){ if(d.state==='MANUAL') d.setState('TRANSIT'); manualAlt = false; $('manual-alt-badge').classList.remove('on'); toast('🤖 AUTO-PILOT ENGAGED'); }
   else { if(!['DOCKED','CHARGING','RTH','FAILSAFE_RTH'].includes(d.state)) d.setState('MANUAL'); toast('🕹 MANUAL CONTROL'); }
   updateModeBanner(); AudioSys.beep(on?880:600,.08,'sine',.1);
 }
@@ -1250,28 +1566,47 @@ function manualOverride(){
   toast('⚠ MANUAL OVERRIDE ENGAGED'); updateModeBanner(); AudioSys.alert();
 }
 function updateManualFlight(d, dt){
-  const f = (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0);
-  const s = (keys.KeyD||keys.ArrowRight?1:0) - (keys.KeyA||keys.ArrowLeft?1:0);
-  const yawIn = (keys.KeyQ?1:0) - (keys.KeyE?1:0);
+  /* horizontal: WASD/arrows + left thumbstick (analog, proportional, deadzoned) */
+  let f = (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0);
+  let s = (keys.KeyD||keys.ArrowRight?1:0) - (keys.KeyA||keys.ArrowLeft?1:0);
+  f += -joyL.y; s += joyL.x;
+  const hLen = Math.hypot(f,s);
+  if(hLen > 1){ f/=hLen; s/=hLen; }
+  /* yaw: Q/E + right thumbstick */
+  const yawIn = clamp((keys.KeyQ?1:0) - (keys.KeyE?1:0) + (-joyR.x), -1, 1);
   d.yaw += yawIn * 1.7 * dt;
-  const up = (keys.Space?1:0) - ((keys.ShiftLeft||keys.ShiftRight)?1:0);
+  /* vertical: Space ascend · Shift / KeyZ / Control descend · right stick up/down.
+     ANY manual vertical input auto-releases the LiDAR 15 cm lock (no more fighting). */
+  const upKey = keys.Space?1:0;
+  const dnKey = (keys.ShiftLeft||keys.ShiftRight||keys.KeyZ||keys.ControlLeft||keys.ControlRight)?1:0;
+  const upIn = clamp(upKey - dnKey + (-joyR.y), -1, 1);
+  if(Math.abs(upIn) > .12) releaseLidarManual();
   const fx = Math.sin(d.yaw), fz = Math.cos(d.yaw);
   const rx = Math.cos(d.yaw), rz = -Math.sin(d.yaw);
   const speed = 4.2;
   const tx = (fx*f + rx*s) * speed, tz = (fz*f + rz*s) * speed;
   d.vel.x = lerp(d.vel.x, tx, 1-Math.pow(.002,dt));
   d.vel.z = lerp(d.vel.z, tz, 1-Math.pow(.002,dt));
-  d.vel.y = lerp(d.vel.y, up*2.6, 1-Math.pow(.002,dt));
+  /* vertical speed +3.5 m/s up / -3.0 m/s down with smooth damping */
+  const vTarget = upIn > 0 ? upIn*3.5 : upIn*3.0;
+  d.vel.y = lerp(d.vel.y, vTarget, 1-Math.pow(.0012,dt));
   d.pos.addScaledVector(d.vel, dt);
   const under = rowUnder(d.pos.x, d.pos.z);
-  if(lidarLock && under && up===0){
+  if(lidarLock && under && Math.abs(upIn) <= .12){
+    /* LiDAR lock: follow the tilted panel surface at exactly 15 cm standoff */
     const targetY = under.panelYAt(d.pos.z) + .95;
     d.pos.y = lerp(d.pos.y, targetY, 1-Math.pow(.0005,dt));
     d.vel.y = 0;
   }
-  d.pos.y = clamp(d.pos.y, .55, 40);
+  /* STRICT ANTI-COLLISION FLOOR (underside reference, transducer face = pos.y - 0.8):
+     terrain: underside >= ground + 0.35 m · panel: underside >= surface + 0.14 m */
+  const surfY = under ? under.panelYAt(d.pos.z) : terrainHeightAt(d.pos.x, d.pos.z);
+  const floorY = surfY + .8 + (under ? .14 : .35);
+  if(d.pos.y < floorY){ d.pos.y = floorY; if(d.vel.y < 0) d.vel.y = 0; }
+  d.pos.y = Math.min(d.pos.y, 40);
 }
 const camPrevPos = new THREE.Vector3();
+const UP_VEC = new THREE.Vector3(0,1,0);
 function updatePilotCamera(dt){
   const d = pilot.drone; if(!d) return;
   const fx = Math.sin(d.yaw), fz = Math.cos(d.yaw);
@@ -1290,8 +1625,10 @@ function updatePilotCamera(dt){
       camera.position.lerp(desired, 1-Math.pow(.000001,dt));
       camera.lookAt(look);
     } else { /* chase */
-      desired = d.pos.clone().addScaledVector(fwd, -6.4); desired.y += 2.7;
-      look = d.pos.clone().addScaledVector(fwd, 5);
+      if(!glanceDrag){ glance.yaw = lerp(glance.yaw, 0, dt*.5); glance.pitch = lerp(glance.pitch, 0, dt*.5); }
+      const gf = fwd.clone().applyAxisAngle(UP_VEC, glance.yaw);
+      desired = d.pos.clone().addScaledVector(gf, -6.4); desired.y += 2.7 + glance.pitch*3;
+      look = d.pos.clone().addScaledVector(gf, 5);
       if(pilot.transition < 1){
         pilot.transition = Math.min(1, pilot.transition + dt/1.0);
         const t = pilot.transition, e = t*t*(3-2*t);
@@ -1319,7 +1656,7 @@ function refreshPilotHUD(){
   $('t-lidar').textContent = under ? standoffCm.toFixed(0)+' cm' : '-- cm';
   $('t-lidar').className = 'v mono ' + (under ? (Math.abs(standoffCm-15)<16 ? 'ok':'warn') : '');
   $('lidar-bar').style.width = clamp(standoffCm,0,100)+'%';
-  $('t-lock').textContent = lidarLock ? (under? 'LOCKED':'ON') : 'OFF';
+  $('t-lock').textContent = lidarLock ? (under? 'LOCKED':'ON') : (manualAlt? 'MANUAL ALT':'OFF');
   $('t-lock').className = 'v ' + (lidarLock? 'ok':'warn');
   const recoil = d.airOn ? 2.85 : 0;
   $('t-recoil').textContent = recoil.toFixed(2)+' N';
@@ -1344,15 +1681,32 @@ function refreshPilotHUD(){
   $('tg-air').classList.toggle('active', d.airOn);
   $('tg-ultra').classList.toggle('active', d.ultraOn);
   $('tg-both').classList.toggle('primary', d.airOn && d.ultraOn);
+  /* V2: primary pill states */
+  $('btn-clean-toggle').textContent = (d.airOn||d.ultraOn) ? '💨 CLEAN ON' : '💨 CLEAN OFF';
+  $('btn-clean-toggle').classList.toggle('active', d.airOn||d.ultraOn);
+  $('btn-lidar-snap').textContent = lidarLock ? '🔒 15cm LiDAR · LOCKED' : '🔓 SNAP 15cm LiDAR';
+  $('btn-lidar-snap').classList.toggle('active', lidarLock);
+  $('btn-cam-cycle').textContent = '📷 CAM · '+pilot.camMode.toUpperCase();
+  /* V2: real-time cleanliness feedback pulse for the row beneath */
+  const pulse = $('clean-pulse');
+  const altM = d.pos.y - groundY;
+  if((d.airOn||d.ultraOn) && under && altM < 1.9){
+    pulse.textContent = `+CLEANING ACTIVE | ${under.name} · ${(under.cleanliness()*100).toFixed(1)}% TARGET`;
+    pulse.classList.add('on');
+  } else pulse.classList.remove('on');
 }
 
 /* ---------------- Input ---------------- */
 const MOVE_KEYS = ['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+const VERT_KEYS = ['Space','ShiftLeft','ShiftRight','KeyZ','ControlLeft','ControlRight'];
 window.addEventListener('keydown', e=>{
+  /* Upgrade 1: keys tracked strictly by e.code. In Pilot Mode, Space / Shift / arrows
+     are preventDefaulted so Space NEVER scrolls the page or re-clicks a focused HUD button. */
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+  if(mode==='pilot' && ['ShiftLeft','ShiftRight'].includes(e.code)) e.preventDefault();
   if(keys[e.code]) return; keys[e.code] = true;
   if(mode==='pilot'){
-    if(MOVE_KEYS.includes(e.code)) manualOverride();
+    if(MOVE_KEYS.includes(e.code) || VERT_KEYS.includes(e.code)) manualOverride();
     if(e.code==='KeyF'){ const d=pilot.drone; const on = !(d.airOn&&d.ultraOn); d.airOn=on; d.ultraOn=on; AudioSys.beep(on?980:520,.07,'sine',.1); }
     if(e.code==='KeyC'){ const order=['chase','fpv','orbit'];
       pilot.camMode = order[(order.indexOf(pilot.camMode)+1)%3];
@@ -1360,19 +1714,75 @@ window.addEventListener('keydown', e=>{
       toast('📷 '+pilot.camMode.toUpperCase()+' CAM'); }
     if(e.code==='KeyP') setPilotAuto(pilot.drone.pilotMode!=='auto');
     if(e.code==='KeyT') toggleThermal();
+    if(e.code==='KeyL') engageLidarSnap();
     if(e.code==='Escape') exitPilot();
     if(e.code==='KeyQ'||e.code==='KeyE') manualOverride();
   }
 });
 window.addEventListener('keyup', e=>{ keys[e.code] = false; });
-document.querySelectorAll('#virtual-controls button').forEach(b=>{
-  const code = b.dataset.k;
-  b.addEventListener('pointerdown', e=>{ e.preventDefault(); AudioSys.init();
-    if(code==='KeyF'){ if(mode==='pilot'){ const d=pilot.drone; const on=!(d.airOn&&d.ultraOn); d.airOn=on; d.ultraOn=on; } return; }
-    keys[code]=true; if(mode==='pilot' && MOVE_KEYS.includes(code)) manualOverride(); });
-  const off = ()=>{ keys[code]=false; };
-  b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
+window.addEventListener('blur', ()=>{ for(const k in keys) keys[k] = false; });
+/* ---------------- V2: Touch detection + dual virtual thumbsticks ----------------
+   True multi-touch: each stick captures its own pointerId, so both thumbs work
+   simultaneously. Left = move/strafe · Right = altitude (auto-releases LiDAR) + yaw. */
+const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+let touchHUD = IS_TOUCH;
+const joyL = { x:0, y:0, id:null };
+const joyR = { x:0, y:0, id:null };
+function bindStick(elId, joy){
+  const el = $(elId), knob = el.querySelector('.stick-knob');
+  const R = 40, DZ = .14;
+  function setKnob(dx,dy){ knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`; }
+  function move(e){
+    if(e.pointerId!==joy.id) return;
+    const r = el.getBoundingClientRect();
+    let dx = e.clientX - (r.left + r.width/2), dy = e.clientY - (r.top + r.height/2);
+    const len = Math.hypot(dx,dy);
+    if(len > R){ dx = dx/len*R; dy = dy/len*R; }
+    setKnob(dx,dy);
+    joy.x = Math.abs(dx/R) < DZ ? 0 : dx/R;
+    joy.y = Math.abs(dy/R) < DZ ? 0 : dy/R;
+  }
+  el.addEventListener('pointerdown', e=>{
+    e.preventDefault(); AudioSys.init();
+    if(joy.id!==null) return;
+    joy.id = e.pointerId;
+    try{ el.setPointerCapture(e.pointerId); }catch(err){ /* capture unsupported */ }
+    move(e);
+    if(mode==='pilot') manualOverride();
+  });
+  el.addEventListener('pointermove', move);
+  function end(e){
+    if(e.pointerId!==joy.id) return;
+    joy.id = null; joy.x = 0; joy.y = 0; setKnob(0,0);
+  }
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+}
+bindStick('stick-left', joyL);
+bindStick('stick-right', joyR);
+function resetSticks(){
+  for(const pair of [[joyL,'stick-left'],[joyR,'stick-right']]){
+    pair[0].id = null; pair[0].x = 0; pair[0].y = 0;
+    $(pair[1]).querySelector('.stick-knob').style.transform = 'translate(-50%,-50%)';
+  }
+}
+/* 1-finger drag on open sky (chase cam) = glance around; any canvas drag exits Showcase */
+const glance = { yaw:0, pitch:0 };
+let glanceDrag = null;
+renderer.domElement.addEventListener('pointerdown', e=>{
+  if(showcase.on){ exitShowcase(); return; }
+  if(mode==='pilot' && pilot.camMode==='chase') glanceDrag = { id:e.pointerId, x:e.clientX, y:e.clientY };
 });
+renderer.domElement.addEventListener('pointermove', e=>{
+  if(!glanceDrag || e.pointerId!==glanceDrag.id) return;
+  glance.yaw = clamp(glance.yaw - (e.clientX-glanceDrag.x)*.005, -.9, .9);
+  glance.pitch = clamp(glance.pitch + (e.clientY-glanceDrag.y)*.004, -.3, .5);
+  glanceDrag.x = e.clientX; glanceDrag.y = e.clientY;
+});
+const glanceEnd = e=>{ if(glanceDrag && e.pointerId===glanceDrag.id) glanceDrag = null; };
+renderer.domElement.addEventListener('pointerup', glanceEnd);
+renderer.domElement.addEventListener('pointercancel', glanceEnd);
+renderer.domElement.addEventListener('wheel', ()=>{ if(showcase.on) exitShowcase(); }, { passive:true });
 
 /* ---------------- Thermal mode ---------------- */
 function toggleThermal(){
@@ -1422,7 +1832,84 @@ document.querySelectorAll('.cam-btn').forEach(b=>b.addEventListener('click', ()=
 $('tg-air').addEventListener('click', ()=>{ const d=pilot.drone; if(d) d.airOn=!d.airOn; });
 $('tg-ultra').addEventListener('click', ()=>{ const d=pilot.drone; if(d) d.ultraOn=!d.ultraOn; });
 $('tg-both').addEventListener('click', ()=>{ const d=pilot.drone; if(!d) return; const on=!(d.airOn&&d.ultraOn); d.airOn=on; d.ultraOn=on; });
-$('tg-lidar').addEventListener('click', function(){ lidarLock=!lidarLock; this.classList.toggle('active', lidarLock); });
+/* ---------------- V2: Showcase / Quality / Touch-HUD systems + HUD wiring ---------------- */
+const showcase = { on:false, t:0 };
+function enterShowcase(){
+  if(mode!=='fleet') return;
+  showcase.on = true; showcase.t = 0;
+  document.body.classList.add('showcase');
+  controls.enabled = false;
+  $('btn-showcase').classList.add('active');
+  toast('🎬 CINEMATIC SHOWCASE — touch or drag to exit', 3200);
+}
+function exitShowcase(){
+  if(!showcase.on) return;
+  showcase.on = false;
+  document.body.classList.remove('showcase');
+  if(mode==='fleet') controls.enabled = true;
+  $('btn-showcase').classList.remove('active');
+}
+function updateShowcaseCamera(dt){
+  showcase.t += dt;
+  const t = showcase.t;
+  const focus = drones.find(d=>d.state==='CLEANING') || drones[0];
+  const ang = t*.06;
+  const rad = 36 + Math.sin(t*.1)*15;
+  const h = 6.5 + (Math.sin(t*.083)*.5+.5)*24;
+  const desired = new THREE.Vector3(-4 + Math.cos(ang)*rad, h, Math.sin(ang)*rad*.8);
+  const lowBias = Math.max(0, Math.sin(t*.21))*.45;
+  desired.lerp(new THREE.Vector3(focus.pos.x - Math.sin(focus.yaw)*7, focus.pos.y + 2.2, focus.pos.z - Math.cos(focus.yaw)*7), lowBias);
+  camera.position.lerp(desired, 1-Math.pow(.01,dt));
+  const lookT = new THREE.Vector3().lerpVectors(new THREE.Vector3(-4,1.5,0), focus.pos, .35 + lowBias*.5);
+  camera.lookAt(lookT);
+}
+const quality = { mode:'HD', pr:2, shadow:2048, particle:1 };
+function applyQuality(){
+  const hd = quality.mode==='HD';
+  quality.pr = hd? 2 : 1.25; quality.shadow = hd? 2048 : 1024; quality.particle = hd? 1 : .45;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality.pr));
+  if(sun.shadow.mapSize.x !== quality.shadow){
+    sun.shadow.mapSize.set(quality.shadow, quality.shadow);
+    if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; }
+  }
+  moteGeo.setDrawRange(0, Math.floor(MOTE_N * quality.particle));
+  $('btn-quality').textContent = quality.mode;
+  $('btn-quality').classList.toggle('active', hd);
+}
+function setTouchHUD(on){
+  touchHUD = on;
+  document.body.classList.toggle('touch', on);
+  $('btn-touch').classList.toggle('active', on);
+  if(!on) resetSticks();
+}
+$('btn-drawer').addEventListener('click', ()=>$('pilot-hud').classList.toggle('drawer-open'));
+$('btn-lidar-snap').addEventListener('click', ()=>{ if(mode==='pilot') engageLidarSnap(); });
+$('btn-clean-toggle').addEventListener('click', ()=>{ const d=pilot.drone; if(!d) return;
+  const on = !(d.airOn&&d.ultraOn); d.airOn=on; d.ultraOn=on; AudioSys.beep(on?980:520,.07,'sine',.1); });
+$('btn-cam-cycle').addEventListener('click', ()=>{ const order=['chase','fpv','orbit'];
+  pilot.camMode = order[(order.indexOf(pilot.camMode)+1)%3];
+  document.querySelectorAll('.cam-btn').forEach(b=>b.classList.toggle('active', b.dataset.cam===pilot.camMode));
+  toast('📷 '+pilot.camMode.toUpperCase()+' CAM'); });
+$('btn-showcase').addEventListener('click', ()=>{ showcase.on? exitShowcase() : enterShowcase(); });
+$('btn-quality').addEventListener('click', ()=>{ quality.mode = quality.mode==='HD'? 'ECO':'HD'; applyQuality(); toast('🖥 GRAPHICS: '+quality.mode); });
+$('btn-touch').addEventListener('click', ()=>setTouchHUD(!touchHUD));
+$('sidebar-toggle').addEventListener('click', function(){
+  const sb = $('sidebar'); sb.classList.toggle('hidden');
+  const hid = sb.classList.contains('hidden');
+  this.classList.toggle('closed', hid); this.textContent = hid? '▶':'◀';
+  document.body.classList.toggle('fleet-open', !hid);
+});
+$('fleet-fab').addEventListener('click', ()=>{
+  const sb = $('sidebar'); sb.classList.toggle('hidden');
+  document.body.classList.toggle('fleet-open', !sb.classList.contains('hidden'));
+});
+$('minimap-toggle').addEventListener('click', function(){
+  const w = $('minimap-wrap'); w.classList.toggle('collapsed');
+  this.textContent = w.classList.contains('collapsed')? '▸':'▾';
+});
+/* Upgrade 1: HUD buttons never keep keyboard focus after a click */
+document.addEventListener('click', e=>{ const b = e.target.closest('button'); if(b) b.blur(); });
+
 function toggleStorm(){
   sim.storm = !sim.storm;
   $('storm-banner').style.display = sim.storm? 'block':'none';
@@ -1498,6 +1985,8 @@ function animate(){
   sim.stormAmt = lerp(sim.stormAmt, sim.storm?1:0, dt*.8);
   skyUniforms.stormAmt.value = sim.stormAmt;
   if(!sim.thermal) scene.fog.color.setHex(sim.storm? 0xc78d3f : 0xe8c48a);
+  flareGroup.children.forEach((sp,i)=>{ sp.material.opacity = (i===2? .55 : .9) * (1 - sim.stormAmt*.75) * (sim.thermal? .25 : 1); });
+  dockLEDs.forEach((led,i)=>{ const p = .55+.45*Math.sin(sim.time*3.2 + i*2.1); led.material.color.setRGB(0, .45+.55*p, .2*p); });
   scene.fog.density = .0028 + sim.stormAmt*.006;
   if(sim.storm && Math.random() < dt*3){ const r = rows[Math.floor(Math.random()*6)]; r.addStormDust(); }
   /* simulation substeps for speed selector */
@@ -1506,10 +1995,11 @@ function animate(){
     for(const d of drones) d.update(dt, sim.time);
     applyCleaning(dt);
   }
-  updatePlume(dt); updateStormParticles(dt, sim.stormAmt);
+  updatePlume(dt); updateStormParticles(dt, sim.stormAmt); updateWash(dt); updateMotes(dt, sim.time);
   checkHotspots();
   /* cameras */
   if(mode==='pilot'){ updatePilotCamera(dt); }
+  else if(showcase.on){ updateShowcaseCamera(dt); }
   else { controls.update();
     if(camera.position.y < 1.2) camera.position.y = 1.2; }
   /* audio follows pilot drone or first active drone */
@@ -1526,14 +2016,26 @@ function animate(){
   renderer.render(scene, camera);
   if(firstFrame){ firstFrame = false; $('loading').style.display = 'none'; }
 }
-buildCards(); applyLang(); drawMinimap(); animate();
+buildCards(); applyLang();
+if(IS_TOUCH) quality.mode = 'ECO';       /* auto-optimized on mobile */
+applyQuality();
+setTouchHUD(IS_TOUCH);
+if(IS_TOUCH || window.innerWidth < 860){
+  $('sidebar').classList.add('hidden');
+  $('sidebar-toggle').classList.add('closed'); $('sidebar-toggle').textContent = '▶';
+} else document.body.classList.add('fleet-open');
+if(window.innerWidth < 700){ $('minimap-wrap').classList.add('collapsed'); $('minimap-toggle').textContent = '▸'; }
+drawMinimap(); animate();
 
-window.addEventListener('resize', ()=>{
+function handleResize(){
   camera.aspect = window.innerWidth/window.innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality.pr));
   renderer.setSize(window.innerWidth, window.innerHeight);
-});
+  resetSticks(); /* re-center thumbsticks cleanly after rotation/resize */
+}
+window.addEventListener('resize', handleResize);
+window.addEventListener('orientationchange', ()=>setTimeout(handleResize, 120));
 </script>
 </body>
 </html>
