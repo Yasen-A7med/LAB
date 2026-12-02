@@ -42,8 +42,6 @@ export function useNavigation(): UseNavigationReturn {
       window.open('/proxy', '_blank');
     } else if (id === 'thanawya') {
       window.open('/thanawya', '_blank');
-    } else if (id === 'pneumovibe') {
-      window.open('/pneumovibe/', '_blank');
     } else if (id === 'qr') {
       navigate('qr');
     } else if (id === 'yd') {

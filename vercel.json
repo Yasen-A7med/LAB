@@ -16,7 +16,7 @@
       "destination": "/index.html"
     },
     {
-      "source": "/((?!api/|uv/|epoxy/|baremux/|bare/|assets/|thanawya/|pneumovibe/).*)",
+      "source": "/((?!api/|uv/|epoxy/|baremux/|bare/|assets/|thanawya/).*)",
       "destination": "/index.html"
     }
   ]
