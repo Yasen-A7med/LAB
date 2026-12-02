@@ -172,6 +172,18 @@ const projects: ProjectCardData[] = [
     btnText: 'Check Results',
     badgeText: '2026 Engine'
   },
+  {
+    id: 'pneumovibe',
+    title: 'PneumoVibe',
+    desc: '3D Autonomous Solar Fleet Mission Control & FPV Drone Cleaning Simulator. Benban Solar Park, Aswan — dual dry-cleaning drones, live dust-cleaning physics, fleet + pilot modes.',
+    icon: Cpu,
+    tag: '3D Simulator',
+    iconColor: 'text-cyan-400',
+    iconBg: 'bg-cyan-500/10 border-cyan-500/20',
+    glowColor: 'group-hover:shadow-cyan-500/20 group-hover:border-cyan-500/40',
+    btnText: 'Launch Simulator',
+    badgeText: 'ISEF 2026'
+  },
 ];
 
 const Dashboard: React.FC<DashboardProps> = ({ onLaunch, swRegistered: _swRegistered }) => {
