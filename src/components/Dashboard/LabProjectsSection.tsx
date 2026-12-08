@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowGlyph } from './ReadyProjectsSection';
+import { ProjectIcon } from './ProjectIcon';
 import { type LabProjectItem } from './projectsData';
 
 interface LabProjectsSectionProps {
@@ -80,21 +80,17 @@ export const LabProjectsSection: React.FC<LabProjectsSectionProps> = ({
 
                   <div className="tile-title-row">
                     <h3 className="tile-title">{project.title}</h3>
-                    <span className="arrow-btn" aria-hidden="true">
-                      <ArrowGlyph />
+                    <span
+                      className="tool-icon-badge"
+                      style={{ color: project.accentColor }}
+                      aria-hidden="true"
+                    >
+                      <ProjectIcon id={project.id} size={18} />
                     </span>
                   </div>
                 </div>
 
-                <div>
-                  <p className="tile-desc">{project.desc}</p>
-                  <div className="tile-footer-row">
-                    <span>{project.shortTitle}</span>
-                    <span className="tile-action-hint">
-                      {isMaintenance ? 'Open Anyway ↗' : 'Launch Tool ↗'}
-                    </span>
-                  </div>
-                </div>
+                <p className="tile-desc">{project.desc}</p>
               </button>
             );
           })}

@@ -147,7 +147,7 @@ export const LabHero: React.FC<LabHeroProps> = ({ onQuickJump }) => {
           </span>
         </h1>
         <p className={`hero-subtitle${subtitleVisible ? ' is-visible' : ''}`}>
-          Yasen Ahmed&apos;s personal laboratory and repository for interactive experiments, engineering tools, and live production platforms.
+          Yasen Ahmed&apos;s lab for live platforms, tools, and web experiments.
         </p>
       </div>
 
@@ -165,7 +165,6 @@ export const LabHero: React.FC<LabHeroProps> = ({ onQuickJump }) => {
                 {renderToolGlyph(item.id)}
               </span>
               <span className="hero-tile-title">{item.shortTitle}</span>
-              <span className="hero-tile-sub">{item.suite}</span>
             </a>
           ))}
         </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { READY_PROJECTS, type ReadyProjectItem } from './projectsData';
+import { ProjectIcon } from './ProjectIcon';
 
 interface ArrowGlyphProps {
   className?: string;
@@ -51,7 +52,7 @@ export const ReadyProjectsSection: React.FC<ReadyProjectsSectionProps> = ({
           <h2 id="ready-heading" className="section-heading">
             Ready &amp; Live Projects
           </h2>
-          <span className="section-meta">{READY_PROJECTS.length} Production Platforms</span>
+          <span className="section-meta">{READY_PROJECTS.length} Live</span>
         </div>
 
         <div className="grid-ready">
@@ -80,8 +81,12 @@ export const ReadyProjectsSection: React.FC<ReadyProjectsSectionProps> = ({
 
                 <div className="tile-title-row">
                   <h3 className="tile-title">{project.title}</h3>
-                  <span className="arrow-btn" aria-hidden="true">
-                    <ArrowGlyph />
+                  <span
+                    className="tool-icon-badge"
+                    style={{ color: project.accentColor }}
+                    aria-hidden="true"
+                  >
+                    <ProjectIcon id={project.id} size={18} />
                   </span>
                 </div>
               </div>
@@ -90,7 +95,7 @@ export const ReadyProjectsSection: React.FC<ReadyProjectsSectionProps> = ({
                 <p className="tile-desc">{project.desc}</p>
                 <div className="tile-footer-row">
                   <span>{getDomainLabel(project.url)}</span>
-                  <span className="tile-action-hint">Open Live ↗</span>
+                  <span className="tile-action-hint">Open ↗</span>
                 </div>
               </div>
             </a>

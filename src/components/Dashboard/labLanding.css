@@ -491,15 +491,15 @@
 }
 
 .lab-landing .grid-ready .tool-tile {
-  min-height: 256px;
+  min-height: 204px;
 }
 
 .lab-landing .grid-experiments .tool-tile {
-  min-height: 224px;
+  min-height: 164px;
 }
 
 .lab-landing .grid-maintenance .tool-tile {
-  min-height: 220px;
+  min-height: 164px;
   border-color: var(--tile-border-maint);
   border-style: dashed;
 }
@@ -589,16 +589,16 @@
 .lab-landing .tile-title-row {
   margin-top: 12px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 14px;
 }
 
 .lab-landing .tile-title {
-  font-size: 19px;
-  line-height: 25px;
+  font-size: 21px;
+  line-height: 26px;
   font-weight: 400;
-  letter-spacing: -0.45px;
+  letter-spacing: -0.5px;
   color: var(--ink-lime);
 }
 
@@ -606,44 +606,39 @@
   color: var(--ink-heading);
 }
 
-.lab-landing .arrow-btn {
-  width: 30px;
-  height: 30px;
+.lab-landing .tool-icon-badge {
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
-  border-radius: 6px;
-  background-color: var(--ink-lime);
-  border: 1px solid var(--tile-border-hover);
-  box-shadow: inset 0 0 0 1px var(--arrow-edge);
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--ink-arrow-dark);
-  transition: transform 140ms var(--ease-out-firm), background-color 140ms var(--ease-out-firm);
+  transition: transform 160ms var(--ease-out-firm), border-color 160ms var(--ease-out-firm), background-color 160ms var(--ease-out-firm);
 }
 
-.lab-landing .grid-maintenance .arrow-btn {
-  background-color: var(--ink-amber);
-}
-
-.lab-landing .arrow-btn svg {
-  width: 17px;
-  height: 17px;
-  transition: transform 150ms var(--ease-out-firm);
+.lab-landing .tool-icon-badge svg {
+  width: 18px;
+  height: 18px;
 }
 
 @media (hover: hover) {
-  .lab-landing .tool-tile:hover .arrow-btn svg {
-    transform: translate(2px, -2px);
+  .lab-landing .tool-tile:hover .tool-icon-badge {
+    transform: scale(1.08);
+    border-color: currentColor;
+    background-color: rgba(255, 255, 255, 0.07);
   }
 }
 
-.lab-landing .tool-tile:active .arrow-btn {
-  transform: scale(0.92);
+.lab-landing .tool-tile:active .tool-icon-badge {
+  transform: scale(0.93);
 }
 
 .lab-landing .tile-desc {
-  margin-top: 20px;
-  font-size: 14px;
+  margin-top: 16px;
+  font-size: 13.5px;
   line-height: 20px;
   font-weight: 400;
   color: var(--ink-heading);
@@ -1022,9 +1017,9 @@
     line-height: 20px;
   }
 
-  .lab-landing .arrow-btn {
-    width: 34px;
-    height: 34px;
+  .lab-landing .tool-icon-badge {
+    width: 36px;
+    height: 36px;
   }
 
   .lab-landing .footer-row {
