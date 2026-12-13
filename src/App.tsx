@@ -31,6 +31,7 @@ const WhatsAppViewerApp = React.lazy(() => import('./components/WhatsAppViewer/W
 const CertificateAutomatorApp = React.lazy(() => import('./components/CA/CertificateAutomatorApp'));
 const PersonalityQuizApp = React.lazy(() => import('./components/PersonalityQuiz/PersonalityQuizApp'));
 const APmailApp = React.lazy(() => import('./components/APmail/APmailApp'));
+const StudentPortalApp = React.lazy(() => import('./components/StudentPortal/StudentPortalApp'));
 
 const App: React.FC = () => {
   const { currentView, handleBack, launchProject } = useNavigation();
@@ -91,6 +92,9 @@ const App: React.FC = () => {
         <APmailApp
           onBack={handleBack}
         />
+      )}
+      {currentView === 'student-portal' && (
+        <StudentPortalApp />
       )}
       {currentView === 'redirect' && (
         <RedirectHandler

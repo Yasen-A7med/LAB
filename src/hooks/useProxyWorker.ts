@@ -152,6 +152,9 @@ export function useProxyWorker(): UseProxyWorkerReturn {
   }, []);
 
   useEffect(() => {
+    if (window.location.hostname.toLowerCase().startsWith('student-portal.')) {
+      return;
+    }
     registerSW();
   }, [registerSW]);
 
