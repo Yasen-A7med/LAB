@@ -1,0 +1,36 @@
+name: Supabase Keep-Alive (The LAB)
+
+on:
+  schedule:
+    - cron: '0 8 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Yashoo LAB keep-alive endpoint
+        id: vercel_ping
+        continue-on-error: true
+        run: |
+          response=$(curl -fsS --max-time 20 "https://yashoo.me/api/keepalive")
+          echo "Endpoint response: $response"
+          echo "$response" | grep -q '"ok":true'
+
+      - name: Direct Supabase REST keep-alive ping
+        if: always()
+        env:
+          SUPABASE_URL: https://eezlxzursqueluahuulv.supabase.co
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVlemx4enVyc3F1ZWx1YWh1dWx2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4MTA0MzIsImV4cCI6MjA5MjM4NjQzMn0.q9Rx5Ul2nkwyijiLgUZ-6oZcMeCmtCj8MpXRwua1T1c
+        run: |
+          status=$(curl -sS -o /tmp/supabase_ping.json -w "%{http_code}" --max-time 20 \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H "Accept: application/json" \
+            "$SUPABASE_URL/rest/v1/qr_codes?select=id&limit=1")
+          echo "Direct Supabase status: $status"
+          test "$status" -ge 200 -a "$status" -lt 300
