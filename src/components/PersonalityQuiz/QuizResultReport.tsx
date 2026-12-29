@@ -98,10 +98,12 @@ export const QuizResultReport: React.FC<QuizResultReportProps> = ({
           </div>
 
           <div className="flex flex-wrap gap-2.5 shrink-0">
-            <button
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
               type="button"
               onClick={onCopyFull}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F472B6] hover:bg-[#EC4899] text-[#120D24] text-xs font-bold tracking-wide shadow-[0_8px_24px_rgba(244,114,182,0.3)] transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#F472B6] to-[#EC4899] text-[#110B22] text-xs font-bold tracking-wide shadow-[0_0_28px_rgba(244,114,182,0.45)] transition-all cursor-pointer"
             >
               {isFullCopied ? <Check size={15} /> : <Copy size={15} />}
               <span>
@@ -113,16 +115,18 @@ export const QuizResultReport: React.FC<QuizResultReportProps> = ({
                     ? 'نسخ التقرير الشامل بالإجابات'
                     : 'Copy Full Report & Answers'}
               </span>
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
               type="button"
               onClick={() => downloadResultCardPng(result, lang)}
               className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-[#FBBF24]/15 hover:bg-[#FBBF24]/25 border border-[#FBBF24]/45 text-[#FBBF24] text-xs font-bold transition-all cursor-pointer"
             >
               <Download size={15} />
               <span>{isRTL ? 'تحميل البطاقة (PNG)' : 'Download Card'}</span>
-            </button>
+            </motion.button>
 
             <button
               type="button"
@@ -180,19 +184,25 @@ export const QuizResultReport: React.FC<QuizResultReportProps> = ({
                   {axis.rightPercent}% · {isRTL ? axis.rightLabel.ar : axis.rightLabel.en}
                 </span>
               </div>
-              <div className="h-2.5 rounded-full bg-[#2A2050] overflow-hidden flex">
-                <div
-                  className="h-full transition-all"
+              <div className="h-3 rounded-full bg-[#2A2050] overflow-hidden flex p-[2px]">
+                <motion.div
+                  initial={{ width: '0%' }}
+                  animate={{ width: `${axis.leftPercent}%` }}
+                  transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full rounded-l-full"
                   style={{
-                    width: `${axis.leftPercent}%`,
                     backgroundColor: axis.winner === axis.leftCode ? '#FBBF24' : '#3B2E6B',
+                    boxShadow: axis.winner === axis.leftCode ? '0 0 12px rgba(251,191,36,0.55)' : 'none',
                   }}
                 />
-                <div
-                  className="h-full transition-all"
+                <motion.div
+                  initial={{ width: '0%' }}
+                  animate={{ width: `${axis.rightPercent}%` }}
+                  transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
+                  className="h-full rounded-r-full"
                   style={{
-                    width: `${axis.rightPercent}%`,
                     backgroundColor: axis.winner === axis.rightCode ? '#F472B6' : '#231A45',
+                    boxShadow: axis.winner === axis.rightCode ? '0 0 12px rgba(244,114,182,0.55)' : 'none',
                   }}
                 />
               </div>
@@ -206,7 +216,7 @@ export const QuizResultReport: React.FC<QuizResultReportProps> = ({
 
       {/* Deep Behavioral Analysis: Sections 1 & 4 */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <section className="bg-[#1B1436]/85 border border-[#2F2558] rounded-2xl p-6 space-y-3">
+        <section className="bg-[#1B1436]/85 border border-white/10 border-t-2 border-t-[#F472B6] rounded-2xl p-6 space-y-3 shadow-lg">
           <div className="flex items-center gap-2 text-[#F472B6]">
             <Brain size={17} />
             <h3 className="text-xs font-bold uppercase tracking-widest">
@@ -218,7 +228,7 @@ export const QuizResultReport: React.FC<QuizResultReportProps> = ({
           </p>
         </section>
 
-        <section className="bg-[#1B1436]/85 border border-[#2F2558] rounded-2xl p-6 space-y-3">
+        <section className="bg-[#1B1436]/85 border border-white/10 border-t-2 border-t-[#FBBF24] rounded-2xl p-6 space-y-3 shadow-lg">
           <div className="flex items-center gap-2 text-[#FBBF24]">
             <Users size={17} />
             <h3 className="text-xs font-bold uppercase tracking-widest">
@@ -233,7 +243,7 @@ export const QuizResultReport: React.FC<QuizResultReportProps> = ({
 
       {/* Strengths, Blind Spots & Growth Roadmap */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <section className="bg-[#1B1436]/85 border border-[#2F2558] rounded-2xl p-5 space-y-3">
+        <section className="bg-[#1B1436]/85 border border-white/10 border-t-2 border-t-emerald-400 rounded-2xl p-5 space-y-3 shadow-lg">
           <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-300">
             {isRTL ? 'نقاط القوة والميزة الطبيعية' : 'Core Strengths & Edge'}
           </h3>
@@ -247,7 +257,7 @@ export const QuizResultReport: React.FC<QuizResultReportProps> = ({
           </ul>
         </section>
 
-        <section className="bg-[#1B1436]/85 border border-[#2F2558] rounded-2xl p-5 space-y-3">
+        <section className="bg-[#1B1436]/85 border border-white/10 border-t-2 border-t-[#F472B6] rounded-2xl p-5 space-y-3 shadow-lg">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#F472B6]">
             {isRTL ? 'النقاط العمياء ومحفزات الضغط' : 'Blind Spots & Triggers'}
           </h3>
@@ -261,7 +271,7 @@ export const QuizResultReport: React.FC<QuizResultReportProps> = ({
           </ul>
         </section>
 
-        <section className="bg-[#1B1436]/85 border border-[#2F2558] rounded-2xl p-5 space-y-3">
+        <section className="bg-[#1B1436]/85 border border-white/10 border-t-2 border-t-[#FBBF24] rounded-2xl p-5 space-y-3 shadow-lg">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#FBBF24]">
             {isRTL ? 'خارطة النمو العملية' : 'Practical Growth Roadmap'}
           </h3>

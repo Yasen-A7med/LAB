@@ -38,14 +38,10 @@ export function useNavigation(): UseNavigationReturn {
   }, []);
 
   const launchProject = useCallback((id: string) => {
-    if (id === 'proxy') {
-      window.open('/proxy', '_blank');
-    } else if (id === 'thanawya') {
+    if (id === 'thanawya') {
       window.open('/thanawya', '_blank');
     } else if (id === 'qr') {
       navigate('qr');
-    } else if (id === 'yd') {
-      navigate('yd');
     } else if (id === 'whatsapp') {
       navigate('whatsapp');
     } else if (id === 'ca') {

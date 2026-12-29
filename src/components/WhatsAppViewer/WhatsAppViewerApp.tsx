@@ -521,26 +521,73 @@ export const WhatsAppViewerApp: React.FC<WhatsAppViewerAppProps> = ({ onBack }) 
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             className={`flex-1 flex flex-col items-center justify-center p-6 text-center select-none relative overflow-y-auto ${
-              isDragging ? 'bg-[#00a884]/15 border-2 border-dashed border-[#00a884]' : ''
+              isDark ? 'bg-[#09141A]' : 'bg-[#eae6df]'
+            } ${
+              isDragging ? 'bg-[#00D09C]/15 ring-4 ring-inset ring-[#00D09C]/60' : ''
             }`}
           >
-            {/* Ambient Back Glow */}
-            <div className="absolute w-96 h-96 bg-[#00a884]/10 rounded-full blur-3xl pointer-events-none" />
+            {/* Authentic Subtle Geometric Chat Wallpaper */}
+            <div
+              className="absolute inset-0 pointer-events-none opacity-[0.07]"
+              style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2300D09C' stroke-width='1'%3E%3Cpath d='M10 18h20v12l-6-4H10z'/%3E%3Ccircle cx='58' cy='22' r='6'/%3E%3Cpath d='M48 54h22v10H54l-6 4z'/%3E%3Cpath d='M14 56l6-6 6 6-6 6z'/%3E%3C/g%3E%3C/svg%3E")`,
+                backgroundSize: '140px 140px',
+              }}
+            />
 
-            <div className="max-w-xl w-full z-10 flex flex-col items-center space-y-6">
-              
-              {/* WhatsApp Icon */}
-              <div className="w-20 h-20 rounded-3xl bg-[#00a884] text-white flex items-center justify-center shadow-2xl shadow-[#00a884]/40">
-                <FileText size={40} />
-              </div>
+            {/* Layered Emerald / Teal Ambient Glows */}
+            <div className="absolute -top-24 left-1/4 w-[420px] h-[420px] bg-[#00D09C]/18 rounded-full blur-[120px] pointer-events-none" />
+            <div className="absolute -bottom-24 right-1/4 w-[380px] h-[380px] bg-[#06B6D4]/15 rounded-full blur-[110px] pointer-events-none" />
+
+            {/* Floating Decorative Sample Chat Bubbles (Desktop) */}
+            <motion.div
+              aria-hidden="true"
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+              className="hidden lg:block absolute left-10 xl:left-24 top-1/4 max-w-[210px] px-4 py-2.5 rounded-2xl rounded-tl-sm bg-[#12262D]/90 border border-[#00D09C]/30 text-left shadow-xl pointer-events-none"
+            >
+              <p className="text-xs text-[#E2E8F0]">Exported the team archive — 4,820 messages!</p>
+              <span className="text-[10px] text-[#00D09C] font-mono">14:22 ✓✓</span>
+            </motion.div>
+
+            <motion.div
+              aria-hidden="true"
+              animate={{ y: [0, 10, 0] }}
+              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+              className="hidden lg:block absolute right-10 xl:right-24 bottom-1/4 max-w-[210px] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-[#005C4B]/90 border border-[#00D09C]/40 text-left shadow-xl pointer-events-none"
+            >
+              <p className="text-xs text-white">Zero uploads. Everything stays inside my browser.</p>
+              <span className="text-[10px] text-[#A7F3D0] font-mono">14:23 ✓✓</span>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 14, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+              className={`max-w-xl w-full z-10 flex flex-col items-center space-y-6 rounded-3xl p-7 sm:p-10 border shadow-[0_28px_70px_rgba(0,0,0,0.45)] backdrop-blur-xl ${
+                isDark
+                  ? 'bg-[#0F1E25]/88 border-[#00D09C]/25'
+                  : 'bg-white/90 border-[#00a884]/25'
+              }`}
+            >
+              {/* Vault Icon */}
+              <motion.div
+                whileHover={{ rotate: -4, scale: 1.05 }}
+                className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#00D09C] to-[#06B6D4] text-[#052019] flex items-center justify-center shadow-[0_12px_36px_rgba(0,208,156,0.38)]"
+              >
+                <FileText size={38} strokeWidth={2.2} />
+              </motion.div>
 
               {/* Title & Description */}
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-                  WhatsApp Chat <span className="text-[#00a884]">Viewer</span>
+                  WhatsApp Archive{' '}
+                  <span className="bg-gradient-to-r from-[#00D09C] to-[#06B6D4] bg-clip-text text-transparent">
+                    Vault
+                  </span>
                 </h2>
-                <p className="text-xs sm:text-sm text-gray-400 max-w-md mx-auto leading-relaxed">
-                  Extract and view your exported WhatsApp conversation files with full media, WebP stickers, voice notes, and authentic chat styling.
+                <p className={`text-xs sm:text-sm max-w-md mx-auto leading-relaxed ${isDark ? 'text-[#B4C8CE]' : 'text-gray-600'}`}>
+                  Open exported WhatsApp chats with full media, WebP stickers, voice notes, live search, and interactive 24-hour analytics.
                 </p>
               </div>
 
@@ -553,40 +600,42 @@ export const WhatsAppViewerApp: React.FC<WhatsAppViewerAppProps> = ({ onBack }) 
               )}
 
               {/* Privacy Trust Badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
-                <ShieldCheck size={14} />
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#00D09C]/12 border border-[#00D09C]/40 text-[#00D09C] text-xs font-bold shadow-[0_0_20px_rgba(0,208,156,0.12)]">
+                <ShieldCheck size={15} />
                 <span>100% Local &amp; Private — Processed in Your Browser</span>
               </div>
 
               {/* Primary Action Buttons */}
               <div className="w-full flex flex-col sm:flex-row items-center justify-center gap-3">
-                {/* Upload Custom File */}
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.96 }}
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-[#00a884] hover:bg-[#008f6f] text-white font-bold text-sm shadow-xl shadow-[#00a884]/30 hover:scale-102 active:scale-98 transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+                  className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#00D09C] to-[#10B981] text-[#04231B] font-extrabold text-sm shadow-[0_10px_28px_rgba(0,208,156,0.36)] transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <UploadCloud size={20} />
-                  <span>Choose WhatsApp .ZIP or .TXT File</span>
-                </button>
+                  <UploadCloud size={19} />
+                  <span>Open .ZIP or .TXT Export</span>
+                </motion.button>
 
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.96 }}
                   type="button"
                   onClick={handleLoadDemoChat}
                   className={`w-full sm:w-auto px-6 py-3.5 rounded-2xl border font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer ${
                     isDark
-                      ? 'bg-[#202c33] hover:bg-[#2a3942] border-[#00a884]/40 text-[#00a884]'
+                      ? 'bg-[#12262D] hover:bg-[#19333C] border-[#06B6D4]/50 text-[#22D3EE] shadow-[0_0_20px_rgba(6,182,212,0.15)]'
                       : 'bg-white hover:bg-gray-50 border-[#00a884]/40 text-[#008069]'
                   }`}
                 >
                   <Play size={16} />
                   <span>Try Demo Chat</span>
-                </button>
+                </motion.button>
               </div>
 
-              {/* Drag & Drop Hint */}
-              <p className="text-[11px] text-gray-500">
-                Or drag and drop any exported WhatsApp <code className="text-[#00a884]">.zip</code> or <code className="text-[#00a884]">.txt</code> file here.
+              <p className="text-[11px] text-[#7D959C]">
+                Or drag and drop any exported WhatsApp <code className="text-[#00D09C]">.zip</code> or <code className="text-[#00D09C]">.txt</code> file anywhere here.
               </p>
 
               {/* How to Export Guide Toggle */}
@@ -632,7 +681,7 @@ export const WhatsAppViewerApp: React.FC<WhatsAppViewerAppProps> = ({ onBack }) 
                 </AnimatePresence>
               </div>
 
-            </div>
+            </motion.div>
           </div>
         ) : (
           /* 2. Active Chat Conversation Viewport */

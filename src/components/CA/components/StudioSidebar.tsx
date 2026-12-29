@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   AlertCircle,
   CheckCircle2,
@@ -47,6 +48,7 @@ interface StudioSidebarProps {
   onUpdateElement: (el: CertificateElement) => void;
   onDeleteElement: (id: string) => void;
   onDuplicateElement: (id: string) => void;
+  onExportComplete?: (msg: string) => void;
 }
 
 const TABS: { id: StudioTab; label: string }[] = [
@@ -72,6 +74,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
   onUpdateElement,
   onDeleteElement,
   onDuplicateElement,
+  onExportComplete,
 }) => {
   const tplInputRef = useRef<HTMLInputElement>(null);
   const dataInputRef = useRef<HTMLInputElement>(null);
@@ -189,6 +192,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
           onProgress: (p) => setBatchProgress(p),
         });
         await promise;
+        onExportComplete?.('ZIP batch export ready to download');
       } else {
         const blob = await exportBatchToPdf({
           templateImage: img,
@@ -197,6 +201,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
           onProgress: (current, total) => setPdfProgress({ current, total }),
         });
         setPdfBlob(blob);
+        onExportComplete?.('Multi-page PDF ready to download');
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Export failed.');
@@ -240,6 +245,15 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
 
       {/* Body */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs text-[#334155]">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16 }}
+            className="space-y-4"
+          >
         {errorMsg && (
           <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-start gap-2">
             <AlertCircle size={14} className="shrink-0 mt-0.5" />
@@ -649,6 +663,8 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
             )}
           </div>
         )}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </aside>
   );

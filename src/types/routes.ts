@@ -5,10 +5,8 @@
 
 export type AppView = 
   | 'dashboard'
-  | 'proxy'
   | 'thanawya'
   | 'qr'
-  | 'yd'
   | 'whatsapp'
   | 'ca'
   | 'yashoo-es'
@@ -20,10 +18,8 @@ export type AppView =
 
 export const ROUTES: Record<string, AppView> = {
   '/': 'dashboard',
-  '/proxy': 'proxy',
   '/thanawya': 'thanawya',
   '/qr': 'qr',
-  '/yd': 'yd',
   '/whatsapp': 'whatsapp',
   '/chat': 'whatsapp',
   '/ca': 'ca',
@@ -72,10 +68,8 @@ export function getViewFromPath(pathname: string): AppView {
 
 export function getPathFromView(view: AppView): string {
   switch (view) {
-    case 'proxy': return '/proxy';
     case 'thanawya': return '/thanawya';
     case 'qr': return '/qr';
-    case 'yd': return '/yd';
     case 'whatsapp': return '/whatsapp';
     case 'ca': return '/ca';
     case 'yashoo-es': return '/yashoo-es';

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   ExternalLink,
   Copy,
@@ -116,7 +116,7 @@ export const QRCard: React.FC<QRCardProps> = ({
       exit={{ opacity: 0, scale: 0.96 }}
       whileHover={{ y: -3 }}
       transition={{ duration: 0.25 }}
-      className="relative rounded-xl p-5 bg-white border border-[#CBD5E1] hover:border-[#2563EB] flex flex-col justify-between shadow-[0_4px_16px_rgba(15,23,42,0.04)] transition-colors"
+      className="relative rounded-2xl p-5 bg-white border border-[#CBD5E1] hover:border-[#1D4ED8] flex flex-col justify-between shadow-[0_8px_24px_rgba(15,23,42,0.06)] hover:shadow-[0_14px_34px_rgba(29,78,216,0.14)] transition-all"
     >
       <div>
         <div className="flex items-start justify-between gap-3 mb-4">
@@ -144,13 +144,17 @@ export const QRCard: React.FC<QRCardProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] mb-4">
-          <div
-            className="p-2 rounded-lg border border-[#CBD5E1] shrink-0"
+        <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl bg-[#F4F7FB] border border-[#CBD5E1] mb-4">
+          <motion.div
+            key={`${fgColor}-${bgColor}-${margin}-${ecLevel}`}
+            initial={{ scale: 0.94, opacity: 0.8 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 24 }}
+            className="p-2.5 rounded-xl border-2 border-[#0F172A] shadow-[4px_4px_0_#1D4ED8] shrink-0"
             style={{ backgroundColor: bgColor }}
           >
             <canvas ref={canvasRef} className="w-28 h-28 sm:w-32 sm:h-32 block" />
-          </div>
+          </motion.div>
 
           <div className="flex flex-col gap-3 min-w-0 w-full">
             <div className="flex flex-col gap-1">
@@ -189,8 +193,15 @@ export const QRCard: React.FC<QRCardProps> = ({
           </div>
         </div>
 
+        <AnimatePresence>
         {showStyle && (
-          <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] mb-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px]">
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+          <div className="p-3.5 rounded-xl bg-[#F4F7FB] border border-[#CBD5E1] mb-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px]">
             <label className="space-y-1">
               <span className="block font-semibold text-[#475569]">Foreground</span>
               <input
@@ -235,7 +246,9 @@ export const QRCard: React.FC<QRCardProps> = ({
               </select>
             </label>
           </div>
+          </motion.div>
         )}
+        </AnimatePresence>
       </div>
 
       <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-between gap-2 flex-wrap">

@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft,
   Award,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -36,6 +38,14 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
   const [sidebarTab, setSidebarTab] = useState<StudioTab>('style');
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [previewRowIdx, setPreviewRowIdx] = useState<number>(0);
+  const [studioToast, setStudioToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setStudioToast(msg);
+    window.setTimeout(() => {
+      setStudioToast((curr) => (curr === msg ? null : curr));
+    }, 2400);
+  };
 
   const activeRow = sheetData?.rows[previewRowIdx] ?? null;
 
@@ -60,6 +70,7 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
     setPreviewRowIdx(0);
     setSidebarOpen(true);
     setSidebarTab('style');
+    showToast('Sample bilingual atelier loaded — 5 recipients ready');
   };
 
   const getNextAvailableColumn = (): string => {
@@ -99,6 +110,7 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
       setSelectedElementId(id);
       setSidebarOpen(true);
       setSidebarTab('style');
+      showToast('Added Photo / Badge layer');
       return;
     }
 
@@ -134,6 +146,7 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
     setSelectedElementId(id);
     setSidebarOpen(true);
     setSidebarTab('style');
+    showToast(`Added ${cfg.label} layer`);
   };
 
   const handleUpdateElement = (updated: CertificateElement) => {
@@ -143,6 +156,7 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
   const handleDeleteElement = (id: string) => {
     setElements((prev) => prev.filter((el) => el.id !== id));
     if (selectedElementId === id) setSelectedElementId(null);
+    showToast('Layer removed');
   };
 
   const handleDuplicateElement = (id: string) => {
@@ -156,34 +170,54 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
     setSelectedElementId(dupId);
     setSidebarOpen(true);
     setSidebarTab('style');
+    showToast('Layer duplicated');
   };
 
   const totalRows = sheetData?.totalRows ?? 0;
 
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-[#F8F7F4] text-[#1E1B4B] flex flex-col font-sans">
-      {/* Creative Print Studio Header */}
-      <header className="sticky top-0 z-40 h-16 border-b border-[#E5E3DC] bg-white/95 backdrop-blur-xl px-4 sm:px-5 flex items-center justify-between gap-3 shadow-[0_1px_10px_rgba(30,27,75,0.04)]">
+    <div className="min-h-screen min-h-[100dvh] bg-[#F5F3EE] text-[#1E1B4B] flex flex-col font-sans relative overflow-x-hidden">
+      {/* Studio Status Toast */}
+      <AnimatePresence>
+        {studioToast && (
+          <motion.div
+            initial={{ opacity: 0, y: -16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -16, scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+            className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#312E81] text-white text-xs font-semibold shadow-[0_12px_30px_rgba(49,46,129,0.35)] border border-[#6366F1]/50 flex items-center gap-2 pointer-events-none"
+          >
+            <CheckCircle2 size={14} className="text-[#FBBF24]" />
+            <span>{studioToast}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Deep Indigo Print Atelier Header */}
+      <header
+        className="sticky top-0 z-40 h-16 px-4 sm:px-6 flex items-center justify-between gap-3 text-white shadow-[0_8px_24px_rgba(49,46,129,0.18)] border-b border-white/10"
+        style={{ background: 'linear-gradient(135deg, #312E81 0%, #4338CA 55%, #4F46E5 100%)' }}
+      >
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F8F7F4] hover:bg-[#EEF2FF] border border-[#E5E3DC] hover:border-[#C7D2FE] text-xs font-semibold text-[#475569] hover:text-[#4F46E5] cursor-pointer shrink-0 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/12 hover:bg-white/22 border border-white/20 text-xs font-semibold text-white cursor-pointer shrink-0 transition-colors"
           >
             <ArrowLeft size={14} />
             <span className="hidden sm:inline">Back to LAB</span>
           </button>
 
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#4F46E5] text-white flex items-center justify-center shrink-0 shadow-sm">
-              <Award size={18} />
+            <div className="w-9 h-9 rounded-xl bg-[#F59E0B] text-[#1E1B4B] flex items-center justify-center shrink-0 shadow-[0_4px_14px_rgba(245,158,11,0.45)]">
+              <Award size={19} strokeWidth={2.4} />
             </div>
             <div className="min-w-0">
-              <h1 className="text-sm font-bold text-[#1E1B4B] truncate">
-                CA Certificate Studio
+              <h1 className="text-sm font-bold text-white tracking-tight truncate">
+                CA Print Atelier
               </h1>
-              <p className="hidden sm:block text-[10.5px] text-[#64748B] font-medium">
-                Print &amp; Design Workspace · AR RTL + EN LTR
+              <p className="hidden sm:block text-[10.5px] text-indigo-200 font-medium">
+                Editorial Certificate Studio · AR RTL + EN LTR
               </p>
             </div>
           </div>
@@ -191,56 +225,62 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
 
         {/* Center Recipient Stepper */}
         {totalRows > 0 && (
-          <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#F8F7F4] border border-[#E5E3DC]">
-            <button
+          <div className="hidden md:flex items-center gap-1 px-2 py-1 rounded-xl bg-white/12 backdrop-blur-sm border border-white/20">
+            <motion.button
+              whileTap={{ scale: 0.9 }}
               type="button"
               onClick={() => setPreviewRowIdx((i) => (i - 1 + totalRows) % totalRows)}
-              className="p-1 rounded-lg hover:bg-white text-[#475569] hover:text-[#4F46E5] cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-white/15 text-indigo-100 hover:text-white cursor-pointer"
               aria-label="Previous recipient preview"
             >
               <ChevronLeft size={15} />
-            </button>
-            <span className="font-mono text-[11px] font-bold text-[#4F46E5] px-2 tabular-nums">
+            </motion.button>
+            <span className="font-mono text-[11px] font-bold text-[#FDE68A] px-2.5 tabular-nums">
               Recipient {previewRowIdx + 1} / {totalRows}
             </span>
-            <button
+            <motion.button
+              whileTap={{ scale: 0.9 }}
               type="button"
               onClick={() => setPreviewRowIdx((i) => (i + 1) % totalRows)}
-              className="p-1 rounded-lg hover:bg-white text-[#475569] hover:text-[#4F46E5] cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-white/15 text-indigo-100 hover:text-white cursor-pointer"
               aria-label="Next recipient preview"
             >
               <ChevronRight size={15} />
-            </button>
+            </motion.button>
           </div>
         )}
 
         {/* Right Actions */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
+          <motion.button
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.96 }}
             type="button"
             onClick={handleLoadSampleBundle}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A] border border-[#F59E0B]/35 text-xs font-semibold text-[#92400E] cursor-pointer transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-[#1E1B4B] text-xs font-bold cursor-pointer shadow-[0_4px_14px_rgba(245,158,11,0.35)] transition-colors"
           >
-            <Sparkles size={14} className="text-[#D97706]" />
+            <Sparkles size={14} />
             <span>Load Sample</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.96 }}
             type="button"
             onClick={() => {
               setSidebarOpen(true);
               setSidebarTab('export');
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 text-[#312E81] text-xs font-bold cursor-pointer shadow-sm"
           >
             <Download size={14} />
             <span>Export</span>
-          </button>
+          </motion.button>
 
           <button
             type="button"
             onClick={() => setSidebarOpen((prev) => !prev)}
-            className="p-2 rounded-xl bg-[#F8F7F4] border border-[#E5E3DC] text-[#475569] hover:text-[#4F46E5] cursor-pointer"
+            className="p-2 rounded-xl bg-white/12 hover:bg-white/22 border border-white/20 text-white cursor-pointer"
             title={sidebarOpen ? 'Hide controls sidebar' : 'Show controls sidebar'}
           >
             {sidebarOpen ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}
@@ -248,10 +288,10 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
         </div>
       </header>
 
-      {/* 2-Panel Gallery Workspace */}
+      {/* 2-Panel Atelier Workspace */}
       <main
         className={`flex-1 p-4 grid gap-4 ${
-          sidebarOpen ? 'grid-cols-1 lg:grid-cols-[minmax(0,1fr)_368px]' : 'grid-cols-1'
+          sidebarOpen ? 'grid-cols-1 lg:grid-cols-[minmax(0,1fr)_376px]' : 'grid-cols-1'
         }`}
       >
         <section className="min-h-[540px] flex flex-col">
@@ -273,14 +313,17 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
               onDuplicateElement={handleDuplicateElement}
             />
           ) : (
-            <div className="flex-1 rounded-2xl border-2 border-dashed border-[#CBD5E1] bg-white flex flex-col items-center justify-center p-8 text-center gap-4">
-              <p className="text-sm text-[#475569]">
-                Upload a certificate template or load the bilingual sample workspace.
+            <div className="flex-1 rounded-2xl border-2 border-dashed border-[#C7D2FE] bg-white flex flex-col items-center justify-center p-8 text-center gap-4 shadow-sm">
+              <div className="w-16 h-16 rounded-2xl bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center">
+                <Award size={32} />
+              </div>
+              <p className="text-sm font-medium text-[#334155]">
+                Upload a certificate template or open the bilingual atelier sample.
               </p>
               <button
                 type="button"
                 onClick={handleLoadSampleBundle}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4F46E5] text-white font-semibold text-xs cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold text-xs cursor-pointer shadow-md"
               >
                 <Sparkles size={15} />
                 Load Sample Certificate &amp; 5 Recipients
@@ -302,6 +345,7 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
               onSheetDataChange={(d) => {
                 setSheetData(d);
                 setPreviewRowIdx(0);
+                showToast(`Loaded ${d.totalRows} recipients`);
               }}
               onLoadSampleBundle={handleLoadSampleBundle}
               onSelectElement={(id) => {
@@ -312,6 +356,7 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
               onUpdateElement={handleUpdateElement}
               onDeleteElement={handleDeleteElement}
               onDuplicateElement={handleDuplicateElement}
+              onExportComplete={(msg) => showToast(msg)}
             />
           </div>
         )}

@@ -34,6 +34,7 @@ export const ChatInfoSidebar: React.FC<ChatInfoSidebarProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [mediaFilter, setMediaFilter] = useState<'all' | 'image' | 'sticker' | 'audio' | 'document'>('all');
+  const [hoveredHour, setHoveredHour] = useState<number | null>(null);
 
   // Insights Analytics (active days, longest streak, 24h histogram, top words)
   const insights = useMemo(() => {
@@ -419,22 +420,41 @@ export const ChatInfoSidebar: React.FC<ChatInfoSidebarProps> = ({
               </div>
             </div>
 
-            {/* 24-Hour Activity Histogram */}
+            {/* 24-Hour Activity Histogram with Interactive Hover Tooltip */}
             <div className={`p-4 rounded-2xl border space-y-3 ${
-              isDark ? 'bg-[#202c33]/40 border-white/[0.06]' : 'bg-gray-50 border-gray-200'
+              isDark ? 'bg-[#162229] border-[#00D09C]/20' : 'bg-gray-50 border-gray-200'
             }`}>
-              <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
-                24-Hour Activity
-              </span>
-              <div className="flex items-end gap-[3px] h-20 pt-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#00D09C]">
+                  24-Hour Activity
+                </span>
+                {hoveredHour !== null ? (
+                  <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#00D09C]/20 text-[#00D09C]">
+                    {String(hoveredHour).padStart(2, '0')}:00 · {insights.hourBuckets[hoveredHour]} msgs
+                  </span>
+                ) : (
+                  <span className="text-[10px] text-gray-400">Hover bar to inspect</span>
+                )}
+              </div>
+              <div className="flex items-end gap-[3px] h-24 pt-2" onMouseLeave={() => setHoveredHour(null)}>
                 {insights.hourBuckets.map((cnt, h) => {
-                  const pct = cnt > 0 ? Math.max(10, Math.round((cnt / insights.maxHourCount) * 100)) : 4;
+                  const pct = cnt > 0 ? Math.max(12, Math.round((cnt / insights.maxHourCount) * 100)) : 5;
+                  const isHov = hoveredHour === h;
                   return (
-                    <div
+                    <motion.div
                       key={h}
-                      title={`${String(h).padStart(2, '0')}:00 — ${cnt} messages`}
-                      className={`flex-1 rounded-t transition-all ${cnt > 0 ? 'bg-[#00a884]' : 'bg-white/10'}`}
-                      style={{ height: `${pct}%` }}
+                      initial={{ scaleY: 0 }}
+                      animate={{ scaleY: 1 }}
+                      transition={{ duration: 0.45, delay: h * 0.012 }}
+                      style={{ height: `${pct}%`, transformOrigin: 'bottom' }}
+                      onMouseEnter={() => setHoveredHour(h)}
+                      className={`flex-1 rounded-t cursor-pointer transition-colors ${
+                        isHov
+                          ? 'bg-[#06B6D4] shadow-[0_0_12px_rgba(6,182,212,0.65)]'
+                          : cnt > 0
+                            ? 'bg-gradient-to-t from-[#00A884] to-[#00D09C]'
+                            : 'bg-white/10'
+                      }`}
                     />
                   );
                 })}

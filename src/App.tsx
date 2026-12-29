@@ -14,7 +14,6 @@ import { useNavigation } from './hooks/useNavigation';
  * ===========================================================================================
  */
 
-const Proxy = React.lazy(() => import('./components/Proxy'));
 const Thanawya = React.lazy(() => import('./components/Thanawya'));
 const DynamicQRStudio = React.lazy(() =>
   import('./components/DynamicQR/DynamicQRStudio').then((m) => ({ default: m.DynamicQRStudio }))
@@ -23,7 +22,6 @@ const RedirectHandler = React.lazy(() =>
   import('./components/DynamicQR/RedirectHandler').then((m) => ({ default: m.RedirectHandler }))
 );
 const YashooOSApp = React.lazy(() => import('./components/YashooOS/YashooOSApp'));
-const YDApp = React.lazy(() => import('./components/YD/YDApp'));
 const WhatsAppViewerApp = React.lazy(() => import('./components/WhatsAppViewer/WhatsAppViewerApp'));
 const CertificateAutomatorApp = React.lazy(() => import('./components/CA/CertificateAutomatorApp'));
 const PersonalityQuizApp = React.lazy(() => import('./components/PersonalityQuiz/PersonalityQuizApp'));
@@ -39,10 +37,8 @@ const App: React.FC = () => {
       {currentView === 'dashboard' && <Dashboard onLaunch={launchProject} />}
       {currentView === 'ca' && <CertificateAutomatorApp onBack={handleBack} />}
       {currentView === 'whatsapp' && <WhatsAppViewerApp onBack={handleBack} />}
-      {currentView === 'proxy' && <Proxy onBack={handleBack} />}
       {currentView === 'thanawya' && <Thanawya onBack={handleBack} />}
       {currentView === 'qr' && <DynamicQRStudio onBack={handleBack} />}
-      {currentView === 'yd' && <YDApp onBack={handleBack} />}
       {currentView === 'yashoo-es' && (
         <LabMaintenanceGuard onBack={handleBack}>
           <YashooOSApp onBack={handleBack} />
