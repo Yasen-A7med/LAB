@@ -763,8 +763,10 @@
   gap: 18px;
 }
 
-.lab-landing .deck-grid-flagship:has(> .deck-card:nth-child(5)) > .deck-card:first-child {
-  grid-column: span 2;
+@media (min-width: 781px) {
+  .lab-landing .deck-grid-flagship:has(> .deck-card:nth-child(5)) > .deck-card:first-child {
+    grid-column: span 2;
+  }
 }
 
 .lab-landing .deck-grid-lab {
@@ -1573,9 +1575,6 @@
   .lab-landing .deck-grid-flagship {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .lab-landing .deck-grid-flagship > .deck-card:first-child {
-    grid-column: span 2;
-  }
   .lab-landing .deck-grid-lab {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1630,9 +1629,6 @@
   .lab-landing .deck-grid-flagship,
   .lab-landing .deck-grid-lab {
     grid-template-columns: 1fr;
-  }
-  .lab-landing .deck-grid-flagship > .deck-card:first-child {
-    grid-column: span 1;
   }
   .lab-landing .loadout-bar {
     flex-direction: column;
