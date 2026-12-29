@@ -3,37 +3,39 @@ import type { CertificateElement, CertificateTemplate, SheetData } from '../type
 export const BILINGUAL_SAMPLE_TEMPLATE_SVG = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="%23090d08" />
-      <stop offset="50%" stop-color="%23121810" />
-      <stop offset="100%" stop-color="%23060805" />
+      <stop offset="0%" stop-color="%23FFFDF9" />
+      <stop offset="50%" stop-color="%23F8F6F0" />
+      <stop offset="100%" stop-color="%23F2EFE6" />
     </linearGradient>
     <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="%23eaff82" />
-      <stop offset="50%" stop-color="%23fbbf24" />
-      <stop offset="100%" stop-color="%23eaff82" />
+      <stop offset="0%" stop-color="%234F46E5" />
+      <stop offset="50%" stop-color="%23D97706" />
+      <stop offset="100%" stop-color="%234F46E5" />
     </linearGradient>
   </defs>
   <rect width="1920" height="1080" fill="url(%23bg)" />
-  <rect x="44" y="44" width="1832" height="992" rx="22" fill="none" stroke="url(%23accent)" stroke-width="4" opacity="0.72" />
-  <rect x="68" y="68" width="1784" height="944" rx="14" fill="none" stroke="%23eaff82" stroke-width="1" opacity="0.22" />
-  <path d="M112,112 L212,112 L212,212" fill="none" stroke="%23eaff82" stroke-width="6" />
-  <path d="M1808,112 L1708,112 L1708,212" fill="none" stroke="%23eaff82" stroke-width="6" />
-  <path d="M112,968 L212,968 L212,868" fill="none" stroke="%23eaff82" stroke-width="6" />
-  <path d="M1808,968 L1708,968 L1708,868" fill="none" stroke="%23eaff82" stroke-width="6" />
-  <text x="960" y="185" font-family="sans-serif" font-size="24" font-weight="600" letter-spacing="8" fill="%23eaff82" text-anchor="middle">CERTIFICATE OF EXCELLENCE  •  شهادة تقدير</text>
-  <text x="960" y="255" font-family="sans-serif" font-size="52" font-weight="700" fill="%23eef4df" text-anchor="middle">AWARD OF RECOGNITION</text>
-  <line x1="680" y1="292" x2="1240" y2="292" stroke="url(%23accent)" stroke-width="2.5" opacity="0.85" />
-  <text x="960" y="365" font-family="sans-serif" font-size="22" fill="%23939c88" text-anchor="middle">PROUDLY PRESENTED TO  |  تُمنح هذه الشهادة بكل فخر إلى</text>
-  <line x1="420" y1="620" x2="1500" y2="620" stroke="%233f4936" stroke-width="1.5" />
-  <line x1="250" y1="900" x2="620" y2="900" stroke="%233f4936" stroke-width="2" />
-  <text x="435" y="942" font-family="sans-serif" font-size="18" fill="%23939c88" text-anchor="middle">DATE  •  التاريخ</text>
-  <line x1="1300" y1="900" x2="1670" y2="900" stroke="%233f4936" stroke-width="2" />
-  <text x="1485" y="942" font-family="sans-serif" font-size="18" fill="%23939c88" text-anchor="middle">ORGANIZATION  •  الجهة المانحة</text>
+  <rect x="44" y="44" width="1832" height="992" rx="18" fill="none" stroke="url(%23accent)" stroke-width="5" opacity="0.88" />
+  <rect x="70" y="70" width="1780" height="940" rx="10" fill="none" stroke="%23D97706" stroke-width="1.5" opacity="0.45" />
+  <path d="M108,108 L208,108 M108,108 L108,208" fill="none" stroke="%234F46E5" stroke-width="6" />
+  <path d="M1812,108 L1712,108 M1812,108 L1812,208" fill="none" stroke="%234F46E5" stroke-width="6" />
+  <path d="M108,972 L208,972 M108,972 L108,872" fill="none" stroke="%234F46E5" stroke-width="6" />
+  <path d="M1812,972 L1712,972 M1812,972 L1812,872" fill="none" stroke="%234F46E5" stroke-width="6" />
+  <circle cx="960" cy="145" r="24" fill="%234F46E5" opacity="0.1" />
+  <circle cx="960" cy="145" r="10" fill="%23D97706" />
+  <text x="960" y="218" font-family="Georgia, serif" font-size="24" font-weight="600" letter-spacing="7" fill="%234F46E5" text-anchor="middle">CERTIFICATE OF EXCELLENCE  •  شهادة تقدير</text>
+  <text x="960" y="290" font-family="Georgia, serif" font-size="54" font-weight="700" fill="%231E1B4B" text-anchor="middle">AWARD OF RECOGNITION</text>
+  <line x1="680" y1="326" x2="1240" y2="326" stroke="url(%23accent)" stroke-width="2.5" opacity="0.85" />
+  <text x="960" y="388" font-family="sans-serif" font-size="22" fill="%2364748B" text-anchor="middle">PROUDLY PRESENTED TO  |  تُمنح هذه الشهادة بكل فخر إلى</text>
+  <line x1="420" y1="628" x2="1500" y2="628" stroke="%23CBD5E1" stroke-width="2" />
+  <line x1="250" y1="900" x2="620" y2="900" stroke="%2394A3B8" stroke-width="2" />
+  <text x="435" y="942" font-family="sans-serif" font-size="18" fill="%2364748B" text-anchor="middle">DATE  •  التاريخ</text>
+  <line x1="1300" y1="900" x2="1670" y2="900" stroke="%2394A3B8" stroke-width="2" />
+  <text x="1485" y="942" font-family="sans-serif" font-size="18" fill="%2364748B" text-anchor="middle">ORGANIZATION  •  الجهة المانحة</text>
 </svg>`;
 
 export function getSampleTemplate(): CertificateTemplate {
   return {
-    name: 'Bilingual_Yashoo_Sample.svg',
+    name: 'Bilingual_Print_Studio_Sample.svg',
     src: BILINGUAL_SAMPLE_TEMPLATE_SVG,
     width: 1920,
     height: 1080,
@@ -109,7 +111,7 @@ export function getDefaultSampleElements(): CertificateElement[] {
       fontSize: 54,
       fontWeight: '700',
       fontStyle: 'normal',
-      color: '#eaff82',
+      color: '#1E1B4B',
       align: 'center',
       direction: 'auto',
       lineHeight: 1.2,
@@ -129,7 +131,7 @@ export function getDefaultSampleElements(): CertificateElement[] {
       fontSize: 30,
       fontWeight: '600',
       fontStyle: 'normal',
-      color: '#eef4df',
+      color: '#4F46E5',
       align: 'center',
       direction: 'auto',
       lineHeight: 1.2,
@@ -147,9 +149,9 @@ export function getDefaultSampleElements(): CertificateElement[] {
       height: 6,
       fontFamily: 'Inter',
       fontSize: 22,
-      fontWeight: '500',
+      fontWeight: '600',
       fontStyle: 'normal',
-      color: '#cbd3be',
+      color: '#334155',
       align: 'center',
       direction: 'ltr',
       lineHeight: 1.2,
@@ -169,7 +171,7 @@ export function getDefaultSampleElements(): CertificateElement[] {
       fontSize: 22,
       fontWeight: '600',
       fontStyle: 'normal',
-      color: '#cbd3be',
+      color: '#334155',
       align: 'center',
       direction: 'auto',
       lineHeight: 1.2,
@@ -187,9 +189,9 @@ export function getDefaultSampleElements(): CertificateElement[] {
       height: 5,
       fontFamily: 'Inter',
       fontSize: 18,
-      fontWeight: '500',
+      fontWeight: '600',
       fontStyle: 'normal',
-      color: '#939c88',
+      color: '#D97706',
       align: 'center',
       direction: 'ltr',
       lineHeight: 1.2,

@@ -231,13 +231,13 @@ export const APmailList: React.FC = () => {
       {/* List items Container */}
       <div className="flex-1 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800/50">
         {isLoading && filteredEmails.length === 0 ? (
-          <div className="divide-y divide-[#232a1e]/60 p-2 space-y-1">
+          <div className="divide-y divide-slate-200 dark:divide-slate-800 p-2 space-y-1">
             {Array.from({ length: 8 }).map((_, idx) => (
               <div key={idx} className="flex items-center gap-3 px-3 py-3 animate-pulse">
-                <div className="w-4 h-4 rounded bg-[#1d2418] shrink-0" />
-                <div className="w-28 h-3 rounded bg-[#1d2418] shrink-0" />
-                <div className="flex-1 h-3 rounded bg-[#161b12]" />
-                <div className="w-12 h-3 rounded bg-[#1d2418] shrink-0" />
+                <div className="w-4 h-4 rounded bg-slate-200 dark:bg-slate-800 shrink-0" />
+                <div className="w-28 h-3 rounded bg-slate-200 dark:bg-slate-800 shrink-0" />
+                <div className="flex-1 h-3 rounded bg-slate-100 dark:bg-slate-900" />
+                <div className="w-12 h-3 rounded bg-slate-200 dark:bg-slate-800 shrink-0" />
               </div>
             ))}
           </div>

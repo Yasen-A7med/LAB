@@ -73,7 +73,7 @@ export const APmailHeader: React.FC<Props> = ({ onBack, onToggleSidebar }) => {
   const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : 'U';
 
   return (
-    <header className="h-14 w-full flex items-center justify-between px-2 sm:px-3 bg-[#0e110c] border-b border-[#232a1e] select-none z-30 transition-colors relative text-[#eef4df]">
+    <header className="h-14 w-full flex items-center justify-between px-2 sm:px-3 bg-[#0B1120] border-b border-white/10 select-none z-30 transition-colors relative text-white">
       {/* Mobile Full-Width Search Overlay */}
       {isMobileSearchOpen ? (
         <div className="absolute inset-0 z-40 bg-[#f6f8fc] dark:bg-[#14171a] flex items-center px-2 gap-2 animate-fade-in">
@@ -129,13 +129,15 @@ export const APmailHeader: React.FC<Props> = ({ onBack, onToggleSidebar }) => {
         </button>
 
         <div className="flex items-center gap-2 cursor-pointer">
-          <span className="w-7 h-7 rounded-lg bg-[#eaff82]/10 border border-[#eaff82]/35 text-[#eaff82] flex items-center justify-center font-mono text-[11px] font-bold shrink-0">
-            AP
-          </span>
-          <span className="text-base font-semibold tracking-tight text-[#eaff82] font-mono">
+          <svg viewBox="0 0 32 32" fill="none" className="w-7 h-7 shrink-0" aria-hidden="true">
+            <rect x="2" y="2" width="28" height="28" rx="7" fill="#1E293B" stroke="#38BDF8" strokeWidth="2" />
+            <path d="M8.5 12.5L16 17.5L23.5 12.5" stroke="#38BDF8" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="16" cy="21.5" r="1.8" fill="#38BDF8" />
+          </svg>
+          <span className="text-base font-bold tracking-tight text-white">
             APmail
           </span>
-          <span className="hidden sm:inline font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#eaff82]/10 border border-[#eaff82]/25 text-[#cbd3be]">
+          <span className="hidden sm:inline font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#38BDF8]/15 border border-[#38BDF8]/30 text-[#7DD3FC]">
             IMAP/SMTP
           </span>
         </div>

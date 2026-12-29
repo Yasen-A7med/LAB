@@ -36,8 +36,8 @@ export const QRCard: React.FC<QRCardProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [copied, setCopied] = useState(false);
   const [showStyle, setShowStyle] = useState(false);
-  const [fgColor, setFgColor] = useState('#000000');
-  const [bgColor, setBgColor] = useState('#ffffff');
+  const [fgColor, setFgColor] = useState('#0F172A');
+  const [bgColor, setBgColor] = useState('#FFFFFF');
   const [margin, setMargin] = useState(2);
   const [ecLevel, setEcLevel] = useState<'L' | 'M' | 'Q' | 'H'>('M');
 
@@ -111,109 +111,106 @@ export const QRCard: React.FC<QRCardProps> = ({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 15 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.3 }}
-      className="glow-card relative rounded-3xl p-6 bg-[#0e0f18]/80 border border-white/10 flex flex-col justify-between overflow-hidden shadow-xl"
+      exit={{ opacity: 0, scale: 0.96 }}
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.25 }}
+      className="relative rounded-xl p-5 bg-white border border-[#CBD5E1] hover:border-[#2563EB] flex flex-col justify-between shadow-[0_4px_16px_rgba(15,23,42,0.04)] transition-colors"
     >
       <div>
-        {/* Top Info Bar */}
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-3 overflow-hidden">
-            <div className="w-10 h-10 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] flex items-center justify-center shrink-0">
               <QrIcon size={20} />
             </div>
             <div className="min-w-0">
-              <h4 className="text-lg font-bold tracking-tight text-white truncate" title={item.title}>
+              <h4 className="text-base font-bold tracking-tight text-[#0F172A] truncate" title={item.title}>
                 {item.title}
               </h4>
-              <div className="flex items-center gap-2 text-xs text-gray-400 font-mono mt-0.5">
+              <div className="flex items-center gap-2 text-xs text-[#64748B] font-mono mt-0.5">
                 <span>/r/{item.id}</span>
-                <span className="text-gray-600">•</span>
-                <span className="flex items-center gap-1 text-[11px] text-gray-500 font-sans">
+                <span>•</span>
+                <span className="flex items-center gap-1 text-[11px] font-sans">
                   <Calendar size={11} /> {formattedDate}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Scan counter badge */}
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-semibold shrink-0">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FFF7ED] border border-[#FED7AA] text-[#EA580C] font-mono text-xs font-bold shrink-0 tabular-nums">
             <Eye size={13} />
-            <span>{item.scans || 0} scans</span>
+            <span>{item.scans || 0}</span>
           </div>
         </div>
 
-        {/* QR Canvas Display & Target URL */}
-        <div className="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-2xl bg-black/40 border border-white/5 mb-5">
-          {/* QR Canvas Container */}
-          <div className="p-2 rounded-xl shadow-md shrink-0" style={{ backgroundColor: bgColor }}>
+        <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] mb-4">
+          <div
+            className="p-2 rounded-lg border border-[#CBD5E1] shrink-0"
+            style={{ backgroundColor: bgColor }}
+          >
             <canvas ref={canvasRef} className="w-28 h-28 sm:w-32 sm:h-32 block" />
           </div>
 
-          {/* Details Column */}
           <div className="flex flex-col gap-3 min-w-0 w-full">
-            {/* Short Redirect Link */}
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
+              <span className="text-[10px] font-mono font-bold text-[#64748B] uppercase tracking-wider">
                 Permanent Short Link
               </span>
-              <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/[0.03] border border-white/5 font-mono text-xs text-cyan-300 overflow-hidden">
+              <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-white border border-[#CBD5E1] font-mono text-xs text-[#2563EB] overflow-hidden">
                 <span className="truncate">{redirectUrl}</span>
                 <button
+                  type="button"
                   onClick={handleCopyLink}
-                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-colors cursor-pointer shrink-0"
+                  className="p-1.5 rounded bg-[#F1F5F9] hover:bg-[#EFF6FF] text-[#334155] hover:text-[#2563EB] transition-colors cursor-pointer shrink-0"
                   title="Copy Short Link"
                 >
-                  {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+                  {copied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
                 </button>
               </div>
             </div>
 
-            {/* Current Target Destination URL */}
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-1">
-                <Globe size={11} className="text-emerald-400" />
-                Target Destination
+              <span className="text-[10px] font-mono font-bold text-[#64748B] uppercase tracking-wider flex items-center gap-1">
+                <Globe size={11} className="text-[#2563EB]" />
+                Destination URL
               </span>
               <a
                 href={item.target_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 text-xs text-emerald-400 hover:text-emerald-300 hover:underline truncate"
+                className="flex items-center gap-1 text-xs text-[#0F172A] hover:text-[#2563EB] hover:underline truncate font-medium"
                 title={item.target_url}
               >
                 <span className="truncate">{item.target_url}</span>
-                <ExternalLink size={12} className="shrink-0" />
+                <ExternalLink size={12} className="shrink-0 text-[#64748B]" />
               </a>
             </div>
           </div>
         </div>
-        {/* Inline Collapsible QR Styling Controls */}
+
         {showStyle && (
-          <div className="p-3.5 rounded-2xl bg-black/50 border border-white/10 mb-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px]">
+          <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] mb-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px]">
             <label className="space-y-1">
-              <span className="block text-gray-400">Foreground</span>
+              <span className="block font-semibold text-[#475569]">Foreground</span>
               <input
                 type="color"
                 value={fgColor}
                 onChange={(e) => setFgColor(e.target.value)}
-                className="w-full h-8 rounded-lg bg-transparent border border-white/10 cursor-pointer"
+                className="w-full h-8 rounded bg-white border border-[#CBD5E1] cursor-pointer"
               />
             </label>
             <label className="space-y-1">
-              <span className="block text-gray-400">Background</span>
+              <span className="block font-semibold text-[#475569]">Background</span>
               <input
                 type="color"
                 value={bgColor}
                 onChange={(e) => setBgColor(e.target.value)}
-                className="w-full h-8 rounded-lg bg-transparent border border-white/10 cursor-pointer"
+                className="w-full h-8 rounded bg-white border border-[#CBD5E1] cursor-pointer"
               />
             </label>
             <label className="space-y-1">
-              <span className="block text-gray-400">Margin ({margin})</span>
+              <span className="block font-semibold text-[#475569]">Margin ({margin})</span>
               <input
                 type="range"
                 min={1}
@@ -221,15 +218,15 @@ export const QRCard: React.FC<QRCardProps> = ({
                 step={1}
                 value={margin}
                 onChange={(e) => setMargin(Number(e.target.value))}
-                className="w-full accent-cyan-400 mt-2"
+                className="w-full accent-[#2563EB] mt-2"
               />
             </label>
             <label className="space-y-1">
-              <span className="block text-gray-400">EC Level</span>
+              <span className="block font-semibold text-[#475569]">EC Level</span>
               <select
                 value={ecLevel}
                 onChange={(e) => setEcLevel(e.target.value as 'L' | 'M' | 'Q' | 'H')}
-                className="w-full h-8 px-2 rounded-lg bg-[#0e0f18] border border-white/10 text-white"
+                className="w-full h-8 px-2 rounded bg-white border border-[#CBD5E1] text-[#0F172A]"
               >
                 <option value="L">L (7%)</option>
                 <option value="M">M (15%)</option>
@@ -241,66 +238,63 @@ export const QRCard: React.FC<QRCardProps> = ({
         )}
       </div>
 
-      {/* Action Buttons Footer */}
-      <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 flex-wrap">
+      <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-1.5 flex-wrap">
           <button
+            type="button"
             onClick={() => onInsights(item)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 text-xs font-semibold border border-cyan-500/20 transition-colors cursor-pointer"
-            title="View Scan Analytics & Insights"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#2563EB] text-xs font-semibold border border-[#BFDBFE] transition-colors cursor-pointer"
           >
             <BarChart2 size={13} />
             <span>Insights</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setShowStyle((p) => !p)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
               showStyle
-                ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300'
-                : 'bg-white/5 hover:bg-white/10 border-transparent text-gray-300 hover:text-white'
+                ? 'bg-[#2563EB] border-[#2563EB] text-white'
+                : 'bg-[#F8FAFC] hover:bg-[#E2E8F0] border-[#CBD5E1] text-[#334155]'
             }`}
-            title="Customize QR colors, margin, and error correction"
           >
             <Palette size={13} />
             <span>Style</span>
           </button>
 
           <button
+            type="button"
             onClick={handleDownload}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white text-xs font-medium transition-colors cursor-pointer"
-            title="Export 1024px PNG"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] hover:bg-[#E2E8F0] border border-[#CBD5E1] text-[#334155] text-xs font-semibold cursor-pointer"
           >
             <Download size={13} />
             <span>PNG</span>
           </button>
 
           <button
+            type="button"
             onClick={handleDownloadSvg}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white text-xs font-medium transition-colors cursor-pointer"
-            title="Export vector SVG"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] hover:bg-[#E2E8F0] border border-[#CBD5E1] text-[#334155] text-xs font-semibold cursor-pointer"
           >
             <FileCode2 size={13} />
             <span>SVG</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* Edit Target URL Button */}
+        <div className="flex items-center gap-1.5">
           <button
+            type="button"
             onClick={() => onEdit(item)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 text-xs font-semibold border border-amber-500/20 transition-colors cursor-pointer"
-            title="Edit Target URL (Password required)"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFF7ED] hover:bg-[#FFEDD5] text-[#EA580C] text-xs font-semibold border border-[#FED7AA] transition-colors cursor-pointer"
           >
             <Edit3 size={13} />
-            <span>Edit Target</span>
+            <span>Edit</span>
           </button>
 
-          {/* Delete QR Button */}
           <button
+            type="button"
             onClick={() => onDelete(item)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold border border-rose-500/20 transition-colors cursor-pointer"
-            title="Delete QR (Password required)"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold border border-rose-200 transition-colors cursor-pointer"
           >
             <Trash2 size={13} />
             <span>Delete</span>

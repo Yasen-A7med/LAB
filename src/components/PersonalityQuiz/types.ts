@@ -43,6 +43,14 @@ export interface MBTIArchetype {
   accentColor: string;
 }
 
+export interface DeepArchetypeProfile {
+  howYouThinkAndDecide: { en: string; ar: string };
+  strengths: { en: string[]; ar: string[] };
+  blindSpotsAndTriggers: { en: string[]; ar: string[] };
+  communicationAndTeam: { en: string; ar: string };
+  growthRoadmap: { en: string[]; ar: string[] };
+}
+
 export interface AxisScore {
   axis: AxisKey;
   leftCode: 'E' | 'S' | 'T' | 'J';

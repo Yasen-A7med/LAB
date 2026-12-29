@@ -1,15 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
-  Binary,
+  ArrowRight,
   CheckCircle2,
-  Cpu,
+  ChevronDown,
+  ChevronUp,
   Globe,
-  Layers,
+  Info,
+  Laptop,
   Lock,
-  Network,
   RotateCcw,
-  ShieldCheck,
+  Server,
+  Shuffle,
 } from 'lucide-react';
 
 interface ProxyProps {
@@ -17,47 +19,29 @@ interface ProxyProps {
 }
 
 const PRESET_URLS = [
-  'https://yashoo.me/projects',
-  'https://api.example.edu/v1/telemetry',
-  'https://docs.python.org/3/',
+  'example.com/docs',
+  'yashoo.me/projects',
+  'api.campus.edu/info',
 ];
 
-const LIFECYCLE_STAGES = [
+const PROXY_STEPS = [
   {
-    id: 'fetch',
-    step: '01',
-    title: 'Browser Fetch',
-    subtitle: 'Client Event',
-    detail:
-      'A web app triggers a standard fetch() or navigation event targeting a structured resource URL inside the browser sandbox.',
-    headers: 'GET /projects HTTP/2\nOrigin: https://yashoo.me\nAccept: text/html,application/json',
+    icon: Laptop,
+    title: '1. Browser',
+    caption: 'Your browser asks for a clean path.',
+    color: '#8B5CF6',
   },
   {
-    id: 'codec',
-    step: '02',
-    title: 'URL Codec Serialization',
-    subtitle: 'Reversible XOR',
-    detail:
-      'The string is UTF-8 encoded, transformed with a single-byte XOR mask, and percent-encoded so reserved delimiters remain URI-safe.',
-    headers: 'Input  → https://yashoo.me/projects\nCodec  → xorByte(char, key) + encodeURIComponent\nOutput → safe reversible path segment',
+    icon: Server,
+    title: '2. Proxy Server',
+    caption: 'The middleman checks security rules, routes the request, and forwards it to the right internal service.',
+    color: '#14B8A6',
   },
   {
-    id: 'sw',
-    step: '03',
-    title: 'Edge / SW Routing',
-    subtitle: 'Path Inspection',
-    detail:
-      'In reverse-proxy architectures (Nginx, Cloudflare Workers, Service Workers), the router inspects the path, enforces policy rules, and selects an upstream target.',
-    headers: 'Route Rule: match /api/* → upstream cluster\nSecurity:   CORS allowlist + rate limiting\nCache Key:  normalized URL + method',
-  },
-  {
-    id: 'origin',
-    step: '04',
-    title: 'Origin Response Headers',
-    subtitle: 'Header Normalization',
-    detail:
-      'The upstream response returns with normalized security headers (CSP, CORS, Cache-Control) before being passed cleanly back to the client.',
-    headers: 'HTTP/2 200 OK\nContent-Type: application/json\nX-Content-Type-Options: nosniff\nCache-Control: public, max-age=60',
+    icon: Globe,
+    title: '3. Target Server',
+    caption: 'The origin server replies through the proxy.',
+    color: '#38BDF8',
   },
 ];
 
@@ -65,8 +49,7 @@ function encodeXor(input: string, key: number): string {
   const bytes = new TextEncoder().encode(input);
   let out = '';
   for (let i = 0; i < bytes.length; i++) {
-    const xored = bytes[i] ^ key;
-    out += String.fromCharCode(xored);
+    out += String.fromCharCode(bytes[i] ^ key);
   }
   return encodeURIComponent(out);
 }
@@ -80,121 +63,89 @@ function decodeXor(encoded: string, key: number): string {
     }
     return new TextDecoder().decode(bytes);
   } catch {
-    return '[invalid encoded sequence]';
+    return '[invalid sequence]';
   }
 }
 
 export const Proxy: React.FC<ProxyProps> = ({ onBack }) => {
   const [inputUrl, setInputUrl] = useState(PRESET_URLS[0]);
-  const [xorKey, setXorKey] = useState(0x02);
-  const [activeStageIdx, setActiveStageIdx] = useState(0);
+  const [xorKey, setXorKey] = useState(7);
+  const [showUnderHood, setShowUnderHood] = useState(false);
 
   const safeKey = Math.max(1, Math.min(255, xorKey));
-
   const encoded = useMemo(() => encodeXor(inputUrl, safeKey), [inputUrl, safeKey]);
   const decoded = useMemo(() => decodeXor(encoded, safeKey), [encoded, safeKey]);
-  const roundTripMatch = decoded === inputUrl;
+  const matches = decoded === inputUrl;
 
-  const byteRows = useMemo(() => {
-    const rawBytes = new TextEncoder().encode(inputUrl).slice(0, 16);
-    return Array.from(rawBytes).map((b, idx) => {
-      const ch = inputUrl[idx] ?? '';
-      const printable = b >= 32 && b <= 126 ? ch : '.';
-      const x = b ^ safeKey;
-      return {
-        index: idx,
-        char: printable,
-        asciiHex: `0x${b.toString(16).toUpperCase().padStart(2, '0')}`,
-        keyHex: `0x${safeKey.toString(16).toUpperCase().padStart(2, '0')}`,
-        xorHex: `0x${x.toString(16).toUpperCase().padStart(2, '0')}`,
-        xorBin: x.toString(2).padStart(8, '0'),
-      };
-    });
+  const bytePreview = useMemo(() => {
+    const rawBytes = new TextEncoder().encode(inputUrl).slice(0, 10);
+    return Array.from(rawBytes).map((b, idx) => ({
+      idx,
+      char: b >= 32 && b <= 126 ? inputUrl[idx] : '.',
+      orig: `0x${b.toString(16).toUpperCase().padStart(2, '0')}`,
+      out: `0x${(b ^ safeKey).toString(16).toUpperCase().padStart(2, '0')}`,
+    }));
   }, [inputUrl, safeKey]);
 
-  const activeStage = LIFECYCLE_STAGES[activeStageIdx];
-
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-[#050604] text-[#eef4df] font-sans">
-      <header className="sticky top-0 z-30 bg-[#050604]/90 backdrop-blur-xl border-b border-[#232a1e]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div className="min-h-screen min-h-[100dvh] bg-[#0F172A] text-[#F8FAFC] font-sans">
+      {/* Sandbox Header */}
+      <header className="sticky top-0 z-30 bg-[#0F172A]/90 backdrop-blur-xl border-b border-[#334155]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0f120d] hover:bg-[#171c13] border border-[#2d3527] hover:border-[#eaff82] text-xs font-medium text-[#cbd3be] hover:text-[#eaff82] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1E293B] hover:bg-[#293548] border border-[#334155] hover:border-[#8B5CF6] text-xs font-semibold text-[#CBD5E1] hover:text-[#C4B5FD] transition-colors cursor-pointer"
           >
-            <ArrowLeft size={15} />
+            <ArrowLeft size={14} />
             <span>Back to LAB</span>
           </button>
 
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#eaff82]/10 border border-[#eaff82]/25 text-[#eaff82] font-mono text-[11px] tracking-wider">
-            <ShieldCheck size={13} />
-            <span>CLIENT-SIDE NETWORKING LAB</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#14B8A6]/12 border border-[#14B8A6]/35 text-[#2DD4BF] font-mono text-[11px] font-semibold">
+            <Shuffle size={13} />
+            <span>VISUAL SANDBOX</span>
           </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
-        {/* Hero */}
-        <section className="space-y-4">
-          <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#eaff82]">
-            <Network size={14} />
-            <span>Academic Study // Reversible Encoding & Routing</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#eaff82]">
-            XOR Encoding &amp; Reverse-Proxy Lab
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+        {/* Clean Hero */}
+        <section className="space-y-3 text-center max-w-2xl mx-auto">
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-white">
+            XOR &amp; Reverse-Proxy{' '}
+            <span className="text-[#8B5CF6]">Visualizer</span>
           </h1>
-          <p className="text-sm sm:text-base text-[#cbd3be] max-w-3xl leading-relaxed">
-            A purely local browser sandbox exploring byte-level XOR serialization, round-trip verification, and how reverse proxies inspect and route HTTP requests. No external traffic is proxied or fetched from this page.
+          <p className="text-sm sm:text-base text-[#CBD5E1] leading-relaxed">
+            Type a sample link below, drag the key to scramble it with XOR, and watch the same key turn it back. Nothing leaves your browser.
           </p>
         </section>
 
-        {/* Interactive XOR Payload Inspector */}
-        <section className="bg-[#0e110c] border border-[#2d3527] rounded-2xl p-5 sm:p-7 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#232a1e] pb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#eaff82]/10 border border-[#eaff82]/30 text-[#eaff82] flex items-center justify-center">
-                <Binary size={18} />
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold text-[#eef4df]">Interactive XOR Payload Inspector</h2>
-                <p className="text-xs text-[#939c88]">Type any sample URL to inspect reversible XOR encoding in real time.</p>
-              </div>
-            </div>
-
-            <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono border ${
-              roundTripMatch
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
-            }`}>
-              <CheckCircle2 size={13} />
-              <span>{roundTripMatch ? 'ROUND-TRIP VERIFIED' : 'MISMATCH'}</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2 space-y-2">
-              <label htmlFor="xor-url-input" className="block font-mono text-[11px] uppercase tracking-wider text-[#939c88]">
-                Plaintext Sample URL / String
+        {/* Simple 3-Box Interactive XOR Demo */}
+        <section className="bg-[#1E293B] border border-[#334155] rounded-3xl p-5 sm:p-7 space-y-6 shadow-xl">
+          {/* Controls */}
+          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_260px] gap-4 items-start">
+            <div className="space-y-2.5">
+              <label htmlFor="simple-xor-input" className="block text-xs font-semibold text-[#CBD5E1]">
+                Try a Sample URL
               </label>
               <input
-                id="xor-url-input"
+                id="simple-xor-input"
                 type="text"
                 value={inputUrl}
                 onChange={(e) => setInputUrl(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-[#050604] border border-[#3f4936] focus:border-[#eaff82] outline-none font-mono text-sm text-[#eef4df]"
-                placeholder="https://example.edu/path"
+                className="w-full px-4 py-3 rounded-xl bg-[#0F172A] border border-[#334155] focus:border-[#8B5CF6] outline-none font-mono text-sm text-white"
+                placeholder="example.com/docs"
               />
-              <div className="flex flex-wrap gap-2 pt-1">
+              <div className="flex flex-wrap gap-2">
                 {PRESET_URLS.map((preset) => (
                   <button
                     key={preset}
                     type="button"
                     onClick={() => setInputUrl(preset)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border transition-colors cursor-pointer ${
+                    className={`px-3 py-1 rounded-full text-xs font-mono border transition-colors cursor-pointer ${
                       inputUrl === preset
-                        ? 'bg-[#eaff82]/15 border-[#eaff82]/50 text-[#eaff82]'
-                        : 'bg-[#050604] border-[#232a1e] text-[#939c88] hover:text-[#eef4df] hover:border-[#3f4936]'
+                        ? 'bg-[#8B5CF6]/20 border-[#8B5CF6] text-[#DDD6FE]'
+                        : 'bg-[#0F172A] border-[#334155] text-[#94A3B8] hover:text-white'
                     }`}
                   >
                     {preset}
@@ -203,164 +154,131 @@ export const Proxy: React.FC<ProxyProps> = ({ onBack }) => {
               </div>
             </div>
 
-            <div className="space-y-2 bg-[#050604] border border-[#232a1e] rounded-xl p-4">
-              <div className="flex items-center justify-between">
-                <label htmlFor="xor-key-slider" className="font-mono text-[11px] uppercase tracking-wider text-[#939c88]">
-                  XOR Mask Key
+            <div className="bg-[#0F172A] border border-[#334155] rounded-2xl p-4 space-y-2.5">
+              <div className="flex items-center justify-between text-xs">
+                <label htmlFor="simple-xor-key" className="font-semibold text-[#CBD5E1]">
+                  Scramble Key
                 </label>
-                <span className="font-mono text-sm font-bold text-[#eaff82]">
-                  0x{safeKey.toString(16).toUpperCase().padStart(2, '0')} ({safeKey})
+                <span className="font-mono font-bold text-[#14B8A6] tabular-nums">
+                  {safeKey}
                 </span>
               </div>
               <input
-                id="xor-key-slider"
+                id="simple-xor-key"
                 type="range"
                 min={1}
                 max={255}
                 value={safeKey}
                 onChange={(e) => setXorKey(Number(e.target.value))}
-                className="w-full accent-[#eaff82]"
+                className="w-full accent-[#8B5CF6]"
               />
               <button
                 type="button"
-                onClick={() => setXorKey(0x02)}
-                className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#939c88] hover:text-[#eaff82] cursor-pointer"
+                onClick={() => setXorKey(7)}
+                className="inline-flex items-center gap-1 text-[11px] text-[#94A3B8] hover:text-[#14B8A6] cursor-pointer"
               >
-                <RotateCcw size={12} />
-                Reset to 0x02
+                <RotateCcw size={11} />
+                Reset key
               </button>
             </div>
           </div>
 
-          {/* 3-Stage Output */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="bg-[#050604] border border-[#232a1e] rounded-xl p-4 space-y-1.5">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#939c88]">
-                1. Plaintext Input
+          {/* 3-Box Visual Flow */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-stretch">
+            <div className="bg-[#0F172A] border border-[#334155] rounded-2xl p-4 space-y-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                1. Original URL
               </span>
-              <p className="font-mono text-xs text-[#eef4df] break-all min-h-[36px]">
-                {inputUrl || '—'}
-              </p>
+              <p className="font-mono text-sm text-white break-all">{inputUrl || '—'}</p>
             </div>
 
-            <div className="bg-[#050604] border border-[#eaff82]/35 rounded-xl p-4 space-y-1.5">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#eaff82] flex items-center gap-1">
-                <Lock size={11} /> 2. XOR Encoded Payload
+            <div className="bg-[#8B5CF6]/10 border border-[#8B5CF6]/45 rounded-2xl p-4 space-y-2">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#C4B5FD]">
+                <Lock size={12} /> 2. XOR Scrambled
               </span>
-              <p className="font-mono text-xs text-[#eaff82] break-all min-h-[36px]">
-                {encoded || '—'}
-              </p>
+              <p className="font-mono text-sm text-[#DDD6FE] break-all">{encoded || '—'}</p>
             </div>
 
-            <div className="bg-[#050604] border border-emerald-500/30 rounded-xl p-4 space-y-1.5">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-300">
-                3. Decoded Round-Trip
+            <div className="bg-[#14B8A6]/10 border border-[#14B8A6]/45 rounded-2xl p-4 space-y-2">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#5EEAD4]">
+                <CheckCircle2 size={12} /> 3. Decoded Back {matches ? '✓' : ''}
               </span>
-              <p className="font-mono text-xs text-emerald-200 break-all min-h-[36px]">
-                {decoded || '—'}
-              </p>
+              <p className="font-mono text-sm text-[#CCFBF1] break-all">{decoded || '—'}</p>
             </div>
           </div>
 
-          {/* Byte Breakdown Table */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <h3 className="font-mono text-xs uppercase tracking-wider text-[#eaff82]">
-                Byte-Level Breakdown (First 16 Bytes)
-              </h3>
-              <span className="text-[11px] font-mono text-[#939c88]">
-                Formula: byte ⊕ 0x{safeKey.toString(16).toUpperCase().padStart(2, '0')}
-              </span>
-            </div>
-            <div className="overflow-x-auto rounded-xl border border-[#232a1e] bg-[#050604]">
-              <table className="w-full text-left font-mono text-xs">
-                <thead className="border-b border-[#232a1e] text-[#939c88] text-[10px] uppercase tracking-wider">
-                  <tr>
-                    <th className="px-3 py-2.5">#</th>
-                    <th className="px-3 py-2.5">Char</th>
-                    <th className="px-3 py-2.5">ASCII Hex</th>
-                    <th className="px-3 py-2.5">Key</th>
-                    <th className="px-3 py-2.5">XOR Hex</th>
-                    <th className="px-3 py-2.5">Binary Output</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#1a2016]">
-                  {byteRows.map((row) => (
-                    <tr key={row.index} className="hover:bg-[#0e110c]">
-                      <td className="px-3 py-2 text-[#939c88]">{row.index}</td>
-                      <td className="px-3 py-2 text-[#eef4df] font-semibold">{row.char}</td>
-                      <td className="px-3 py-2 text-[#cbd3be]">{row.asciiHex}</td>
-                      <td className="px-3 py-2 text-[#939c88]">{row.keyHex}</td>
-                      <td className="px-3 py-2 text-[#eaff82]">{row.xorHex}</td>
-                      <td className="px-3 py-2 text-emerald-300">{row.xorBin}</td>
-                    </tr>
-                  ))}
-                  {byteRows.length === 0 ? (
+          {/* Collapsed-by-default Under the Hood Toggle */}
+          <div className="border-t border-[#334155] pt-4">
+            <button
+              type="button"
+              onClick={() => setShowUnderHood((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C4B5FD] hover:text-white cursor-pointer"
+            >
+              <span>Peek under the hood</span>
+              {showUnderHood ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
+
+            {showUnderHood && (
+              <div className="mt-4 overflow-x-auto rounded-xl border border-[#334155] bg-[#0F172A]">
+                <table className="w-full text-left font-mono text-xs">
+                  <thead className="border-b border-[#334155] text-[#94A3B8] text-[10px] uppercase">
                     <tr>
-                      <td colSpan={6} className="px-3 py-4 text-center text-[#939c88]">
-                        Enter any sample URL above to inspect bytes.
-                      </td>
+                      <th className="px-3 py-2">Char</th>
+                      <th className="px-3 py-2">Original Hex</th>
+                      <th className="px-3 py-2">Key</th>
+                      <th className="px-3 py-2">Scrambled Hex</th>
                     </tr>
-                  ) : null}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-[#1E293B]">
+                    {bytePreview.map((b) => (
+                      <tr key={b.idx}>
+                        <td className="px-3 py-2 text-white font-bold">{b.char}</td>
+                        <td className="px-3 py-2 text-[#CBD5E1]">{b.orig}</td>
+                        <td className="px-3 py-2 text-[#8B5CF6]">0x{safeKey.toString(16).toUpperCase().padStart(2, '0')}</td>
+                        <td className="px-3 py-2 text-[#2DD4BF]">{b.out}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </section>
 
-        {/* Interactive Reverse-Proxy Request Lifecycle Diagram */}
-        <section className="bg-[#0e110c] border border-[#2d3527] rounded-2xl p-5 sm:p-7 space-y-5">
-          <div className="flex items-center gap-2.5 border-b border-[#232a1e] pb-4">
-            <div className="w-9 h-9 rounded-xl bg-[#eaff82]/10 border border-[#eaff82]/30 text-[#eaff82] flex items-center justify-center">
-              <Layers size={18} />
-            </div>
-            <div>
-              <h2 className="text-lg font-semibold text-[#eef4df]">Reverse-Proxy Request Lifecycle</h2>
-              <p className="text-xs text-[#939c88]">Click each stage to inspect routing concepts and sample headers.</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {LIFECYCLE_STAGES.map((stage, idx) => {
-              const isSelected = idx === activeStageIdx;
+        {/* Simple 3-Step Reverse Proxy Diagram */}
+        <section className="space-y-4">
+          <h2 className="text-xl font-bold text-white text-center">How a Reverse Proxy Works</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {PROXY_STEPS.map((step, idx) => {
+              const Icon = step.icon;
               return (
-                <button
-                  key={stage.id}
-                  type="button"
-                  onClick={() => setActiveStageIdx(idx)}
-                  className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#eaff82]/10 border-[#eaff82] text-[#eef4df]'
-                      : 'bg-[#050604] border-[#232a1e] text-[#cbd3be] hover:border-[#3f4936]'
-                  }`}
+                <div
+                  key={step.title}
+                  className="relative bg-[#1E293B] border border-[#334155] rounded-2xl p-5 space-y-2.5"
                 >
-                  <div className="font-mono text-[10px] tracking-widest text-[#eaff82] mb-1">
-                    STAGE {stage.step}
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center"
+                    style={{ backgroundColor: `${step.color}22`, color: step.color }}
+                  >
+                    <Icon size={20} />
                   </div>
-                  <div className="text-sm font-semibold text-[#eef4df]">{stage.title}</div>
-                  <div className="text-xs text-[#939c88] mt-0.5">{stage.subtitle}</div>
-                </button>
+                  <h3 className="text-base font-bold text-white">{step.title}</h3>
+                  <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">{step.caption}</p>
+                  {idx < PROXY_STEPS.length - 1 && (
+                    <ArrowRight
+                      size={18}
+                      className="hidden md:block absolute -right-3 top-1/2 -translate-y-1/2 text-[#14B8A6] z-10"
+                    />
+                  )}
+                </div>
               );
             })}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#050604] border border-[#232a1e] rounded-xl p-5">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#eaff82]">
-                <Cpu size={13} />
-                <span>Stage {activeStage.step} — {activeStage.title}</span>
-              </div>
-              <p className="text-sm text-[#cbd3be] leading-relaxed">{activeStage.detail}</p>
-            </div>
-            <div className="bg-[#0e110c] border border-[#232a1e] rounded-lg p-3.5 font-mono text-xs text-emerald-300 whitespace-pre-wrap overflow-x-auto">
-              {activeStage.headers}
-            </div>
-          </div>
-
-          <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#eaff82]/5 border border-[#eaff82]/20 text-xs text-[#cbd3be]">
-            <Globe size={15} className="text-[#eaff82] shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2.5 p-4 rounded-2xl bg-[#1E293B]/70 border border-[#334155] text-xs text-[#CBD5E1]">
+            <Info size={15} className="text-[#14B8A6] shrink-0 mt-0.5" />
             <span>
-              <strong>Educational Note:</strong> XOR encoding is reversible obfuscation, <em>not</em> cryptographic encryption. Production systems rely on TLS 1.3 and authenticated reverse proxies for confidentiality.
+              <strong>Good to know:</strong> XOR is a reversible scramble, not real encryption. Real websites use TLS (HTTPS) to protect private data in transit.
             </span>
           </div>
         </section>

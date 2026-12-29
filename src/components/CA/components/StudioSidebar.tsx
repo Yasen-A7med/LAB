@@ -79,7 +79,6 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
   const [busyMsg, setBusyMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Export state
   const [exportMode, setExportMode] = useState<'zip' | 'pdf'>('zip');
   const [exportFormat, setExportFormat] = useState<ExportFormat>('png');
   const [nameCol, setNameCol] = useState<string>('A');
@@ -216,18 +215,22 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
   };
 
   return (
-    <aside className="flex flex-col h-full bg-[#0e110c] border border-[#2d3527] rounded-2xl overflow-hidden">
+    <aside
+      onClick={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      className="flex flex-col h-full bg-white border border-[#E5E3DC] rounded-2xl overflow-hidden shadow-[0_6px_28px_rgba(30,27,75,0.06)]"
+    >
       {/* 5-Tab Bar */}
-      <div className="grid grid-cols-5 border-b border-[#232a1e] bg-[#0a0d08] p-1 gap-1 shrink-0">
+      <div className="grid grid-cols-5 border-b border-[#E5E3DC] bg-[#F8F7F4] p-1.5 gap-1 shrink-0">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => onTabChange(t.id)}
-            className={`py-2 px-1 rounded-lg font-mono text-[10.5px] font-semibold transition-colors cursor-pointer ${
+            className={`py-2 px-1 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${
               activeTab === t.id
-                ? 'bg-[#eaff82] text-[#050604]'
-                : 'text-[#939c88] hover:text-[#eef4df] hover:bg-[#171c13]'
+                ? 'bg-[#4F46E5] text-white shadow-sm'
+                : 'text-[#64748B] hover:text-[#1E1B4B] hover:bg-white'
             }`}
           >
             {t.label}
@@ -236,16 +239,16 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
       </div>
 
       {/* Body */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs text-[#334155]">
         {errorMsg && (
-          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 flex items-start gap-2">
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-start gap-2">
             <AlertCircle size={14} className="shrink-0 mt-0.5" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {busyMsg && (
-          <div className="p-3 rounded-xl bg-[#eaff82]/10 border border-[#eaff82]/30 text-[#eaff82] flex items-center gap-2 font-mono">
+          <div className="p-3 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE] text-[#4F46E5] flex items-center gap-2 font-medium">
             <Loader2 size={14} className="animate-spin" />
             <span>{busyMsg}</span>
           </div>
@@ -256,9 +259,9 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
             <button
               type="button"
               onClick={onLoadSampleBundle}
-              className="w-full py-2.5 px-3 rounded-xl bg-[#eaff82]/12 hover:bg-[#eaff82]/20 border border-[#eaff82]/40 text-[#eaff82] font-semibold flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 px-3 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A] border border-[#F59E0B]/40 text-[#92400E] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
-              <Sparkles size={14} />
+              <Sparkles size={14} className="text-[#D97706]" />
               <span>Load Sample Certificate &amp; 5 Recipients</span>
             </button>
 
@@ -270,7 +273,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                 const f = e.dataTransfer.files?.[0];
                 if (f) handleTemplateFile(f);
               }}
-              className="border-2 border-dashed border-[#3f4936] hover:border-[#eaff82] rounded-xl p-5 text-center cursor-pointer transition-colors space-y-2"
+              className="border-2 border-dashed border-[#CBD5E1] hover:border-[#4F46E5] bg-[#F8F7F4] hover:bg-[#EEF2FF]/50 rounded-xl p-6 text-center cursor-pointer transition-colors space-y-2"
             >
               <input
                 ref={tplInputRef}
@@ -282,17 +285,17 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                   if (f) handleTemplateFile(f);
                 }}
               />
-              <Upload size={22} className="mx-auto text-[#eaff82]" />
-              <p className="font-semibold text-[#eef4df]">Upload Template Image or PDF</p>
-              <p className="text-[11px] text-[#939c88]">PNG, JPG, WebP, SVG, or PDF (page 1)</p>
+              <Upload size={22} className="mx-auto text-[#4F46E5]" />
+              <p className="font-semibold text-[#1E1B4B]">Upload Template Image or PDF</p>
+              <p className="text-[11px] text-[#64748B]">PNG, JPG, WebP, SVG, or PDF (page 1)</p>
             </div>
 
             {template && (
-              <div className="p-3 rounded-xl bg-[#050604] border border-[#232a1e] flex items-center gap-3">
-                <ImageIcon size={16} className="text-emerald-400 shrink-0" />
+              <div className="p-3 rounded-xl bg-[#F8F7F4] border border-[#E5E3DC] flex items-center gap-3">
+                <ImageIcon size={16} className="text-[#4F46E5] shrink-0" />
                 <div className="min-w-0">
-                  <div className="font-semibold text-[#eef4df] truncate">{template.name}</div>
-                  <div className="text-[11px] text-[#939c88] font-mono">
+                  <div className="font-semibold text-[#1E1B4B] truncate">{template.name}</div>
+                  <div className="text-[11px] text-[#64748B] font-mono">
                     {template.width} × {template.height} px
                   </div>
                 </div>
@@ -304,24 +307,24 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
         {activeTab === 'data' && (
           <div className="space-y-4">
             <div className="space-y-2">
-              <label className="font-mono text-[10px] uppercase tracking-wider text-[#939c88]">
+              <label className="font-semibold text-[#1E1B4B] block">
                 Google Sheets Public URL
               </label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <LinkIcon size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#939c88]" />
+                  <LinkIcon size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" />
                   <input
                     type="text"
                     value={sheetUrl}
                     onChange={(e) => setSheetUrl(e.target.value)}
                     placeholder="https://docs.google.com/spreadsheets/d/..."
-                    className="w-full pl-8 pr-2 py-2 rounded-xl bg-[#050604] border border-[#3f4936] focus:border-[#eaff82] outline-none text-[#eef4df]"
+                    className="w-full pl-8 pr-2 py-2 rounded-xl bg-[#F8F7F4] border border-[#E5E3DC] focus:border-[#4F46E5] outline-none text-[#1E1B4B]"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={handleConnectSheet}
-                  className="px-3 py-2 rounded-xl bg-[#eaff82] text-[#050604] font-semibold cursor-pointer"
+                  className="px-3 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-semibold cursor-pointer"
                 >
                   <RefreshCw size={14} />
                 </button>
@@ -342,33 +345,33 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
               <button
                 type="button"
                 onClick={() => dataInputRef.current?.click()}
-                className="py-2.5 px-3 rounded-xl bg-[#050604] hover:bg-[#171c13] border border-[#3f4936] text-[#eef4df] font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-[#F8F7F4] hover:bg-[#EEF2FF] border border-[#E5E3DC] hover:border-[#C7D2FE] text-[#1E1B4B] font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <FileSpreadsheet size={14} className="text-[#eaff82]" />
+                <FileSpreadsheet size={14} className="text-[#4F46E5]" />
                 <span>CSV / XLSX</span>
               </button>
               <button
                 type="button"
                 onClick={onLoadSampleBundle}
-                className="py-2.5 px-3 rounded-xl bg-[#eaff82]/10 hover:bg-[#eaff82]/20 border border-[#eaff82]/35 text-[#eaff82] font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A] border border-[#F59E0B]/40 text-[#92400E] font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <Sparkles size={14} />
+                <Sparkles size={14} className="text-[#D97706]" />
                 <span>5 Sample Rows</span>
               </button>
             </div>
 
             {sheetData && (
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-emerald-300 font-semibold">
+                <div className="flex items-center justify-between text-emerald-700 font-semibold">
                   <span className="flex items-center gap-1.5">
                     <CheckCircle2 size={14} />
                     {sheetData.totalRows} recipients loaded
                   </span>
-                  <span className="font-mono text-[10px]">{sheetData.columns.length} cols</span>
+                  <span className="font-mono text-[10px] text-[#64748B]">{sheetData.columns.length} cols</span>
                 </div>
-                <div className="rounded-xl border border-[#232a1e] bg-[#050604] overflow-x-auto max-h-60">
+                <div className="rounded-xl border border-[#E5E3DC] bg-white overflow-x-auto max-h-60">
                   <table className="w-full text-left text-[11px]">
-                    <thead className="border-b border-[#232a1e] text-[#eaff82] font-mono">
+                    <thead className="border-b border-[#E5E3DC] bg-[#F8F7F4] text-[#4F46E5] font-mono">
                       <tr>
                         {sheetData.columns.slice(0, 4).map((c) => (
                           <th key={c.letter} className="px-2.5 py-2 whitespace-nowrap">
@@ -377,7 +380,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1a2016] text-[#cbd3be]">
+                    <tbody className="divide-y divide-[#F1F5F9] text-[#334155]">
                       {sheetData.rows.slice(0, 6).map((row, idx) => (
                         <tr key={idx}>
                           {sheetData.columns.slice(0, 4).map((c) => (
@@ -398,7 +401,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
         {activeTab === 'fields' && (
           <div className="space-y-4">
             <div className="space-y-2">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#939c88]">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] font-semibold">
                 1-Click Field Presets
               </span>
               <div className="grid grid-cols-2 gap-2">
@@ -416,9 +419,9 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                     key={key}
                     type="button"
                     onClick={() => onAddPresetField(key)}
-                    className="py-2 px-3 rounded-xl bg-[#050604] hover:bg-[#171c13] border border-[#3f4936] hover:border-[#eaff82] text-[#eef4df] font-medium flex items-center gap-1.5 cursor-pointer"
+                    className="py-2 px-3 rounded-xl bg-[#F8F7F4] hover:bg-[#EEF2FF] border border-[#E5E3DC] hover:border-[#4F46E5] text-[#1E1B4B] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
-                    <Plus size={13} className="text-[#eaff82]" />
+                    <Plus size={13} className="text-[#4F46E5]" />
                     <span>{label}</span>
                   </button>
                 ))}
@@ -426,7 +429,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
             </div>
 
             <div className="space-y-2">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#939c88]">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] font-semibold">
                 Active Layers ({elements.length})
               </span>
               <div className="space-y-1.5">
@@ -438,14 +441,14 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                       onClick={() => onSelectElement(el.id)}
                       className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                         active
-                          ? 'bg-[#eaff82]/12 border-[#eaff82] text-[#eef4df]'
-                          : 'bg-[#050604] border-[#232a1e] text-[#cbd3be] hover:border-[#3f4936]'
+                          ? 'bg-[#EEF2FF] border-[#4F46E5] text-[#1E1B4B]'
+                          : 'bg-[#F8F7F4] border-[#E5E3DC] text-[#334155] hover:border-[#C7D2FE]'
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <Layers size={13} className="text-[#eaff82] shrink-0" />
-                        <span className="font-mono text-[10px] text-[#eaff82]">{el.columnLetter}</span>
-                        <span className="truncate font-medium">
+                        <Layers size={13} className="text-[#4F46E5] shrink-0" />
+                        <span className="font-mono text-[10px] font-bold text-[#4F46E5]">{el.columnLetter}</span>
+                        <span className="truncate font-semibold">
                           {el.label || (el as TextElement).sampleText || el.type}
                         </span>
                       </div>
@@ -456,7 +459,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                             e.stopPropagation();
                             onDuplicateElement(el.id);
                           }}
-                          className="p-1 hover:text-[#eaff82]"
+                          className="p-1 text-[#64748B] hover:text-[#4F46E5] cursor-pointer"
                           title="Duplicate"
                         >
                           <Copy size={12} />
@@ -467,7 +470,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                             e.stopPropagation();
                             onDeleteElement(el.id);
                           }}
-                          className="p-1 hover:text-rose-400"
+                          className="p-1 text-[#64748B] hover:text-rose-600 cursor-pointer"
                           title="Delete"
                         >
                           <Trash2 size={12} />
@@ -484,15 +487,16 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
         {activeTab === 'style' && (
           <div className="space-y-4">
             {selectedElement && (
-              <div className="grid grid-cols-4 gap-2 p-3 rounded-xl bg-[#050604] border border-[#232a1e]">
+              <div className="grid grid-cols-4 gap-2 p-3 rounded-xl bg-[#F8F7F4] border border-[#E5E3DC]">
                 {(['x', 'y', 'width', 'height'] as const).map((axis) => (
                   <label key={axis} className="space-y-1">
-                    <span className="block font-mono text-[9.5px] uppercase text-[#939c88]">
+                    <span className="block font-mono text-[9.5px] uppercase text-[#64748B] font-semibold">
                       {axis === 'width' ? 'W%' : axis === 'height' ? 'H%' : `${axis.toUpperCase()}%`}
                     </span>
                     <input
                       type="number"
                       step={0.5}
+                      aria-label={`Position ${axis}`}
                       value={selectedElement[axis]}
                       onChange={(e) =>
                         onUpdateElement({
@@ -500,7 +504,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                           [axis]: Number(e.target.value),
                         })
                       }
-                      className="w-full px-1.5 py-1 rounded-lg bg-[#0e110c] border border-[#3f4936] text-[#eef4df] font-mono text-[11px]"
+                      className="w-full px-1.5 py-1.5 rounded-lg bg-white border border-[#E5E3DC] focus:border-[#4F46E5] text-[#1E1B4B] font-mono text-[11px] outline-none tabular-nums"
                     />
                   </label>
                 ))}
@@ -525,8 +529,8 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                 onClick={() => setExportMode('zip')}
                 className={`py-2.5 px-3 rounded-xl border font-semibold cursor-pointer ${
                   exportMode === 'zip'
-                    ? 'bg-[#eaff82]/15 border-[#eaff82] text-[#eaff82]'
-                    : 'bg-[#050604] border-[#232a1e] text-[#cbd3be]'
+                    ? 'bg-[#EEF2FF] border-[#4F46E5] text-[#4F46E5]'
+                    : 'bg-[#F8F7F4] border-[#E5E3DC] text-[#64748B]'
                 }`}
               >
                 Batch ZIP
@@ -536,8 +540,8 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                 onClick={() => setExportMode('pdf')}
                 className={`py-2.5 px-3 rounded-xl border font-semibold cursor-pointer ${
                   exportMode === 'pdf'
-                    ? 'bg-[#eaff82]/15 border-[#eaff82] text-[#eaff82]'
-                    : 'bg-[#050604] border-[#232a1e] text-[#cbd3be]'
+                    ? 'bg-[#EEF2FF] border-[#4F46E5] text-[#4F46E5]'
+                    : 'bg-[#F8F7F4] border-[#E5E3DC] text-[#64748B]'
                 }`}
               >
                 Multi-Page PDF
@@ -547,22 +551,22 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
             {exportMode === 'zip' && (
               <div className="grid grid-cols-2 gap-2">
                 <label className="space-y-1">
-                  <span className="font-mono text-[10px] uppercase text-[#939c88]">Image Format</span>
+                  <span className="font-mono text-[10px] uppercase text-[#64748B] font-semibold">Format</span>
                   <select
                     value={exportFormat}
                     onChange={(e) => setExportFormat(e.target.value as ExportFormat)}
-                    className="w-full px-2.5 py-2 rounded-xl bg-[#050604] border border-[#3f4936] text-[#eef4df]"
+                    className="w-full px-2.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E5E3DC] text-[#1E1B4B]"
                   >
                     <option value="png">PNG (Lossless)</option>
                     <option value="jpeg">JPEG (Compact)</option>
                   </select>
                 </label>
                 <label className="space-y-1">
-                  <span className="font-mono text-[10px] uppercase text-[#939c88]">Filename Col</span>
+                  <span className="font-mono text-[10px] uppercase text-[#64748B] font-semibold">Filename Col</span>
                   <select
                     value={nameCol}
                     onChange={(e) => setNameCol(e.target.value)}
-                    className="w-full px-2.5 py-2 rounded-xl bg-[#050604] border border-[#3f4936] text-[#eef4df]"
+                    className="w-full px-2.5 py-2 rounded-xl bg-[#F8F7F4] border border-[#E5E3DC] text-[#1E1B4B]"
                   >
                     {(sheetData?.columns ?? [{ letter: 'A', headerName: 'Column A' }]).map((c) => (
                       <option key={c.letter} value={c.letter}>
@@ -578,7 +582,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
               type="button"
               onClick={handleStartExport}
               disabled={isExporting || !template || !sheetData || sheetData.rows.length === 0}
-              className="w-full py-3 rounded-xl bg-[#eaff82] text-[#050604] font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40"
+              className="w-full py-3 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold tracking-wide flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 shadow-sm"
             >
               {isExporting ? <Loader2 size={15} className="animate-spin" /> : <FileText size={15} />}
               <span>
@@ -589,16 +593,16 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
             </button>
 
             {exportMode === 'zip' && batchProgress && (
-              <div className="p-3 rounded-xl bg-[#050604] border border-[#232a1e] space-y-2">
+              <div className="p-3 rounded-xl bg-[#F8F7F4] border border-[#E5E3DC] space-y-2">
                 <div className="flex justify-between font-mono text-[11px]">
-                  <span className="text-[#eef4df]">
+                  <span className="text-[#1E1B4B]">
                     {batchProgress.current} / {batchProgress.total}
                   </span>
-                  <span className="text-[#eaff82]">{batchProgress.percentage}%</span>
+                  <span className="text-[#4F46E5] font-bold">{batchProgress.percentage}%</span>
                 </div>
-                <div className="h-2 rounded-full bg-[#1a2016] overflow-hidden">
+                <div className="h-2 rounded-full bg-[#E5E3DC] overflow-hidden">
                   <div
-                    className="h-full bg-[#eaff82] transition-all"
+                    className="h-full bg-[#4F46E5] transition-all"
                     style={{ width: `${batchProgress.percentage}%` }}
                   />
                 </div>
@@ -606,7 +610,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                   <button
                     type="button"
                     onClick={() => downloadBlob(batchProgress.zipBlob!, `certificates_${Date.now()}.zip`)}
-                    className="w-full mt-2 py-2.5 rounded-xl bg-emerald-500 text-black font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full mt-2 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Download size={14} />
                     <span>Download ZIP ({(batchProgress.zipSize / 1024).toFixed(0)} KB)</span>
@@ -616,18 +620,18 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
             )}
 
             {exportMode === 'pdf' && pdfProgress && (
-              <div className="p-3 rounded-xl bg-[#050604] border border-[#232a1e] space-y-2">
+              <div className="p-3 rounded-xl bg-[#F8F7F4] border border-[#E5E3DC] space-y-2">
                 <div className="flex justify-between font-mono text-[11px]">
-                  <span className="text-[#eef4df]">
+                  <span className="text-[#1E1B4B]">
                     Page {pdfProgress.current} / {pdfProgress.total}
                   </span>
-                  <span className="text-[#eaff82]">
+                  <span className="text-[#4F46E5] font-bold">
                     {Math.round((pdfProgress.current / Math.max(1, pdfProgress.total)) * 100)}%
                   </span>
                 </div>
-                <div className="h-2 rounded-full bg-[#1a2016] overflow-hidden">
+                <div className="h-2 rounded-full bg-[#E5E3DC] overflow-hidden">
                   <div
-                    className="h-full bg-[#eaff82] transition-all"
+                    className="h-full bg-[#4F46E5] transition-all"
                     style={{ width: `${(pdfProgress.current / Math.max(1, pdfProgress.total)) * 100}%` }}
                   />
                 </div>
@@ -635,7 +639,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
                   <button
                     type="button"
                     onClick={() => downloadBlob(pdfBlob, `certificates_${Date.now()}.pdf`)}
-                    className="w-full mt-2 py-2.5 rounded-xl bg-emerald-500 text-black font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full mt-2 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Download size={14} />
                     <span>Download PDF ({(pdfBlob.size / 1024).toFixed(0)} KB)</span>

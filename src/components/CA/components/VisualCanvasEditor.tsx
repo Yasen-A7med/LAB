@@ -1,15 +1,15 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { 
-  Type, 
-  Image as ImageIcon, 
-  Trash2, 
-  ZoomIn, 
-  ZoomOut, 
-  Maximize2, 
-  AlignCenterHorizontal, 
+import {
+  Type,
+  Image as ImageIcon,
+  Trash2,
+  ZoomIn,
+  ZoomOut,
+  Maximize2,
+  AlignCenterHorizontal,
   AlignCenterVertical,
   Copy,
-  Layers
+  Layers,
 } from 'lucide-react';
 import type { CertificateTemplate, CertificateElement, TextElement, ImageElement } from '../types';
 import { resolveTextDirection } from '../utils/arabicTextHelper';
@@ -43,8 +43,8 @@ export const VisualCanvasEditor: React.FC<VisualCanvasEditorProps> = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasWrapperRef = useRef<HTMLDivElement>(null);
+  const justDraggedRef = useRef(false);
 
-  // Dragging & resizing state
   const dragInfo = useRef<{
     mode: DragMode;
     elementId: string;
@@ -54,16 +54,15 @@ export const VisualCanvasEditor: React.FC<VisualCanvasEditorProps> = ({
     originalY: number;
     originalWidth: number;
     originalHeight: number;
+    moved: boolean;
   } | null>(null);
 
   const selectedElement = elements.find((el) => el.id === selectedElementId) || null;
 
-  // Keyboard controls for deleting or nudging
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!selectedElementId) return;
 
-      // Avoid capturing keyboard shortcuts if typing in input/textarea
       const activeTag = document.activeElement?.tagName.toLowerCase();
       if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') {
         return;
@@ -74,7 +73,7 @@ export const VisualCanvasEditor: React.FC<VisualCanvasEditorProps> = ({
         onDeleteElement(selectedElementId);
       } else if (selectedElement && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
         e.preventDefault();
-        const step = e.shiftKey ? 1 : 0.2; // Shift for larger nudge
+        const step = e.shiftKey ? 1 : 0.2;
         let newX = selectedElement.x;
         let newY = selectedElement.y;
 
@@ -95,14 +94,12 @@ export const VisualCanvasEditor: React.FC<VisualCanvasEditorProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedElementId, selectedElement, onDeleteElement, onUpdateElement]);
 
-  // Pointer drag & resize handling
   const startDrag = (
     e: React.PointerEvent,
     element: CertificateElement,
     mode: DragMode
   ) => {
     e.stopPropagation();
-    e.preventDefault();
     onSelectElement(element.id);
 
     dragInfo.current = {
@@ -114,11 +111,17 @@ export const VisualCanvasEditor: React.FC<VisualCanvasEditorProps> = ({
       originalY: element.y,
       originalWidth: element.width,
       originalHeight: element.height,
+      moved: false,
     };
 
     const handlePointerMove = (moveEvent: PointerEvent) => {
       if (!dragInfo.current || !canvasWrapperRef.current) return;
-      const { mode, elementId, startX, startY, originalX, originalY, originalWidth, originalHeight } = dragInfo.current;
+      const { mode: activeMode, elementId, startX, startY, originalX, originalY, originalWidth, originalHeight } =
+        dragInfo.current;
+
+      if (Math.abs(moveEvent.clientX - startX) > 2 || Math.abs(moveEvent.clientY - startY) > 2) {
+        dragInfo.current.moved = true;
+      }
 
       const rect = canvasWrapperRef.current.getBoundingClientRect();
       const deltaXPercent = ((moveEvent.clientX - startX) / rect.width) * 100;
@@ -132,11 +135,10 @@ export const VisualCanvasEditor: React.FC<VisualCanvasEditorProps> = ({
       let nextW = originalWidth;
       let nextH = originalHeight;
 
-      if (mode === 'move') {
+      if (activeMode === 'move') {
         nextX = Math.max(0, Math.min(100 - originalWidth, originalX + deltaXPercent));
         nextY = Math.max(0, Math.min(100 - originalHeight, originalY + deltaYPercent));
 
-        // Snapping to center
         const elementCenterX = nextX + nextW / 2;
         if (Math.abs(elementCenterX - 50) < 1.5) {
           nextX = 50 - nextW / 2;
@@ -152,24 +154,24 @@ export const VisualCanvasEditor: React.FC<VisualCanvasEditorProps> = ({
         } else {
           setSnapY(null);
         }
-      } else if (mode === 'se') {
+      } else if (activeMode === 'se') {
         nextW = Math.max(3, Math.min(100 - originalX, originalWidth + deltaXPercent));
         nextH = Math.max(2, Math.min(100 - originalY, originalHeight + deltaYPercent));
-      } else if (mode === 'sw') {
+      } else if (activeMode === 'sw') {
         const potentialW = originalWidth - deltaXPercent;
         if (potentialW > 3 && originalX + deltaXPercent >= 0) {
           nextX = originalX + deltaXPercent;
           nextW = potentialW;
         }
         nextH = Math.max(2, Math.min(100 - originalY, originalHeight + deltaYPercent));
-      } else if (mode === 'ne') {
+      } else if (activeMode === 'ne') {
         nextW = Math.max(3, Math.min(100 - originalX, originalWidth + deltaXPercent));
         const potentialH = originalHeight - deltaYPercent;
         if (potentialH > 2 && originalY + deltaYPercent >= 0) {
           nextY = originalY + deltaYPercent;
           nextH = potentialH;
         }
-      } else if (mode === 'nw') {
+      } else if (activeMode === 'nw') {
         const potentialW = originalWidth - deltaXPercent;
         const potentialH = originalHeight - deltaYPercent;
         if (potentialW > 3 && originalX + deltaXPercent >= 0) {
@@ -192,6 +194,12 @@ export const VisualCanvasEditor: React.FC<VisualCanvasEditorProps> = ({
     };
 
     const handlePointerUp = () => {
+      if (dragInfo.current?.moved) {
+        justDraggedRef.current = true;
+        window.requestAnimationFrame(() => {
+          justDraggedRef.current = false;
+        });
+      }
       dragInfo.current = null;
       setSnapX(null);
       setSnapY(null);
@@ -203,7 +211,13 @@ export const VisualCanvasEditor: React.FC<VisualCanvasEditorProps> = ({
     window.addEventListener('pointerup', handlePointerUp);
   };
 
-  // Center alignment helpers
+  const handleCanvasBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (justDraggedRef.current) return;
+    if (e.target === containerRef.current || e.target === canvasWrapperRef.current) {
+      onSelectElement(null);
+    }
+  };
+
   const handleCenterHorizontal = useCallback(() => {
     if (!selectedElement) return;
     onUpdateElement({
@@ -221,134 +235,148 @@ export const VisualCanvasEditor: React.FC<VisualCanvasEditorProps> = ({
   }, [selectedElement, onUpdateElement]);
 
   return (
-    <div className="flex flex-col h-full space-y-4">
-      {/* Editor Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-slate-900/90 backdrop-blur border border-slate-800 rounded-2xl shadow-lg">
-        {/* Add Elements Group */}
+    <div className="flex flex-col h-full space-y-3">
+      {/* Studio Floating Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 bg-white border border-[#E5E3DC] rounded-2xl shadow-[0_2px_12px_rgba(30,27,75,0.05)]">
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => onAddElement('text')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded-xl text-xs font-semibold transition-all shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white rounded-xl text-xs font-semibold transition-all shadow-sm cursor-pointer"
           >
-            <Type size={16} />
-            <span>+ Add Text Field</span>
+            <Type size={15} />
+            <span>Add Text</span>
           </button>
           <button
+            type="button"
             onClick={() => onAddElement('image')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 rounded-xl text-xs font-semibold transition-all shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#F8F7F4] hover:bg-[#EEF2FF] text-[#334155] hover:text-[#4F46E5] border border-[#E5E3DC] hover:border-[#C7D2FE] rounded-xl text-xs font-semibold transition-all cursor-pointer"
           >
-            <ImageIcon size={16} />
-            <span>+ Add Image Field</span>
+            <ImageIcon size={15} />
+            <span>Add Image</span>
           </button>
         </div>
 
-        {/* Alignment & Element Actions Group */}
         {selectedElement && (
-          <div className="flex items-center gap-1.5 pl-3 border-l border-slate-800">
+          <div className="flex items-center gap-1 pl-3 border-l border-[#E5E3DC]">
             <button
+              type="button"
               onClick={handleCenterHorizontal}
               title="Center Horizontally"
-              className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-all"
+              className="p-2 text-[#64748B] hover:text-[#4F46E5] hover:bg-[#EEF2FF] rounded-lg transition-all cursor-pointer"
             >
               <AlignCenterHorizontal size={16} />
             </button>
             <button
+              type="button"
               onClick={handleCenterVertical}
               title="Center Vertically"
-              className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-all"
+              className="p-2 text-[#64748B] hover:text-[#4F46E5] hover:bg-[#EEF2FF] rounded-lg transition-all cursor-pointer"
             >
               <AlignCenterVertical size={16} />
             </button>
             <button
+              type="button"
               onClick={() => onDuplicateElement(selectedElement.id)}
-              title="Duplicate (Copy)"
-              className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-all"
+              title="Duplicate Element"
+              className="p-2 text-[#64748B] hover:text-[#4F46E5] hover:bg-[#EEF2FF] rounded-lg transition-all cursor-pointer"
             >
               <Copy size={16} />
             </button>
             <button
+              type="button"
               onClick={() => onDeleteElement(selectedElement.id)}
               title="Delete Element"
-              className="p-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-all"
+              className="p-2 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-all cursor-pointer"
             >
               <Trash2 size={16} />
             </button>
           </div>
         )}
 
-        {/* Zoom Controls */}
-        <div className="flex items-center gap-1 pl-3 border-l border-slate-800 ml-auto">
+        <div className="flex items-center gap-1 pl-3 border-l border-[#E5E3DC] ml-auto">
           <button
+            type="button"
             onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.1).toFixed(1))))}
             title="Zoom Out"
-            className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-all"
+            className="p-2 text-[#64748B] hover:text-[#1E1B4B] hover:bg-[#F8F7F4] rounded-lg transition-all cursor-pointer"
           >
             <ZoomOut size={16} />
           </button>
-          <span className="text-xs font-mono text-slate-400 min-w-[42px] text-center">
+          <span className="text-xs font-mono font-semibold text-[#334155] min-w-[44px] text-center tabular-nums">
             {Math.round(zoom * 100)}%
           </span>
           <button
+            type="button"
             onClick={() => setZoom((z) => Math.min(2.5, Number((z + 0.1).toFixed(1))))}
             title="Zoom In"
-            className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-all"
+            className="p-2 text-[#64748B] hover:text-[#1E1B4B] hover:bg-[#F8F7F4] rounded-lg transition-all cursor-pointer"
           >
             <ZoomIn size={16} />
           </button>
           <button
+            type="button"
             onClick={() => setZoom(1)}
             title="Reset Zoom"
-            className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-all"
+            className="p-2 text-[#64748B] hover:text-[#1E1B4B] hover:bg-[#F8F7F4] rounded-lg transition-all cursor-pointer"
           >
             <Maximize2 size={16} />
           </button>
         </div>
       </div>
 
-      {/* Canvas Viewport */}
+      {/* Warm Ivory Gallery Canvas Viewport */}
       <div
         ref={containerRef}
-        onClick={() => onSelectElement(null)}
-        className="relative flex-1 min-h-[500px] max-h-[720px] bg-slate-950/70 border border-slate-800 rounded-2xl overflow-auto flex items-center justify-center p-8 select-none"
+        onClick={handleCanvasBackdropClick}
+        style={{
+          backgroundImage: 'radial-gradient(#D6D3C9 1px, transparent 1px)',
+          backgroundSize: '20px 20px',
+        }}
+        className="relative flex-1 min-h-[500px] max-h-[740px] bg-[#EFECE4] border border-[#E5E3DC] rounded-2xl overflow-auto flex items-center justify-center p-6 sm:p-10 select-none"
       >
         <div
           ref={canvasWrapperRef}
+          onClick={handleCanvasBackdropClick}
           style={{
             transform: `scale(${zoom})`,
             transformOrigin: 'center center',
             aspectRatio: `${template.aspectRatio}`,
           }}
-          className="relative max-w-full max-h-[640px] w-auto h-auto shadow-2xl rounded-lg overflow-hidden border border-slate-700/60"
+          className="relative max-w-full max-h-[640px] w-auto h-auto shadow-[0_24px_60px_rgba(30,27,75,0.16)] rounded-lg overflow-hidden border border-[#DEDBD2] bg-white"
         >
-          {/* Certificate Base Template Image */}
           <img
             src={template.src}
             alt="Certificate Preview"
             className="w-full h-full object-contain pointer-events-none"
           />
 
-          {/* Snapping guidelines */}
           {snapX !== null && (
             <div
               style={{ left: `${snapX}%` }}
-              className="absolute top-0 bottom-0 w-[1px] bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.8)] pointer-events-none z-30"
+              className="absolute top-0 bottom-0 w-[1.5px] bg-[#D97706] shadow-[0_0_8px_rgba(217,119,6,0.5)] pointer-events-none z-30"
             />
           )}
           {snapY !== null && (
             <div
               style={{ top: `${snapY}%` }}
-              className="absolute left-0 right-0 h-[1px] bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.8)] pointer-events-none z-30"
+              className="absolute left-0 right-0 h-[1.5px] bg-[#D97706] shadow-[0_0_8px_rgba(217,119,6,0.5)] pointer-events-none z-30"
             />
           )}
 
-          {/* Render All Elements */}
           {elements.map((element) => {
             const isSelected = element.id === selectedElementId;
 
             return (
               <div
                 key={element.id}
+                data-element-id={element.id}
+                data-selected={isSelected ? 'true' : 'false'}
                 onPointerDown={(e) => startDrag(e, element, 'move')}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectElement(element.id);
+                }}
                 style={{
                   left: `${element.x}%`,
                   top: `${element.y}%`,
@@ -357,24 +385,22 @@ export const VisualCanvasEditor: React.FC<VisualCanvasEditorProps> = ({
                 }}
                 className={`absolute cursor-move transition-shadow z-20 group ${
                   isSelected
-                    ? 'ring-2 ring-amber-400 shadow-xl bg-amber-500/5'
-                    : 'hover:ring-1 hover:ring-amber-400/50 hover:bg-slate-800/20'
+                    ? 'ring-2 ring-[#4F46E5] shadow-lg bg-[#4F46E5]/[0.04]'
+                    : 'hover:ring-1 hover:ring-[#4F46E5]/55 hover:bg-[#4F46E5]/[0.02]'
                 }`}
               >
-                {/* Column Tag Badge */}
                 <div
-                  className={`absolute -top-6 left-0 px-2 py-0.5 rounded text-[10px] font-bold font-mono tracking-wider flex items-center gap-1 transition-opacity ${
+                  className={`absolute -top-6 left-0 px-2 py-0.5 rounded-md text-[10px] font-bold font-mono tracking-wider flex items-center gap-1 whitespace-nowrap transition-opacity ${
                     isSelected
-                      ? 'bg-amber-500 text-slate-950 opacity-100 shadow-md'
-                      : 'bg-slate-900/90 border border-slate-700 text-amber-400 opacity-70 group-hover:opacity-100'
+                      ? 'bg-[#4F46E5] text-white opacity-100 shadow-sm'
+                      : 'bg-white/95 border border-[#E5E3DC] text-[#4F46E5] opacity-0 group-hover:opacity-100 shadow-sm'
                   }`}
                 >
                   <Layers size={10} />
-                  <span>Column {element.columnLetter}</span>
-                  {element.label && <span className="font-normal text-slate-300">({element.label})</span>}
+                  <span>Col {element.columnLetter}</span>
+                  {element.label && <span className="font-normal opacity-80">({element.label})</span>}
                 </div>
 
-                {/* Element Content Preview */}
                 {element.type === 'text' ? (
                   <div
                     style={{
@@ -405,7 +431,7 @@ export const VisualCanvasEditor: React.FC<VisualCanvasEditorProps> = ({
                       borderWidth: `${(element as ImageElement).borderWidth}px`,
                       borderColor: (element as ImageElement).borderColor,
                     }}
-                    className="w-full h-full overflow-hidden bg-slate-900/60 border border-dashed border-cyan-500/40 flex items-center justify-center"
+                    className="w-full h-full overflow-hidden bg-[#EEF2FF]/70 border border-dashed border-[#4F46E5]/50 flex items-center justify-center"
                   >
                     {(element as ImageElement).sampleUrl ? (
                       <img
@@ -415,7 +441,7 @@ export const VisualCanvasEditor: React.FC<VisualCanvasEditorProps> = ({
                         className="w-full h-full pointer-events-none"
                       />
                     ) : (
-                      <div className="flex flex-col items-center justify-center text-cyan-400/80 p-2 text-center">
+                      <div className="flex flex-col items-center justify-center text-[#4F46E5] p-2 text-center">
                         <ImageIcon size={24} />
                         <span className="text-[10px] font-mono mt-1 font-semibold">
                           [Col {element.columnLetter}] Image
@@ -425,24 +451,27 @@ export const VisualCanvasEditor: React.FC<VisualCanvasEditorProps> = ({
                   </div>
                 )}
 
-                {/* Resize Handles (Visible when selected) */}
                 {isSelected && (
                   <>
                     <div
                       onPointerDown={(e) => startDrag(e, element, 'nw')}
-                      className="absolute -top-1.5 -left-1.5 w-3 h-3 bg-amber-400 border border-slate-950 rounded-sm cursor-nwse-resize z-30"
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute -top-1.5 -left-1.5 w-3.5 h-3.5 bg-white border-2 border-[#4F46E5] rounded-sm cursor-nwse-resize z-30 shadow-sm"
                     />
                     <div
                       onPointerDown={(e) => startDrag(e, element, 'ne')}
-                      className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-amber-400 border border-slate-950 rounded-sm cursor-nesw-resize z-30"
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-white border-2 border-[#4F46E5] rounded-sm cursor-nesw-resize z-30 shadow-sm"
                     />
                     <div
                       onPointerDown={(e) => startDrag(e, element, 'se')}
-                      className="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-amber-400 border border-slate-950 rounded-sm cursor-nwse-resize z-30"
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 bg-white border-2 border-[#4F46E5] rounded-sm cursor-nwse-resize z-30 shadow-sm"
                     />
                     <div
                       onPointerDown={(e) => startDrag(e, element, 'sw')}
-                      className="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-amber-400 border border-slate-950 rounded-sm cursor-nesw-resize z-30"
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute -bottom-1.5 -left-1.5 w-3.5 h-3.5 bg-white border-2 border-[#4F46E5] rounded-sm cursor-nesw-resize z-30 shadow-sm"
                     />
                   </>
                 )}

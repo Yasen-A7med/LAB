@@ -33,13 +33,12 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
   const [sheetData, setSheetData] = useState<SheetData | null>(() => getSampleSheetData());
   const [elements, setElements] = useState<CertificateElement[]>(() => getDefaultSampleElements());
   const [selectedElementId, setSelectedElementId] = useState<string | null>('el-name');
-  const [sidebarTab, setSidebarTab] = useState<StudioTab>('fields');
+  const [sidebarTab, setSidebarTab] = useState<StudioTab>('style');
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [previewRowIdx, setPreviewRowIdx] = useState<number>(0);
 
   const activeRow = sheetData?.rows[previewRowIdx] ?? null;
 
-  // Project live row values onto elements for real-time WYSIWYG canvas preview
   const livePreviewElements = useMemo<CertificateElement[]>(() => {
     if (!activeRow) return elements;
     return elements.map((el) => {
@@ -55,9 +54,11 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
   const handleLoadSampleBundle = () => {
     setTemplate(getSampleTemplate());
     setSheetData(getSampleSheetData());
-    setElements(getDefaultSampleElements());
-    setSelectedElementId('el-name');
+    const defaults = getDefaultSampleElements();
+    setElements(defaults);
+    setSelectedElementId(defaults[0]?.id ?? 'el-name');
     setPreviewRowIdx(0);
+    setSidebarOpen(true);
     setSidebarTab('style');
   };
 
@@ -92,20 +93,21 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
         objectFit: 'cover',
         borderRadius: 50,
         borderWidth: 3,
-        borderColor: '#eaff82',
+        borderColor: '#4F46E5',
       };
       setElements((prev) => [...prev, imgEl]);
       setSelectedElementId(id);
+      setSidebarOpen(true);
       setSidebarTab('style');
       return;
     }
 
     const presets: Record<string, { label: string; col: string; y: number; size: number; color: string; sample: string }> = {
-      name: { label: 'Full Name', col: 'A', y: 42, size: 52, color: '#eaff82', sample: 'سلمى محمود | Salma Mahmoud' },
-      role: { label: 'Role / Title', col: 'B', y: 60, size: 28, color: '#eef4df', sample: 'AI Systems Track Lead' },
-      date: { label: 'Date', col: 'C', y: 76, size: 22, color: '#cbd3be', sample: '2026-12-29' },
-      org: { label: 'Organization', col: 'D', y: 76, size: 22, color: '#cbd3be', sample: 'Yashoo Engineering LAB' },
-      custom: { label: 'Custom Field', col: getNextAvailableColumn(), y: 50, size: 26, color: '#eef4df', sample: 'Custom Value' },
+      name: { label: 'Full Name', col: 'A', y: 42, size: 52, color: '#1E1B4B', sample: 'سلمى محمود | Salma Mahmoud' },
+      role: { label: 'Role / Title', col: 'B', y: 60, size: 28, color: '#4F46E5', sample: 'AI Systems Track Lead' },
+      date: { label: 'Date', col: 'C', y: 76, size: 22, color: '#334155', sample: '2026-12-29' },
+      org: { label: 'Organization', col: 'D', y: 76, size: 22, color: '#334155', sample: 'Yashoo Engineering LAB' },
+      custom: { label: 'Custom Field', col: getNextAvailableColumn(), y: 50, size: 26, color: '#1E1B4B', sample: 'Custom Value' },
     };
     const cfg = presets[preset];
     const textEl: TextElement = {
@@ -130,6 +132,7 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
     };
     setElements((prev) => [...prev, textEl]);
     setSelectedElementId(id);
+    setSidebarOpen(true);
     setSidebarTab('style');
   };
 
@@ -151,57 +154,59 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
       { ...target, id: dupId, x: Math.min(80, target.x + 3), y: Math.min(80, target.y + 3) },
     ]);
     setSelectedElementId(dupId);
+    setSidebarOpen(true);
+    setSidebarTab('style');
   };
 
   const totalRows = sheetData?.totalRows ?? 0;
 
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-[#050604] text-[#eef4df] flex flex-col font-sans">
-      {/* Top Studio Bar */}
-      <header className="sticky top-0 z-40 h-16 border-b border-[#232a1e] bg-[#050604]/92 backdrop-blur-xl px-4 sm:px-5 flex items-center justify-between gap-3">
+    <div className="min-h-screen min-h-[100dvh] bg-[#F8F7F4] text-[#1E1B4B] flex flex-col font-sans">
+      {/* Creative Print Studio Header */}
+      <header className="sticky top-0 z-40 h-16 border-b border-[#E5E3DC] bg-white/95 backdrop-blur-xl px-4 sm:px-5 flex items-center justify-between gap-3 shadow-[0_1px_10px_rgba(30,27,75,0.04)]">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0e110c] hover:bg-[#171c13] border border-[#2d3527] hover:border-[#eaff82] text-xs font-medium text-[#cbd3be] hover:text-[#eaff82] cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F8F7F4] hover:bg-[#EEF2FF] border border-[#E5E3DC] hover:border-[#C7D2FE] text-xs font-semibold text-[#475569] hover:text-[#4F46E5] cursor-pointer shrink-0 transition-colors"
           >
-            <ArrowLeft size={15} />
-            <span className="hidden sm:inline">LAB</span>
+            <ArrowLeft size={14} />
+            <span className="hidden sm:inline">Back to LAB</span>
           </button>
 
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-[#eaff82]/10 border border-[#eaff82]/35 text-[#eaff82] flex items-center justify-center shrink-0">
-              <Award size={17} />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#4F46E5] text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Award size={18} />
             </div>
             <div className="min-w-0">
-              <h1 className="text-sm font-semibold text-[#eef4df] truncate">
+              <h1 className="text-sm font-bold text-[#1E1B4B] truncate">
                 CA Certificate Studio
               </h1>
-              <p className="hidden sm:block text-[10.5px] text-[#939c88] font-mono">
-                AR RTL + EN LTR · ZIP &amp; PDF Batch Export
+              <p className="hidden sm:block text-[10.5px] text-[#64748B] font-medium">
+                Print &amp; Design Workspace · AR RTL + EN LTR
               </p>
             </div>
           </div>
         </div>
 
-        {/* Center Row Stepper */}
+        {/* Center Recipient Stepper */}
         {totalRows > 0 && (
-          <div className="hidden md:flex items-center gap-1.5 px-2 py-1 rounded-xl bg-[#0e110c] border border-[#232a1e]">
+          <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#F8F7F4] border border-[#E5E3DC]">
             <button
               type="button"
               onClick={() => setPreviewRowIdx((i) => (i - 1 + totalRows) % totalRows)}
-              className="p-1 rounded-lg hover:bg-[#1a2016] text-[#cbd3be] cursor-pointer"
+              className="p-1 rounded-lg hover:bg-white text-[#475569] hover:text-[#4F46E5] cursor-pointer"
               aria-label="Previous recipient preview"
             >
               <ChevronLeft size={15} />
             </button>
-            <span className="font-mono text-[11px] text-[#eaff82] px-2">
-              Row {previewRowIdx + 1} / {totalRows}
+            <span className="font-mono text-[11px] font-bold text-[#4F46E5] px-2 tabular-nums">
+              Recipient {previewRowIdx + 1} / {totalRows}
             </span>
             <button
               type="button"
               onClick={() => setPreviewRowIdx((i) => (i + 1) % totalRows)}
-              className="p-1 rounded-lg hover:bg-[#1a2016] text-[#cbd3be] cursor-pointer"
+              className="p-1 rounded-lg hover:bg-white text-[#475569] hover:text-[#4F46E5] cursor-pointer"
               aria-label="Next recipient preview"
             >
               <ChevronRight size={15} />
@@ -214,10 +219,10 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
           <button
             type="button"
             onClick={handleLoadSampleBundle}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0e110c] hover:bg-[#171c13] border border-[#3f4936] hover:border-[#eaff82] text-xs font-medium text-[#eaff82] cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A] border border-[#F59E0B]/35 text-xs font-semibold text-[#92400E] cursor-pointer transition-colors"
           >
-            <Sparkles size={14} />
-            <span>Sample</span>
+            <Sparkles size={14} className="text-[#D97706]" />
+            <span>Load Sample</span>
           </button>
 
           <button
@@ -226,7 +231,7 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
               setSidebarOpen(true);
               setSidebarTab('export');
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#eaff82] text-[#050604] font-mono text-xs font-bold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold cursor-pointer shadow-sm"
           >
             <Download size={14} />
             <span>Export</span>
@@ -235,7 +240,7 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
           <button
             type="button"
             onClick={() => setSidebarOpen((prev) => !prev)}
-            className="p-2 rounded-xl bg-[#0e110c] border border-[#2d3527] text-[#cbd3be] hover:text-[#eaff82] cursor-pointer"
+            className="p-2 rounded-xl bg-[#F8F7F4] border border-[#E5E3DC] text-[#475569] hover:text-[#4F46E5] cursor-pointer"
             title={sidebarOpen ? 'Hide controls sidebar' : 'Show controls sidebar'}
           >
             {sidebarOpen ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}
@@ -243,10 +248,10 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
         </div>
       </header>
 
-      {/* 2-Panel Studio Workspace */}
+      {/* 2-Panel Gallery Workspace */}
       <main
         className={`flex-1 p-4 grid gap-4 ${
-          sidebarOpen ? 'grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px]' : 'grid-cols-1'
+          sidebarOpen ? 'grid-cols-1 lg:grid-cols-[minmax(0,1fr)_368px]' : 'grid-cols-1'
         }`}
       >
         <section className="min-h-[540px] flex flex-col">
@@ -268,12 +273,14 @@ export const CertificateAutomatorApp: React.FC<CertificateAutomatorAppProps> = (
               onDuplicateElement={handleDuplicateElement}
             />
           ) : (
-            <div className="flex-1 rounded-2xl border border-dashed border-[#3f4936] bg-[#0e110c] flex flex-col items-center justify-center p-8 text-center gap-4">
-              <p className="text-sm text-[#cbd3be]">Upload a certificate template or load the sample bilingual workspace.</p>
+            <div className="flex-1 rounded-2xl border-2 border-dashed border-[#CBD5E1] bg-white flex flex-col items-center justify-center p-8 text-center gap-4">
+              <p className="text-sm text-[#475569]">
+                Upload a certificate template or load the bilingual sample workspace.
+              </p>
               <button
                 type="button"
                 onClick={handleLoadSampleBundle}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#eaff82] text-[#050604] font-semibold text-xs cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4F46E5] text-white font-semibold text-xs cursor-pointer"
               >
                 <Sparkles size={15} />
                 Load Sample Certificate &amp; 5 Recipients

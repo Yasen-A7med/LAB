@@ -1,8 +1,14 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence, type Transition } from 'framer-motion';
-import { 
-  ArrowRight, X, ChevronLeft, ChevronRight, 
-  GraduationCap, AlertCircle, Sparkles, Filter 
+import {
+  ArrowRight,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  GraduationCap,
+  AlertCircle,
+  Sparkles,
+  Filter,
 } from 'lucide-react';
 import type { ThanawyaProps, Record4 } from './Thanawya/types';
 import { THANAWYA_COHORTS } from './Thanawya/cohorts';
@@ -10,7 +16,7 @@ import { useThanawyaWorker } from './Thanawya/hooks/useThanawyaWorker';
 import { ThanawyaSearchBar } from './Thanawya/components/ThanawyaSearchBar';
 import { StudentResultCard } from './Thanawya/components/StudentResultCard';
 
-const SPRING_TRANSITION: Transition = { type: "spring", stiffness: 380, damping: 32 };
+const SPRING_TRANSITION: Transition = { type: 'spring', stiffness: 380, damping: 32 };
 
 export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
   const [selectedYear, setSelectedYear] = useState<string>('2026');
@@ -38,7 +44,7 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
     dispatchSearch,
     handleSubFilterChange,
     handleStatusFilterChange,
-    handleSortByChange
+    handleSortByChange,
   } = useThanawyaWorker(selectedCohort);
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -68,44 +74,48 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#05050a] text-white font-['Cairo',sans-serif] selection:bg-indigo-500/30 relative overflow-x-hidden" dir="rtl">
-      {/* Subtle Background Glow Accent */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-[160px] -top-[150px] -right-[100px]" />
-        <div className="absolute w-[400px] h-[400px] bg-purple-600/10 rounded-full blur-[160px] -bottom-[100px] -left-[100px]" />
-      </div>
-
-      {/* Top Header */}
-      <header className="sticky top-0 z-50 bg-[#05050a]/80 backdrop-blur-xl border-b border-white/[0.06]">
-        <div className="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
+    <div
+      className="min-h-screen bg-[#FBFBFD] text-[#0F172A] font-['Cairo',sans-serif] selection:bg-[#1D4ED8]/15 relative overflow-x-hidden"
+      dir="rtl"
+    >
+      {/* Scholarly Academic Top Header */}
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-[#E2E8F0] shadow-[0_1px_8px_rgba(15,23,42,0.03)]">
+        <div className="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
               onClick={onBack}
-              className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-gray-400 hover:text-white transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
-              title="رجوع"
+              className="p-2.5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-[#334155] hover:text-[#1D4ED8] hover:border-[#1D4ED8] transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
+              title="رجوع للمختبر"
             >
               <ArrowRight size={18} />
             </motion.button>
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-                <GraduationCap size={20} className="text-white" />
+              <div className="w-10 h-10 rounded-xl bg-[#1D4ED8] flex items-center justify-center shadow-sm">
+                <GraduationCap size={21} className="text-white" />
               </div>
-              <h1 className="font-bold text-sm sm:text-base md:text-lg text-white">أرشيف نتائج الثانوية العامة</h1>
+              <div>
+                <h1 className="font-bold text-sm sm:text-base md:text-lg text-[#0F172A]">
+                  أرشيف نتائج الثانوية العامة
+                </h1>
+                <p className="hidden sm:block text-[11px] text-[#64748B]">
+                  السجل الأكاديمي المصري للدفعات
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center bg-white/[0.04] p-1 rounded-xl border border-white/10 shrink-0">
+          <div className="flex items-center bg-[#F1F5F9] p-1 rounded-xl border border-[#E2E8F0] shrink-0">
             {THANAWYA_COHORTS.map((cohort) => (
               <button
                 key={cohort.year}
                 type="button"
                 onClick={() => setSelectedYear(cohort.year)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   selectedYear === cohort.year
-                    ? 'bg-indigo-600 text-white shadow'
-                    : 'text-gray-400 hover:text-white'
+                    ? 'bg-[#1D4ED8] text-white shadow-sm'
+                    : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
                 {cohort.label}
@@ -117,25 +127,25 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
 
       {/* Main Content */}
       <main className="relative z-10 max-w-3xl mx-auto px-4 pt-6 pb-16 space-y-5">
-        {/* Upcoming Cohort Slot */}
         {!selectedCohort.available ? (
-          <div className="bg-[#0b0b14]/90 border border-white/10 rounded-2xl p-8 text-center space-y-4">
-            <GraduationCap size={36} className="mx-auto text-indigo-400" />
-            <h2 className="text-lg font-bold text-white">{selectedCohort.title}</h2>
-            <p className="text-xs sm:text-sm text-gray-400 max-w-md mx-auto">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-8 text-center space-y-4 shadow-sm">
+            <div className="w-14 h-14 rounded-2xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center mx-auto">
+              <GraduationCap size={30} />
+            </div>
+            <h2 className="text-lg font-bold text-[#0F172A]">{selectedCohort.title}</h2>
+            <p className="text-xs sm:text-sm text-[#64748B] max-w-md mx-auto">
               {selectedCohort.upcomingNote}
             </p>
             <button
               type="button"
               onClick={() => setSelectedYear('2026')}
-              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-bold cursor-pointer"
             >
               العودة لأرشيف 2026
             </button>
           </div>
         ) : null}
 
-        {/* Loading Progress State */}
         <AnimatePresence mode="wait">
           {selectedCohort.available && !isReady && !errorMsg && (
             <motion.div
@@ -144,41 +154,37 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.98 }}
               transition={SPRING_TRANSITION}
-              className="bg-[#0b0b14]/90 backdrop-blur-2xl border border-white/10 rounded-2xl p-6 sm:p-8 text-center space-y-5 shadow-2xl relative overflow-hidden"
+              className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 text-center space-y-5 shadow-sm"
             >
-              <div className="pointer-events-none absolute -top-4 left-[10%] right-[10%] h-8 blur-[16px] bg-[radial-gradient(ellipse_80%_100%_at_50%_0%,rgba(99,102,241,0.5)_0%,transparent_70%)]" />
-
-              <div className="flex items-center justify-between text-xs font-semibold text-gray-300">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#334155]">
                 <span className="flex items-center gap-2">
-                  <Sparkles size={14} className="text-indigo-400 animate-pulse" />
+                  <Sparkles size={14} className="text-[#1D4ED8] animate-pulse" />
                   {loadMsg}
                 </span>
-                <span className="text-indigo-400 font-extrabold text-sm">{progressPct}%</span>
+                <span className="text-[#1D4ED8] font-extrabold text-sm tabular-nums">{progressPct}%</span>
               </div>
 
-              <div className="w-full bg-white/[0.04] rounded-full h-3 overflow-hidden p-0.5 border border-white/10 relative">
-                <motion.div 
-                  className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 h-full rounded-full shadow-[0_0_12px_rgba(99,102,241,0.6)]"
-                  initial={{ width: "0%" }}
+              <div className="w-full bg-[#F1F5F9] rounded-full h-3 overflow-hidden border border-[#E2E8F0]">
+                <motion.div
+                  className="bg-[#1D4ED8] h-full rounded-full"
+                  initial={{ width: '0%' }}
                   animate={{ width: `${progressPct}%` }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  transition={{ duration: 0.3, ease: 'easeOut' }}
                 />
               </div>
 
-              <p className="text-gray-500 text-xs">تجهيز مؤقت مرة واحدة لاستعلام تلمي ومباشر ⚡</p>
+              <p className="text-[#64748B] text-xs">تجهيز مؤقت مرة واحدة للاستعلام الفوري</p>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Error State */}
         {errorMsg && (
-          <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-6 text-center text-red-400">
+          <div className="bg-rose-50 border border-rose-200 rounded-2xl p-6 text-center text-rose-700">
             <AlertCircle size={32} className="mx-auto mb-2" />
             <p className="text-sm font-semibold">{errorMsg}</p>
           </div>
         )}
 
-        {/* Interactive Search Area */}
         {isReady && (
           <div className="space-y-4">
             <ThanawyaSearchBar
@@ -194,28 +200,31 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
               springTransition={SPRING_TRANSITION}
             />
 
-            {/* Results Grid & Sub-Filter */}
             {searched && (
               <div className="space-y-4 pt-2">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#0b0b14] border border-white/10 rounded-2xl p-3">
-                  <div className="text-xs text-gray-400 font-semibold">
-                    تم العثور على <strong className="text-indigo-400 font-extrabold text-sm">{totalMatches.toLocaleString('ar-EG')}</strong> نتيجة
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-[#E2E8F0] rounded-2xl p-3.5 shadow-xs">
+                  <div className="text-xs text-[#475569] font-semibold">
+                    تم العثور على{' '}
+                    <strong className="text-[#1D4ED8] font-extrabold text-sm">
+                      {totalMatches.toLocaleString('ar-EG')}
+                    </strong>{' '}
+                    نتيجة
                   </div>
 
                   {totalMatches > 1 && (
-                    <div className="flex items-center gap-2 bg-white/[0.04] border border-white/10 rounded-xl px-3 py-1.5 flex-1 max-w-full sm:max-w-[300px]">
-                      <Filter size={14} className="text-indigo-400 shrink-0" />
+                    <div className="flex items-center gap-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3 py-1.5 flex-1 max-w-full sm:max-w-[300px]">
+                      <Filter size={14} className="text-[#1D4ED8] shrink-0" />
                       <input
                         type="text"
                         value={subFilterText}
                         onChange={(e) => handleSubFilterChange(e.target.value)}
-                        placeholder="فلترة وتعمق داخل كل النتائج..."
-                        className="w-full bg-transparent border-none outline-none text-white text-xs py-1 placeholder:text-gray-500"
+                        placeholder="فلترة داخل النتائج..."
+                        className="w-full bg-transparent border-none outline-none text-[#0F172A] text-xs py-1 placeholder:text-[#94A3B8]"
                         autoComplete="off"
                         spellCheck={false}
                       />
                       {subFilterText && (
-                        <button onClick={() => handleSubFilterChange('')} className="text-gray-400 hover:text-white">
+                        <button onClick={() => handleSubFilterChange('')} className="text-[#64748B] hover:text-[#0F172A]">
                           <X size={14} />
                         </button>
                       )}
@@ -225,12 +234,12 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
 
                 {results.length > 0 ? (
                   <>
-                    <motion.div 
+                    <motion.div
                       className="grid grid-cols-1 md:grid-cols-2 gap-3"
                       initial="hidden"
                       animate="visible"
                       variants={{
-                        visible: { transition: { staggerChildren: 0.04 } }
+                        visible: { transition: { staggerChildren: 0.04 } },
                       }}
                     >
                       {results.map(({ rec }, i) => (
@@ -246,7 +255,6 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
                       ))}
                     </motion.div>
 
-                    {/* Pagination */}
                     {totalPages > 1 && (
                       <div className="flex items-center justify-center gap-2 pt-4">
                         <motion.button
@@ -257,12 +265,12 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
                             dispatchSearch({ page: p });
                           }}
                           disabled={page === 1}
-                          className="p-2.5 rounded-xl border border-white/10 bg-[#0b0b14] text-gray-400 disabled:opacity-30 min-w-[44px] min-h-[44px] flex items-center justify-center"
+                          className="p-2.5 rounded-xl border border-[#CBD5E1] bg-white text-[#334155] disabled:opacity-35 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
                         >
                           <ChevronRight size={18} />
                         </motion.button>
 
-                        <span className="text-xs text-gray-400 font-semibold px-2">
+                        <span className="text-xs text-[#475569] font-semibold px-2">
                           صفحة {page} من {totalPages}
                         </span>
 
@@ -274,7 +282,7 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
                             dispatchSearch({ page: p });
                           }}
                           disabled={page === totalPages}
-                          className="p-2.5 rounded-xl border border-white/10 bg-[#0b0b14] text-gray-400 disabled:opacity-30 min-w-[44px] min-h-[44px] flex items-center justify-center"
+                          className="p-2.5 rounded-xl border border-[#CBD5E1] bg-white text-[#334155] disabled:opacity-35 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
                         >
                           <ChevronLeft size={18} />
                         </motion.button>
@@ -282,8 +290,8 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
                     )}
                   </>
                 ) : (
-                  <div className="bg-[#0b0b14] border border-white/10 rounded-2xl p-8 text-center text-gray-400 text-xs">
-                    لم يتم العثور على نتائج طابق معلومات بحثك.
+                  <div className="bg-white border border-[#E2E8F0] rounded-2xl p-8 text-center text-[#64748B] text-xs">
+                    لم يتم العثور على نتائج تطابق معلومات بحثك.
                   </div>
                 )}
               </div>
