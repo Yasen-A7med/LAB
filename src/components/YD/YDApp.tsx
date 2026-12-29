@@ -1,292 +1,279 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  ArrowLeft, 
-  Sparkles, 
-  AlertCircle, 
-  Loader2, 
-  Clipboard, 
-  Zap, 
-  FolderDown 
+import React, { useState } from 'react';
+import {
+  Activity,
+  ArrowLeft,
+  Check,
+  Copy,
+  Cpu,
+  RefreshCw,
+  Server,
+  ShieldCheck,
+  Terminal,
 } from 'lucide-react';
-import AnimatedLiquidBackground from '../AnimatedLiquidBackground';
-import { detectDevice } from '../../utils/device';
-import type { YDAppProps } from './types';
-import { YoutubeIcon } from './components/YoutubeIcon';
-import { useYouTubeDownload } from './hooks/useYouTubeDownload';
-import { MobileRestrictionModal } from './components/MobileRestrictionModal';
-import { DownloadsDrawer } from './components/DownloadsDrawer';
-import { CompanionSetupModal } from './components/CompanionSetupModal';
-import { PlaylistPanel } from './components/PlaylistPanel';
-import { VideoPreviewCard } from './components/VideoPreviewCard';
+
+interface YDAppProps {
+  onBack: () => void;
+}
+
+const REFERENCE_SNIPPET = `from http.server import BaseHTTPRequestHandler, HTTPServer
+import json
+
+class LabBridgeHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/health":
+            payload = {"status": "ok", "bridge": "local-python-demo", "version": "1.0"}
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "https://yashoo.me")
+            self.end_headers()
+            self.wfile.write(json.dumps(payload).encode("utf-8"))
+        else:
+            self.send_response(404)
+            self.end_headers()
+
+if __name__ == "__main__":
+    HTTPServer(("127.0.0.1", 8765), LabBridgeHandler).serve_forever()`;
+
+const ENDPOINTS = [
+  {
+    id: 'health',
+    method: 'GET',
+    path: '/health',
+    summary: 'Lightweight heartbeat endpoint letting the React UI detect whether a local companion daemon is listening on 127.0.0.1:8765.',
+    request: `GET /health HTTP/1.1\nHost: 127.0.0.1:8765\nOrigin: https://yashoo.me\nAccept: application/json`,
+    response: `{\n  "status": "ok",\n  "bridge": "local-python-demo",\n  "version": "1.0",\n  "uptimeSec": 142\n}`,
+    corsNote: 'Requires Access-Control-Allow-Origin matching the web origin and loopback binding (127.0.0.1 only).',
+  },
+  {
+    id: 'inspect',
+    method: 'POST',
+    path: '/tasks/inspect',
+    summary: 'Submits a structured JSON task descriptor to the local worker and receives a queued task ID without blocking the browser UI.',
+    request: `POST /tasks/inspect HTTP/1.1\nHost: 127.0.0.1:8765\nContent-Type: application/json\n\n{\n  "taskType": "metadata-parse",\n  "payloadId": "sample-01"\n}`,
+    response: `{\n  "taskId": "job_94f1c2",\n  "state": "queued",\n  "pollIntervalMs": 800\n}`,
+    corsNote: 'Triggers a browser OPTIONS preflight because Content-Type is application/json.',
+  },
+  {
+    id: 'status',
+    method: 'GET',
+    path: '/tasks/{id}/status',
+    summary: 'Returns real-time progress metrics for an active local background job so the frontend renders live progress bars cleanly.',
+    request: `GET /tasks/job_94f1c2/status HTTP/1.1\nHost: 127.0.0.1:8765\nAccept: application/json`,
+    response: `{\n  "taskId": "job_94f1c2",\n  "state": "completed",\n  "progress": 100,\n  "elapsedMs": 640\n}`,
+    corsNote: 'Polling stops immediately once state reaches "completed" or "failed".',
+  },
+];
 
 export const YDApp: React.FC<YDAppProps> = ({ onBack }) => {
-  const [isMobile, setIsMobile] = useState<boolean>(false);
-  const [showDownloadsDrawer, setShowDownloadsDrawer] = useState(false);
-  const [showSetupGuide, setShowSetupGuide] = useState(false);
+  const [bridgeState, setBridgeState] = useState<'idle' | 'checking' | 'connected' | 'offline'>('idle');
+  const [lastChecked, setLastChecked] = useState<string | null>(null);
+  const [activeEndpointIdx, setActiveEndpointIdx] = useState(0);
+  const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(detectDevice().isMobile);
-    };
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-  const yt = useYouTubeDownload();
-
-  const handleFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    yt.fetchVideoInfo(yt.urlInput);
+  const handlePingBridge = async () => {
+    setBridgeState('checking');
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 1600);
+    try {
+      const res = await fetch('http://127.0.0.1:8765/health', {
+        method: 'GET',
+        signal: controller.signal,
+      });
+      setBridgeState(res.ok ? 'connected' : 'offline');
+    } catch {
+      setBridgeState('offline');
+    } finally {
+      window.clearTimeout(timer);
+      setLastChecked(new Date().toLocaleTimeString());
+    }
   };
 
-  if (isMobile) {
-    return <MobileRestrictionModal onBack={onBack} />;
-  }
+  const handleCopySnippet = () => {
+    navigator.clipboard.writeText(REFERENCE_SNIPPET).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    }).catch(() => {});
+  };
+
+  const activeEndpoint = ENDPOINTS[activeEndpointIdx];
 
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-[#030308] text-white flex flex-col relative overflow-hidden font-sans select-none">
-      <AnimatedLiquidBackground />
-
-      {/* Ambient Glow */}
-      <div className="absolute top-[-100px] left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-red-600/15 rounded-full blur-[140px] pointer-events-none" />
-
-      {/* Floating Action Badges (Bottom Right) */}
-      <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2">
-        <button
-          onClick={() => setShowDownloadsDrawer(true)}
-          className="flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-semibold backdrop-blur-xl border bg-indigo-500/10 hover:bg-indigo-500/20 border-indigo-500/30 text-indigo-300 shadow-xl transition-all"
-        >
-          <FolderDown size={14} className="text-indigo-400" />
-          <span>Downloads</span>
-          {yt.downloadQueue.length > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full bg-indigo-600 text-white font-mono text-[10px] font-bold">
-              {yt.downloadQueue.filter(t => t.status === 'downloading').length || yt.downloadQueue.length}
-            </span>
-          )}
-        </button>
-
-        {yt.companionAvailable !== null && (
-          <div 
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-medium backdrop-blur-xl border ${
-              yt.companionAvailable 
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' 
-                : 'bg-amber-500/10 border-amber-500/30 text-amber-400 cursor-pointer hover:bg-amber-500/20'
-            }`}
-            onClick={() => !yt.companionAvailable && setShowSetupGuide(true)}
-          >
-            <div className={`w-2 h-2 rounded-full ${yt.companionAvailable ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
-            {yt.companionAvailable ? 'Engine Connected' : 'Engine Offline — Click to Setup'}
-          </div>
-        )}
-      </div>
-
-      {/* Downloads Manager Drawer */}
-      <DownloadsDrawer
-        isOpen={showDownloadsDrawer}
-        onClose={() => setShowDownloadsDrawer(false)}
-        downloadQueue={yt.downloadQueue}
-        onClearCompleted={() => yt.setDownloadQueue(prev => prev.filter(t => t.status !== 'completed'))}
-        onCopyLog={yt.copyLogCommand}
-        copiedLogId={yt.copiedLogId}
-      />
-
-      {/* Companion Setup Modal */}
-      <CompanionSetupModal
-        isOpen={showSetupGuide}
-        onClose={() => setShowSetupGuide(false)}
-        companionAvailable={yt.companionAvailable}
-        isCheckingConnection={yt.isCheckingConnection}
-        onCheckConnection={yt.checkCompanionConnection}
-      />
-
-      {/* Navigation Header */}
-      <header className="relative z-20 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-6 sm:pt-8 pb-4 flex items-center justify-between">
-        <motion.button
-          onClick={onBack}
-          initial={{ opacity: 0, x: -15 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-gray-300 hover:text-white transition-all text-xs font-semibold backdrop-blur-xl group"
-        >
-          <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
-          <span>Back to LAB</span>
-        </motion.button>
-
-        <motion.div 
-          initial={{ opacity: 0, x: 15 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="flex items-center gap-3"
-        >
+    <div className="min-h-screen min-h-[100dvh] bg-[#050604] text-[#eef4df] font-sans">
+      <header className="sticky top-0 z-30 bg-[#050604]/90 backdrop-blur-xl border-b border-[#232a1e]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <button
-            onClick={() => setShowDownloadsDrawer(true)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-gray-300 hover:text-white transition-all text-xs font-semibold backdrop-blur-xl group"
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0f120d] hover:bg-[#171c13] border border-[#2d3527] hover:border-[#eaff82] text-xs font-medium text-[#cbd3be] hover:text-[#eaff82] transition-colors cursor-pointer"
           >
-            <FolderDown size={15} className="text-red-400 group-hover:scale-110 transition-transform" />
-            <span>Downloads</span>
-            {yt.downloadQueue.length > 0 && (
-              <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-red-600 text-white font-mono">
-                {yt.downloadQueue.filter(t => t.status === 'downloading').length || yt.downloadQueue.length}
-              </span>
-            )}
+            <ArrowLeft size={15} />
+            <span>Back to LAB</span>
           </button>
 
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-500 shadow-lg shadow-red-600/20">
-              <YoutubeIcon size={20} />
-            </div>
-            <span className="font-extrabold text-xl tracking-tight text-white">
-              YD <span className="text-red-500 text-xs uppercase font-mono px-2 py-0.5 rounded-full bg-red-500/10 border border-red-500/20 ml-1">Suite</span>
-            </span>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#eaff82]/10 border border-[#eaff82]/25 text-[#eaff82] font-mono text-[11px] tracking-wider">
+            <ShieldCheck size={13} />
+            <span>ARCHITECTURE PROTOTYPE</span>
           </div>
-        </motion.div>
+        </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="relative z-10 flex-1 max-w-4xl w-full mx-auto px-5 sm:px-8 py-6 flex flex-col items-center">
-        {/* Title & Badge */}
-        <motion.div 
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-8 max-w-2xl"
-        >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold mb-3 shadow-lg shadow-red-500/10">
-            <Sparkles size={14} className="animate-pulse" />
-            <span>High-Speed YouTube Video & Playlist Downloader for PC</span>
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+        {/* Hero */}
+        <section className="space-y-4">
+          <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#eaff82]">
+            <Cpu size={14} />
+            <span>Two-Process Systems Pattern // Web ↔ Loopback Daemon</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#eaff82]">
+            YD — Local Python–Web Bridge
+          </h1>
+          <p className="text-sm sm:text-base text-[#cbd3be] max-w-3xl leading-relaxed">
+            Because browsers run in a strict sandbox, web interfaces communicate with native desktop helpers over loopback HTTP (<code className="text-[#eaff82]">127.0.0.1</code>). This interactive lab demonstrates the health-check lifecycle, CORS preflight contract, and read-only daemon pattern.
+          </p>
+        </section>
+
+        {/* Health Monitor Card */}
+        <section className="bg-[#0e110c] border border-[#2d3527] rounded-2xl p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2.5">
+              <Activity size={18} className="text-[#eaff82]" />
+              <h2 className="text-lg font-semibold text-[#eef4df]">Localhost Bridge Health Monitor</h2>
+            </div>
+            <p className="text-xs sm:text-sm text-[#939c88]">
+              Target loopback endpoint: <code className="text-[#cbd3be] font-mono">http://127.0.0.1:8765/health</code>
+              {lastChecked ? <span className="ml-2">· Last ping: {lastChecked}</span> : null}
+            </p>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight mb-3">
-            Download Videos & Playlists in <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-rose-400 to-amber-400">Ultra High Speed</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-gray-400 font-medium">
-            Built for PC / Desktop (Windows & Mac). Paste any YouTube video or playlist link below to extract entries, select resolution, and download at maximum speed.
-          </p>
-        </motion.div>
-
-        {/* Input Bar Form */}
-        <motion.form 
-          onSubmit={handleFormSubmit}
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="w-full relative mb-6"
-        >
-          <div className="relative flex items-center bg-[#0a0a14]/90 border border-white/10 hover:border-red-500/50 focus-within:border-red-500 rounded-2xl sm:rounded-3xl p-2 sm:p-2.5 shadow-2xl transition-all backdrop-blur-2xl group">
-            <div className="pl-3 pr-2 text-gray-400 group-focus-within:text-red-500 transition-colors">
-              <YoutubeIcon size={22} />
-            </div>
-
-            <input
-              type="text"
-              value={yt.urlInput}
-              onChange={(e) => yt.setUrlInput(e.target.value)}
-              placeholder="Paste YouTube Video URL (e.g. https://www.youtube.com/watch?v=...)"
-              className="flex-1 bg-transparent text-white text-xs sm:text-sm placeholder-gray-500 outline-none px-2 py-2 font-medium"
-            />
-
-            {yt.urlInput ? (
-              <button
-                type="button"
-                onClick={() => yt.setUrlInput('')}
-                className="px-2.5 py-1 text-xs text-gray-400 hover:text-white transition-colors"
-              >
-                Clear
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={yt.handlePasteClipboard}
-                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-gray-300 hover:text-white text-xs font-semibold transition-all border border-white/10"
-              >
-                <Clipboard size={14} />
-                <span>Paste</span>
-              </button>
-            )}
+          <div className="flex flex-wrap items-center gap-3">
+            <span
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full font-mono text-xs border ${
+                bridgeState === 'connected'
+                  ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
+                  : bridgeState === 'checking'
+                    ? 'bg-amber-500/10 border-amber-500/40 text-amber-300'
+                    : 'bg-white/[0.04] border-[#3f4936] text-[#cbd3be]'
+              }`}
+            >
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  bridgeState === 'connected'
+                    ? 'bg-emerald-400 animate-pulse'
+                    : bridgeState === 'checking'
+                      ? 'bg-amber-400 animate-pulse'
+                      : 'bg-[#939c88]'
+                }`}
+              />
+              {bridgeState === 'connected'
+                ? 'LOCAL BRIDGE CONNECTED'
+                : bridgeState === 'checking'
+                  ? 'PINGING 127.0.0.1...'
+                  : bridgeState === 'offline'
+                    ? 'LOCAL BRIDGE OFFLINE (Expected on Web)'
+                    : 'READY TO PING'}
+            </span>
 
             <button
-              type="submit"
-              disabled={yt.loading || !yt.urlInput.trim()}
-              className="ml-2 px-5 py-3 rounded-xl sm:rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 active:scale-95 disabled:opacity-50 disabled:pointer-events-none text-white text-xs sm:text-sm font-bold shadow-lg shadow-red-600/30 transition-all flex items-center gap-2"
+              type="button"
+              onClick={handlePingBridge}
+              disabled={bridgeState === 'checking'}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#eaff82] text-[#050604] font-mono text-xs font-bold tracking-wider hover:brightness-95 transition-all cursor-pointer disabled:opacity-60"
             >
-              {yt.loading ? (
-                <>
-                  <Loader2 size={16} className="animate-spin" />
-                  <span>Fetching...</span>
-                </>
-              ) : (
-                <>
-                  <Zap size={16} />
-                  <span>Fetch Info</span>
-                </>
-              )}
+              <RefreshCw size={14} className={bridgeState === 'checking' ? 'animate-spin' : ''} />
+              <span>PING BRIDGE</span>
             </button>
           </div>
-        </motion.form>
+        </section>
 
-        {/* Error Alert */}
-        <AnimatePresence>
-          {yt.errorMsg && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="w-full mb-6 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs sm:text-sm flex items-center gap-3 shadow-xl backdrop-blur-xl"
-            >
-              <AlertCircle size={20} className="shrink-0 text-rose-400" />
-              <span>{yt.errorMsg}</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Loading Spinner Skeleton */}
-        {yt.loading && (
-          <div className="w-full p-8 rounded-3xl bg-[#0a0a14]/60 border border-white/10 backdrop-blur-2xl flex flex-col items-center justify-center gap-4">
-            <Loader2 size={36} className="animate-spin text-red-500" />
-            <p className="text-sm text-gray-300 font-medium">Extracting YouTube streams and available resolutions...</p>
+        {/* Interactive Protocol Inspector */}
+        <section className="bg-[#0e110c] border border-[#2d3527] rounded-2xl p-5 sm:p-7 space-y-5">
+          <div className="flex items-center gap-2.5 border-b border-[#232a1e] pb-4">
+            <Server size={18} className="text-[#eaff82]" />
+            <div>
+              <h2 className="text-lg font-semibold text-[#eef4df]">Protocol Contract Inspector</h2>
+              <p className="text-xs text-[#939c88]">Click an endpoint to inspect sample HTTP headers, payloads, and CORS rules.</p>
+            </div>
           </div>
-        )}
 
-        {/* Playlist UI Panel */}
-        {yt.isPlaylist && yt.playlistInfo && (
-          <PlaylistPanel
-            playlistInfo={yt.playlistInfo}
-            playlistEntries={yt.playlistEntries}
-            selectedEntries={yt.selectedEntries}
-            toggleEntry={yt.toggleEntry}
-            toggleAllEntries={yt.toggleAllEntries}
-            activeTab={yt.activeTab}
-            setActiveTab={yt.setActiveTab}
-            selectedQuality={yt.selectedQuality}
-            setSelectedQuality={yt.setSelectedQuality}
-            batchDownloading={yt.batchDownloading}
-            batchProgress={yt.batchProgress}
-            onBatchDownload={() => yt.handleBatchDownload(() => setShowSetupGuide(true))}
-          />
-        )}
+          <div className="flex flex-wrap gap-2">
+            {ENDPOINTS.map((ep, idx) => {
+              const active = idx === activeEndpointIdx;
+              return (
+                <button
+                  key={ep.id}
+                  type="button"
+                  onClick={() => setActiveEndpointIdx(idx)}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl font-mono text-xs border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#eaff82]/12 border-[#eaff82] text-[#eaff82]'
+                      : 'bg-[#050604] border-[#232a1e] text-[#cbd3be] hover:border-[#3f4936]'
+                  }`}
+                >
+                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                    ep.method === 'POST'
+                      ? 'bg-amber-500/20 text-amber-300'
+                      : 'bg-emerald-500/20 text-emerald-300'
+                  }`}>
+                    {ep.method}
+                  </span>
+                  <span>{ep.path}</span>
+                </button>
+              );
+            })}
+          </div>
 
-        {/* Single Video Preview & Download Options Panel */}
-        {!yt.isPlaylist && yt.videoData && yt.formats && (
-          <VideoPreviewCard
-            videoData={yt.videoData}
-            formats={yt.formats}
-            activeTab={yt.activeTab}
-            setActiveTab={yt.setActiveTab}
-            selectedQuality={yt.selectedQuality}
-            setSelectedQuality={yt.setSelectedQuality}
-            audioOption={yt.audioOption}
-            setAudioOption={yt.setAudioOption}
-            isDownloading={yt.isDownloading}
-            downloadProgress={yt.downloadProgress}
-            downloadSuccess={yt.downloadSuccess}
-            onDownload={() => yt.handleDownload(() => setShowSetupGuide(true))}
-          />
-        )}
+          <p className="text-sm text-[#cbd3be] leading-relaxed">{activeEndpoint.summary}</p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-[#050604] border border-[#232a1e] rounded-xl p-4 space-y-2">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#939c88]">
+                Sample HTTP Request
+              </span>
+              <pre className="font-mono text-xs text-[#eaff82] overflow-x-auto whitespace-pre-wrap">
+                {activeEndpoint.request}
+              </pre>
+            </div>
+            <div className="bg-[#050604] border border-[#232a1e] rounded-xl p-4 space-y-2">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#939c88]">
+                Sample JSON Response
+              </span>
+              <pre className="font-mono text-xs text-emerald-300 overflow-x-auto whitespace-pre-wrap">
+                {activeEndpoint.response}
+              </pre>
+            </div>
+          </div>
+
+          <div className="text-xs text-[#939c88] bg-[#050604] border border-[#232a1e] rounded-xl p-3.5">
+            <strong className="text-[#eef4df]">CORS &amp; Security Note:</strong> {activeEndpoint.corsNote}
+          </div>
+        </section>
+
+        {/* Read-Only Minimal Architecture Snippet */}
+        <section className="bg-[#0e110c] border border-[#2d3527] rounded-2xl p-5 sm:p-7 space-y-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2.5">
+              <Terminal size={18} className="text-[#eaff82]" />
+              <div>
+                <h2 className="text-lg font-semibold text-[#eef4df]">Minimal Loopback Reference Pattern</h2>
+                <p className="text-xs text-[#939c88]">Read-only Python stdlib example — no downloadable scripts hosted on this domain.</p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleCopySnippet}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#050604] hover:bg-[#171c13] border border-[#3f4936] hover:border-[#eaff82] text-xs font-mono text-[#cbd3be] hover:text-[#eaff82] cursor-pointer"
+            >
+              {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+              <span>{copied ? 'COPIED' : 'COPY SNIPPET'}</span>
+            </button>
+          </div>
+
+          <pre className="bg-[#050604] border border-[#232a1e] rounded-xl p-4 font-mono text-xs text-[#cbd3be] overflow-x-auto leading-relaxed">
+            {REFERENCE_SNIPPET}
+          </pre>
+        </section>
       </main>
-
-      {/* Footer */}
-      <footer className="relative z-10 w-full border-t border-white/[0.08] bg-[#020205]/90 py-4 text-center text-xs text-gray-500 font-medium">
-        YD • Yashoo LAB Suite
-      </footer>
     </div>
   );
 };

@@ -13,6 +13,8 @@ import {
   Globe,
   QrCode as QrIcon,
   BarChart2,
+  Palette,
+  FileCode2,
 } from 'lucide-react';
 import type { QRCodeItem } from '../../types/qr';
 
@@ -33,21 +35,27 @@ export const QRCard: React.FC<QRCardProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [copied, setCopied] = useState(false);
+  const [showStyle, setShowStyle] = useState(false);
+  const [fgColor, setFgColor] = useState('#000000');
+  const [bgColor, setBgColor] = useState('#ffffff');
+  const [margin, setMargin] = useState(2);
+  const [ecLevel, setEcLevel] = useState<'L' | 'M' | 'Q' | 'H'>('M');
 
   const redirectUrl = `${window.location.origin}/r/${item.id}`;
 
   useEffect(() => {
     if (canvasRef.current) {
       QRCode.toCanvas(canvasRef.current, redirectUrl, {
-        width: 220,
-        margin: 1.5,
+        width: 240,
+        margin,
+        errorCorrectionLevel: ecLevel,
         color: {
-          dark: '#000000',
-          light: '#ffffff',
+          dark: fgColor,
+          light: bgColor,
         },
       }).catch((err) => console.error('Failed generating QR code:', err));
     }
-  }, [redirectUrl]);
+  }, [redirectUrl, fgColor, bgColor, margin, ecLevel]);
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(redirectUrl);
@@ -56,14 +64,43 @@ export const QRCard: React.FC<QRCardProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleDownload = () => {
-    if (!canvasRef.current) return;
-    const url = canvasRef.current.toDataURL('image/png');
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `QR-${item.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}-${item.id}.png`;
-    a.click();
-    onCopyToast('QR Code PNG');
+  const handleDownload = async () => {
+    try {
+      const url = await QRCode.toDataURL(redirectUrl, {
+        width: 1024,
+        margin,
+        errorCorrectionLevel: ecLevel,
+        color: { dark: fgColor, light: bgColor },
+      });
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `QR-${item.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}-${item.id}.png`;
+      a.click();
+      onCopyToast('High-DPI PNG');
+    } catch (err) {
+      console.error('Failed exporting PNG:', err);
+    }
+  };
+
+  const handleDownloadSvg = async () => {
+    try {
+      const svg = await QRCode.toString(redirectUrl, {
+        type: 'svg',
+        margin,
+        errorCorrectionLevel: ecLevel,
+        color: { dark: fgColor, light: bgColor },
+      });
+      const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `QR-${item.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}-${item.id}.svg`;
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      onCopyToast('SVG');
+    } catch (err) {
+      console.error('Failed exporting SVG:', err);
+    }
   };
 
   const formattedDate = new Date(item.created_at).toLocaleDateString('en-US', {
@@ -112,7 +149,7 @@ export const QRCard: React.FC<QRCardProps> = ({
         {/* QR Canvas Display & Target URL */}
         <div className="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-2xl bg-black/40 border border-white/5 mb-5">
           {/* QR Canvas Container */}
-          <div className="bg-white p-2.5 rounded-xl shadow-md shrink-0">
+          <div className="p-2 rounded-xl shadow-md shrink-0" style={{ backgroundColor: bgColor }}>
             <canvas ref={canvasRef} className="w-28 h-28 sm:w-32 sm:h-32 block" />
           </div>
 
@@ -154,12 +191,59 @@ export const QRCard: React.FC<QRCardProps> = ({
             </div>
           </div>
         </div>
+        {/* Inline Collapsible QR Styling Controls */}
+        {showStyle && (
+          <div className="p-3.5 rounded-2xl bg-black/50 border border-white/10 mb-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px]">
+            <label className="space-y-1">
+              <span className="block text-gray-400">Foreground</span>
+              <input
+                type="color"
+                value={fgColor}
+                onChange={(e) => setFgColor(e.target.value)}
+                className="w-full h-8 rounded-lg bg-transparent border border-white/10 cursor-pointer"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="block text-gray-400">Background</span>
+              <input
+                type="color"
+                value={bgColor}
+                onChange={(e) => setBgColor(e.target.value)}
+                className="w-full h-8 rounded-lg bg-transparent border border-white/10 cursor-pointer"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="block text-gray-400">Margin ({margin})</span>
+              <input
+                type="range"
+                min={1}
+                max={4}
+                step={1}
+                value={margin}
+                onChange={(e) => setMargin(Number(e.target.value))}
+                className="w-full accent-cyan-400 mt-2"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="block text-gray-400">EC Level</span>
+              <select
+                value={ecLevel}
+                onChange={(e) => setEcLevel(e.target.value as 'L' | 'M' | 'Q' | 'H')}
+                className="w-full h-8 px-2 rounded-lg bg-[#0e0f18] border border-white/10 text-white"
+              >
+                <option value="L">L (7%)</option>
+                <option value="M">M (15%)</option>
+                <option value="Q">Q (25%)</option>
+                <option value="H">H (30%)</option>
+              </select>
+            </label>
+          </div>
+        )}
       </div>
 
       {/* Action Buttons Footer */}
       <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-2">
-          {/* Insights Button */}
+        <div className="flex items-center gap-1.5 flex-wrap">
           <button
             onClick={() => onInsights(item)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 text-xs font-semibold border border-cyan-500/20 transition-colors cursor-pointer"
@@ -169,13 +253,35 @@ export const QRCard: React.FC<QRCardProps> = ({
             <span>Insights</span>
           </button>
 
-          {/* Download QR PNG Button */}
+          <button
+            onClick={() => setShowStyle((p) => !p)}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
+              showStyle
+                ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300'
+                : 'bg-white/5 hover:bg-white/10 border-transparent text-gray-300 hover:text-white'
+            }`}
+            title="Customize QR colors, margin, and error correction"
+          >
+            <Palette size={13} />
+            <span>Style</span>
+          </button>
+
           <button
             onClick={handleDownload}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white text-xs font-medium transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white text-xs font-medium transition-colors cursor-pointer"
+            title="Export 1024px PNG"
           >
             <Download size={13} />
-            <span>Download PNG</span>
+            <span>PNG</span>
+          </button>
+
+          <button
+            onClick={handleDownloadSvg}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white text-xs font-medium transition-colors cursor-pointer"
+            title="Export vector SVG"
+          >
+            <FileCode2 size={13} />
+            <span>SVG</span>
           </button>
         </div>
 

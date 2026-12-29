@@ -42,7 +42,7 @@ export const APmailSidebar: React.FC<Props> = ({ isOpen, onCloseMobile }) => {
     <aside
       className={`h-[calc(100vh-3.5rem)] flex flex-col justify-between transition-all duration-150 ease-in-out shrink-0 select-none py-3 ${
         isOpen ? 'w-64 sm:w-56 px-2' : 'w-16 px-1.5 items-center'
-      } bg-[#f6f8fc] dark:bg-[#14171a] border-r border-gray-200/40 dark:border-gray-800/40`}
+      } bg-[#0e110c] border-r border-[#232a1e] text-[#eef4df]`}
     >
       <div className="flex flex-col w-full space-y-3">
         {/* Mobile Header in Drawer */}

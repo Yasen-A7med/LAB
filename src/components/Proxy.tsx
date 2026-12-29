@@ -1,282 +1,370 @@
-import React, { useState, useEffect } from 'react';
-import { Search, Globe, Shield, Zap, AlertTriangle, ArrowLeft, Settings, Bug } from 'lucide-react';
-import type { ProxyProps, ProxyLogEntry } from './Proxy/types';
-import { proxyLogger, encodeUVUrl } from './Proxy/utils/proxyLogger';
-import { ProxyDebugDrawer } from './Proxy/components/ProxyDebugDrawer';
-import { ProxySettingsModal } from './Proxy/components/ProxySettingsModal';
-import { ProxyViewer } from './Proxy/components/ProxyViewer';
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  Binary,
+  CheckCircle2,
+  Cpu,
+  Globe,
+  Layers,
+  Lock,
+  Network,
+  RotateCcw,
+  ShieldCheck,
+} from 'lucide-react';
 
-export const Proxy: React.FC<ProxyProps> = ({ 
-  onBack,
-  transportType,
-  serverUrl,
-  onUpdateConfig
-}) => {
-  const [url, setUrl] = useState('');
-  const [isProxying, setIsProxying] = useState(false);
-  const [proxyUrl, setProxyUrl] = useState('');
-  const [error, setError] = useState<string | null>(null);
+interface ProxyProps {
+  onBack: () => void;
+}
 
-  const [showSettings, setShowSettings] = useState(false);
-  const [showDebug, setShowDebug] = useState(false);
-  const [debugLogs, setDebugLogs] = useState<ProxyLogEntry[]>([]);
-  const [swStatus, setSwStatus] = useState<string>('checking...');
+const PRESET_URLS = [
+  'https://yashoo.me/projects',
+  'https://api.example.edu/v1/telemetry',
+  'https://docs.python.org/3/',
+];
 
-  // Safe subscription to proxy logger & console bridge
-  useEffect(() => {
-    const unsubBridge = proxyLogger.attachConsoleBridge();
-    const unsubLogs = proxyLogger.subscribe((logs) => setDebugLogs(logs));
-    return () => {
-      unsubBridge();
-      unsubLogs();
-    };
-  }, []);
+const LIFECYCLE_STAGES = [
+  {
+    id: 'fetch',
+    step: '01',
+    title: 'Browser Fetch',
+    subtitle: 'Client Event',
+    detail:
+      'A web app triggers a standard fetch() or navigation event targeting a structured resource URL inside the browser sandbox.',
+    headers: 'GET /projects HTTP/2\nOrigin: https://yashoo.me\nAccept: text/html,application/json',
+  },
+  {
+    id: 'codec',
+    step: '02',
+    title: 'URL Codec Serialization',
+    subtitle: 'Reversible XOR',
+    detail:
+      'The string is UTF-8 encoded, transformed with a single-byte XOR mask, and percent-encoded so reserved delimiters remain URI-safe.',
+    headers: 'Input  → https://yashoo.me/projects\nCodec  → xorByte(char, key) + encodeURIComponent\nOutput → safe reversible path segment',
+  },
+  {
+    id: 'sw',
+    step: '03',
+    title: 'Edge / SW Routing',
+    subtitle: 'Path Inspection',
+    detail:
+      'In reverse-proxy architectures (Nginx, Cloudflare Workers, Service Workers), the router inspects the path, enforces policy rules, and selects an upstream target.',
+    headers: 'Route Rule: match /api/* → upstream cluster\nSecurity:   CORS allowlist + rate limiting\nCache Key:  normalized URL + method',
+  },
+  {
+    id: 'origin',
+    step: '04',
+    title: 'Origin Response Headers',
+    subtitle: 'Header Normalization',
+    detail:
+      'The upstream response returns with normalized security headers (CSP, CORS, Cache-Control) before being passed cleanly back to the client.',
+    headers: 'HTTP/2 200 OK\nContent-Type: application/json\nX-Content-Type-Options: nosniff\nCache-Control: public, max-age=60',
+  },
+];
 
-  // Monitor service worker registration status
-  useEffect(() => {
-    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
-      setSwStatus('Not supported');
-      return;
-    }
-    const checkSW = async () => {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      const uvReg = regs.find(r => r.scope.includes('/uv/service'));
-      if (uvReg) {
-        const sw = uvReg.active || uvReg.installing || uvReg.waiting;
-        setSwStatus(sw ? `${sw.state} ✓` : 'Registered (no worker)');
-      } else {
-        setSwStatus('Not registered ✗');
-      }
-    };
-    checkSW();
-    const interval = setInterval(checkSW, 3000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const launchTarget = (targetUrl: string) => {
-    setError(null);
-    let finalUrl = targetUrl.trim();
-
-    if (!finalUrl.includes('.') || finalUrl.includes(' ')) {
-      finalUrl = `https://duckduckgo.com/?q=${encodeURIComponent(finalUrl)}`;
-    } else if (!finalUrl.startsWith('http://') && !finalUrl.startsWith('https://')) {
-      finalUrl = 'https://' + finalUrl;
-    }
-
-    try {
-      const parsedUrl = new URL(finalUrl);
-      if (parsedUrl.hostname === 'facebook.com' || parsedUrl.hostname === 'www.facebook.com') {
-        parsedUrl.hostname = 'm.facebook.com';
-        finalUrl = parsedUrl.toString();
-      }
-    } catch {
-      // ignore URL parsing error
-    }
-
-    try {
-      const encodedUrl = encodeUVUrl(finalUrl);
-      setUrl(finalUrl);
-      setProxyUrl(`/uv/service/${encodedUrl}`);
-      setIsProxying(true);
-    } catch {
-      setError('Failed to encode URL.');
-    }
-  };
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!url) return;
-    launchTarget(url);
-  };
-
-  if (isProxying) {
-    return (
-      <>
-        <ProxyViewer
-          url={url}
-          proxyUrl={proxyUrl}
-          onClose={() => {
-            setIsProxying(false);
-            setProxyUrl('');
-          }}
-          onOpenDebug={() => setShowDebug(true)}
-          onOpenSettings={() => setShowSettings(true)}
-        />
-        <ProxySettingsModal
-          isOpen={showSettings}
-          onClose={() => setShowSettings(false)}
-          initialType={transportType}
-          initialUrl={serverUrl}
-          onSaveConfig={onUpdateConfig}
-        />
-        <ProxyDebugDrawer
-          isOpen={showDebug}
-          onClose={() => setShowDebug(false)}
-          transportType={transportType}
-          serverUrl={serverUrl}
-          swStatus={swStatus}
-          logs={debugLogs}
-        />
-      </>
-    );
+function encodeXor(input: string, key: number): string {
+  const bytes = new TextEncoder().encode(input);
+  let out = '';
+  for (let i = 0; i < bytes.length; i++) {
+    const xored = bytes[i] ^ key;
+    out += String.fromCharCode(xored);
   }
+  return encodeURIComponent(out);
+}
+
+function decodeXor(encoded: string, key: number): string {
+  try {
+    const raw = decodeURIComponent(encoded);
+    const bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) {
+      bytes[i] = (raw.charCodeAt(i) & 0xff) ^ key;
+    }
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return '[invalid encoded sequence]';
+  }
+}
+
+export const Proxy: React.FC<ProxyProps> = ({ onBack }) => {
+  const [inputUrl, setInputUrl] = useState(PRESET_URLS[0]);
+  const [xorKey, setXorKey] = useState(0x02);
+  const [activeStageIdx, setActiveStageIdx] = useState(0);
+
+  const safeKey = Math.max(1, Math.min(255, xorKey));
+
+  const encoded = useMemo(() => encodeXor(inputUrl, safeKey), [inputUrl, safeKey]);
+  const decoded = useMemo(() => decodeXor(encoded, safeKey), [encoded, safeKey]);
+  const roundTripMatch = decoded === inputUrl;
+
+  const byteRows = useMemo(() => {
+    const rawBytes = new TextEncoder().encode(inputUrl).slice(0, 16);
+    return Array.from(rawBytes).map((b, idx) => {
+      const ch = inputUrl[idx] ?? '';
+      const printable = b >= 32 && b <= 126 ? ch : '.';
+      const x = b ^ safeKey;
+      return {
+        index: idx,
+        char: printable,
+        asciiHex: `0x${b.toString(16).toUpperCase().padStart(2, '0')}`,
+        keyHex: `0x${safeKey.toString(16).toUpperCase().padStart(2, '0')}`,
+        xorHex: `0x${x.toString(16).toUpperCase().padStart(2, '0')}`,
+        xorBin: x.toString(2).padStart(8, '0'),
+      };
+    });
+  }, [inputUrl, safeKey]);
+
+  const activeStage = LIFECYCLE_STAGES[activeStageIdx];
 
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-[#050505] text-white flex flex-col items-center justify-center px-4 sm:px-6 py-20 sm:py-6 font-sans relative overflow-hidden">
-      {/* Background Glow */}
-      <div className="absolute top-[-10%] left-[-10%] w-[60%] sm:w-[50%] h-[60%] sm:h-[50%] bg-[#00f2ff]/10 blur-[80px] sm:blur-[120px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[10%] sm:right-[20%] w-[60%] sm:w-[50%] h-[60%] sm:h-[50%] bg-[#7000ff]/10 blur-[80px] sm:blur-[120px] rounded-full pointer-events-none" />
+    <div className="min-h-screen min-h-[100dvh] bg-[#050604] text-[#eef4df] font-sans">
+      <header className="sticky top-0 z-30 bg-[#050604]/90 backdrop-blur-xl border-b border-[#232a1e]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0f120d] hover:bg-[#171c13] border border-[#2d3527] hover:border-[#eaff82] text-xs font-medium text-[#cbd3be] hover:text-[#eaff82] transition-colors cursor-pointer"
+          >
+            <ArrowLeft size={15} />
+            <span>Back to LAB</span>
+          </button>
 
-      {/* Back Button */}
-      <div className="absolute top-4 sm:top-6 left-4 sm:left-6 z-20">
-        <button
-          onClick={onBack}
-          className="flex items-center gap-2 px-3 sm:px-4 py-2.5 sm:py-2 bg-[#0a0a0a] hover:bg-white/5 active:bg-white/5 border border-white/10 rounded-xl text-gray-400 hover:text-white transition-all duration-200 min-h-[44px]"
-        >
-          <ArrowLeft size={16} />
-          <span className="text-sm">Dashboard</span>
-        </button>
-      </div>
-
-      {/* Settings & Debug Buttons */}
-      <div className="absolute top-4 sm:top-6 right-4 sm:right-6 z-20 flex gap-2">
-        <button
-          onClick={() => setShowDebug(true)}
-          className="flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 bg-[#0a0a0a] hover:bg-yellow-500/10 active:bg-yellow-500/10 border border-white/10 rounded-xl text-gray-400 hover:text-yellow-400 transition-all duration-200"
-          title="Diagnostics"
-        >
-          <Bug size={18} />
-        </button>
-        <button
-          onClick={() => setShowSettings(true)}
-          className="flex items-center justify-center w-11 h-11 sm:w-10 sm:h-10 bg-[#0a0a0a] hover:bg-white/5 active:bg-white/5 border border-white/10 rounded-xl text-gray-400 hover:text-white transition-all duration-200"
-          title="Proxy Settings"
-        >
-          <Settings size={18} />
-        </button>
-      </div>
-
-      <main className="w-full max-w-3xl flex flex-col items-center gap-8 sm:gap-12 z-10">
-        {/* Logo Section */}
-        <div className="flex flex-col items-center gap-3 sm:gap-4 text-center">
-          <div className="relative">
-            <div className="absolute inset-0 bg-[#00f2ff] blur-[20px] sm:blur-[25px] opacity-30 animate-pulse" />
-            <Globe size={60} className="text-[#00f2ff] relative sm:hidden" />
-            <Globe size={80} className="text-[#00f2ff] relative hidden sm:block" />
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#eaff82]/10 border border-[#eaff82]/25 text-[#eaff82] font-mono text-[11px] tracking-wider">
+            <ShieldCheck size={13} />
+            <span>CLIENT-SIDE NETWORKING LAB</span>
           </div>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-[#00f2ff] via-white to-[#7000ff]">
-            WEB<span className="text-white">PROXY</span>
-          </h1>
-          <p className="text-gray-400 max-w-md text-[13px] sm:text-sm md:text-lg leading-relaxed px-2 sm:px-0">
-            Universal Web Emulator. Bypass ISP blocks for <span className="text-white font-semibold">YouTube</span>, <span className="text-white font-semibold">Facebook</span>, and beyond.
-          </p>
         </div>
+      </header>
 
-        {/* Search Bar Section */}
-        <div className="w-full">
-          <form onSubmit={handleSearch} className="w-full relative group">
-            <div className="absolute inset-0 bg-gradient-to-r from-[#00f2ff] to-[#7000ff] rounded-2xl blur-md opacity-20 group-hover:opacity-50 transition duration-500" />
-            <div className="relative bg-[#0a0a0a] border border-white/10 rounded-2xl flex flex-col sm:flex-row items-stretch sm:items-center p-2 shadow-2xl overflow-hidden gap-2 sm:gap-0">
-              <div className="flex items-center flex-1">
-                <div className="px-3 sm:px-4 text-gray-500">
-                  <Search size={20} className="sm:hidden" />
-                  <Search size={24} className="hidden sm:block" />
-                </div>
-                <input
-                  type="text"
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  placeholder="Enter URL or search..."
-                  className="w-full bg-transparent border-none outline-none text-base sm:text-lg py-3 sm:py-4 pr-3 sm:pr-4 text-white placeholder-gray-600 font-medium"
-                />
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+        {/* Hero */}
+        <section className="space-y-4">
+          <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#eaff82]">
+            <Network size={14} />
+            <span>Academic Study // Reversible Encoding & Routing</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#eaff82]">
+            XOR Encoding &amp; Reverse-Proxy Lab
+          </h1>
+          <p className="text-sm sm:text-base text-[#cbd3be] max-w-3xl leading-relaxed">
+            A purely local browser sandbox exploring byte-level XOR serialization, round-trip verification, and how reverse proxies inspect and route HTTP requests. No external traffic is proxied or fetched from this page.
+          </p>
+        </section>
+
+        {/* Interactive XOR Payload Inspector */}
+        <section className="bg-[#0e110c] border border-[#2d3527] rounded-2xl p-5 sm:p-7 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#232a1e] pb-4">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#eaff82]/10 border border-[#eaff82]/30 text-[#eaff82] flex items-center justify-center">
+                <Binary size={18} />
               </div>
+              <div>
+                <h2 className="text-lg font-semibold text-[#eef4df]">Interactive XOR Payload Inspector</h2>
+                <p className="text-xs text-[#939c88]">Type any sample URL to inspect reversible XOR encoding in real time.</p>
+              </div>
+            </div>
+
+            <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono border ${
+              roundTripMatch
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+            }`}>
+              <CheckCircle2 size={13} />
+              <span>{roundTripMatch ? 'ROUND-TRIP VERIFIED' : 'MISMATCH'}</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-2 space-y-2">
+              <label htmlFor="xor-url-input" className="block font-mono text-[11px] uppercase tracking-wider text-[#939c88]">
+                Plaintext Sample URL / String
+              </label>
+              <input
+                id="xor-url-input"
+                type="text"
+                value={inputUrl}
+                onChange={(e) => setInputUrl(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-[#050604] border border-[#3f4936] focus:border-[#eaff82] outline-none font-mono text-sm text-[#eef4df]"
+                placeholder="https://example.edu/path"
+              />
+              <div className="flex flex-wrap gap-2 pt-1">
+                {PRESET_URLS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setInputUrl(preset)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border transition-colors cursor-pointer ${
+                      inputUrl === preset
+                        ? 'bg-[#eaff82]/15 border-[#eaff82]/50 text-[#eaff82]'
+                        : 'bg-[#050604] border-[#232a1e] text-[#939c88] hover:text-[#eef4df] hover:border-[#3f4936]'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2 bg-[#050604] border border-[#232a1e] rounded-xl p-4">
+              <div className="flex items-center justify-between">
+                <label htmlFor="xor-key-slider" className="font-mono text-[11px] uppercase tracking-wider text-[#939c88]">
+                  XOR Mask Key
+                </label>
+                <span className="font-mono text-sm font-bold text-[#eaff82]">
+                  0x{safeKey.toString(16).toUpperCase().padStart(2, '0')} ({safeKey})
+                </span>
+              </div>
+              <input
+                id="xor-key-slider"
+                type="range"
+                min={1}
+                max={255}
+                value={safeKey}
+                onChange={(e) => setXorKey(Number(e.target.value))}
+                className="w-full accent-[#eaff82]"
+              />
               <button
-                type="submit"
-                className="bg-gradient-to-r from-[#00f2ff] to-[#7000ff] hover:brightness-110 active:scale-[0.98] text-white font-bold py-3 sm:py-3 px-8 sm:px-10 rounded-xl transition-all duration-200 shadow-lg shadow-[#00f2ff]/10 min-h-[44px] text-sm sm:text-base"
+                type="button"
+                onClick={() => setXorKey(0x02)}
+                className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#939c88] hover:text-[#eaff82] cursor-pointer"
               >
-                GO
+                <RotateCcw size={12} />
+                Reset to 0x02
               </button>
             </div>
-          </form>
+          </div>
 
-          {error && (
-            <div className="mt-3 sm:mt-4 flex items-center justify-center gap-2 text-red-400 text-xs sm:text-sm font-medium">
-              <AlertTriangle size={14} />
-              {error}
+          {/* 3-Stage Output */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="bg-[#050604] border border-[#232a1e] rounded-xl p-4 space-y-1.5">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#939c88]">
+                1. Plaintext Input
+              </span>
+              <p className="font-mono text-xs text-[#eef4df] break-all min-h-[36px]">
+                {inputUrl || '—'}
+              </p>
             </div>
-          )}
 
-          {/* Quick Shortcuts */}
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <button
-              onClick={() => launchTarget('https://m.facebook.com')}
-              className="px-3.5 py-1.5 rounded-full bg-blue-600/10 hover:bg-blue-600/20 border border-blue-500/30 text-blue-400 text-xs font-semibold flex items-center gap-1.5 transition-all"
-            >
-              <span>Facebook</span>
-            </button>
-            <button
-              onClick={() => launchTarget('https://www.youtube.com')}
-              className="px-3.5 py-1.5 rounded-full bg-red-600/10 hover:bg-red-600/20 border border-red-500/30 text-red-400 text-xs font-semibold flex items-center gap-1.5 transition-all"
-            >
-              <span>YouTube</span>
-            </button>
-            <button
-              onClick={() => launchTarget('https://www.google.com')}
-              className="px-3.5 py-1.5 rounded-full bg-emerald-600/10 hover:bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 text-xs font-semibold flex items-center gap-1.5 transition-all"
-            >
-              <span>Google</span>
-            </button>
-            <button
-              onClick={() => launchTarget('https://duckduckgo.com')}
-              className="px-3.5 py-1.5 rounded-full bg-amber-600/10 hover:bg-amber-600/20 border border-amber-500/30 text-amber-400 text-xs font-semibold flex items-center gap-1.5 transition-all"
-            >
-              <span>DuckDuckGo</span>
-            </button>
-          </div>
-        </div>
+            <div className="bg-[#050604] border border-[#eaff82]/35 rounded-xl p-4 space-y-1.5">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#eaff82] flex items-center gap-1">
+                <Lock size={11} /> 2. XOR Encoded Payload
+              </span>
+              <p className="font-mono text-xs text-[#eaff82] break-all min-h-[36px]">
+                {encoded || '—'}
+              </p>
+            </div>
 
-        {/* Features Section */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 w-full">
-          <div className="bg-[#0a0a0a] border border-white/5 p-5 sm:p-8 rounded-2xl sm:rounded-3xl hover:border-[#00f2ff]/30 active:border-[#00f2ff]/30 transition-all duration-300 group">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-[#00f2ff]/10 rounded-xl sm:rounded-2xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition-transform">
-              <Zap size={22} className="text-[#00f2ff]" />
+            <div className="bg-[#050604] border border-emerald-500/30 rounded-xl p-4 space-y-1.5">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-300">
+                3. Decoded Round-Trip
+              </span>
+              <p className="font-mono text-xs text-emerald-200 break-all min-h-[36px]">
+                {decoded || '—'}
+              </p>
             </div>
-            <h3 className="text-lg sm:text-xl font-bold mb-2 sm:mb-3 text-white">Stream HD</h3>
-            <p className="text-[13px] sm:text-sm text-gray-500 leading-relaxed">Full support for YouTube and Facebook video streaming.</p>
           </div>
-          <div className="bg-[#0a0a0a] border border-white/5 p-5 sm:p-8 rounded-2xl sm:rounded-3xl hover:border-[#7000ff]/30 active:border-[#7000ff]/30 transition-all duration-300 group">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-[#7000ff]/10 rounded-xl sm:rounded-2xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition-transform">
-              <Shield size={22} className="text-[#7000ff]" />
+
+          {/* Byte Breakdown Table */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="font-mono text-xs uppercase tracking-wider text-[#eaff82]">
+                Byte-Level Breakdown (First 16 Bytes)
+              </h3>
+              <span className="text-[11px] font-mono text-[#939c88]">
+                Formula: byte ⊕ 0x{safeKey.toString(16).toUpperCase().padStart(2, '0')}
+              </span>
             </div>
-            <h3 className="text-lg sm:text-xl font-bold mb-2 sm:mb-3 text-white">Encrypted</h3>
-            <p className="text-[13px] sm:text-sm text-gray-500 leading-relaxed">XOR-based URL obfuscation to hide browsing intent.</p>
-          </div>
-          <div className="bg-[#0a0a0a] border border-white/5 p-5 sm:p-8 rounded-2xl sm:rounded-3xl hover:border-white/20 active:border-white/20 transition-all duration-300 group">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/5 rounded-xl sm:rounded-2xl flex items-center justify-center mb-4 sm:mb-6 group-hover:scale-110 transition-transform">
-              <Globe size={22} className="text-white" />
+            <div className="overflow-x-auto rounded-xl border border-[#232a1e] bg-[#050604]">
+              <table className="w-full text-left font-mono text-xs">
+                <thead className="border-b border-[#232a1e] text-[#939c88] text-[10px] uppercase tracking-wider">
+                  <tr>
+                    <th className="px-3 py-2.5">#</th>
+                    <th className="px-3 py-2.5">Char</th>
+                    <th className="px-3 py-2.5">ASCII Hex</th>
+                    <th className="px-3 py-2.5">Key</th>
+                    <th className="px-3 py-2.5">XOR Hex</th>
+                    <th className="px-3 py-2.5">Binary Output</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#1a2016]">
+                  {byteRows.map((row) => (
+                    <tr key={row.index} className="hover:bg-[#0e110c]">
+                      <td className="px-3 py-2 text-[#939c88]">{row.index}</td>
+                      <td className="px-3 py-2 text-[#eef4df] font-semibold">{row.char}</td>
+                      <td className="px-3 py-2 text-[#cbd3be]">{row.asciiHex}</td>
+                      <td className="px-3 py-2 text-[#939c88]">{row.keyHex}</td>
+                      <td className="px-3 py-2 text-[#eaff82]">{row.xorHex}</td>
+                      <td className="px-3 py-2 text-emerald-300">{row.xorBin}</td>
+                    </tr>
+                  ))}
+                  {byteRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-3 py-4 text-center text-[#939c88]">
+                        Enter any sample URL above to inspect bytes.
+                      </td>
+                    </tr>
+                  ) : null}
+                </tbody>
+              </table>
             </div>
-            <h3 className="text-lg sm:text-xl font-bold mb-2 sm:mb-3 text-white">No CORS</h3>
-            <p className="text-[13px] sm:text-sm text-gray-500 leading-relaxed">Seamless loading of complex dynamic SPA applications.</p>
           </div>
-        </div>
+        </section>
+
+        {/* Interactive Reverse-Proxy Request Lifecycle Diagram */}
+        <section className="bg-[#0e110c] border border-[#2d3527] rounded-2xl p-5 sm:p-7 space-y-5">
+          <div className="flex items-center gap-2.5 border-b border-[#232a1e] pb-4">
+            <div className="w-9 h-9 rounded-xl bg-[#eaff82]/10 border border-[#eaff82]/30 text-[#eaff82] flex items-center justify-center">
+              <Layers size={18} />
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold text-[#eef4df]">Reverse-Proxy Request Lifecycle</h2>
+              <p className="text-xs text-[#939c88]">Click each stage to inspect routing concepts and sample headers.</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {LIFECYCLE_STAGES.map((stage, idx) => {
+              const isSelected = idx === activeStageIdx;
+              return (
+                <button
+                  key={stage.id}
+                  type="button"
+                  onClick={() => setActiveStageIdx(idx)}
+                  className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#eaff82]/10 border-[#eaff82] text-[#eef4df]'
+                      : 'bg-[#050604] border-[#232a1e] text-[#cbd3be] hover:border-[#3f4936]'
+                  }`}
+                >
+                  <div className="font-mono text-[10px] tracking-widest text-[#eaff82] mb-1">
+                    STAGE {stage.step}
+                  </div>
+                  <div className="text-sm font-semibold text-[#eef4df]">{stage.title}</div>
+                  <div className="text-xs text-[#939c88] mt-0.5">{stage.subtitle}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#050604] border border-[#232a1e] rounded-xl p-5">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#eaff82]">
+                <Cpu size={13} />
+                <span>Stage {activeStage.step} — {activeStage.title}</span>
+              </div>
+              <p className="text-sm text-[#cbd3be] leading-relaxed">{activeStage.detail}</p>
+            </div>
+            <div className="bg-[#0e110c] border border-[#232a1e] rounded-lg p-3.5 font-mono text-xs text-emerald-300 whitespace-pre-wrap overflow-x-auto">
+              {activeStage.headers}
+            </div>
+          </div>
+
+          <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#eaff82]/5 border border-[#eaff82]/20 text-xs text-[#cbd3be]">
+            <Globe size={15} className="text-[#eaff82] shrink-0 mt-0.5" />
+            <span>
+              <strong>Educational Note:</strong> XOR encoding is reversible obfuscation, <em>not</em> cryptographic encryption. Production systems rely on TLS 1.3 and authenticated reverse proxies for confidentiality.
+            </span>
+          </div>
+        </section>
       </main>
-
-      {/* Settings & Debug Modal overlays */}
-      <ProxySettingsModal
-        isOpen={showSettings}
-        onClose={() => setShowSettings(false)}
-        initialType={transportType}
-        initialUrl={serverUrl}
-        onSaveConfig={onUpdateConfig}
-      />
-      <ProxyDebugDrawer
-        isOpen={showDebug}
-        onClose={() => setShowDebug(false)}
-        transportType={transportType}
-        serverUrl={serverUrl}
-        swStatus={swStatus}
-        logs={debugLogs}
-      />
     </div>
   );
 };

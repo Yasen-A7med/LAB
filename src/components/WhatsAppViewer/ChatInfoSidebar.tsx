@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
   X, 
@@ -34,6 +34,63 @@ export const ChatInfoSidebar: React.FC<ChatInfoSidebarProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [mediaFilter, setMediaFilter] = useState<'all' | 'image' | 'sticker' | 'audio' | 'document'>('all');
+
+  // Insights Analytics (active days, longest streak, 24h histogram, top words)
+  const insights = useMemo(() => {
+    const userMsgs = session.messages.filter((m) => !m.isSystem && !m.isDeleted);
+    const dateKeys = Array.from(new Set(userMsgs.map((m) => m.dateKey).filter((k) => k && k !== 'Unknown Date'))).sort();
+    const hourBuckets = new Array<number>(24).fill(0);
+    const wordCounts: Record<string, number> = {};
+    let totalWords = 0;
+
+    const STOP_WORDS = new Set([
+      'the', 'and', 'for', 'that', 'this', 'with', 'are', 'you', 'from', 'have', 'was',
+      'not', 'but', 'all', 'can', 'our', 'will', 'just', 'now', 'out', 'its', 'has',
+      'how', 'what', 'when', 'let', 'get', 'off', 'one', 'two', 'too', 'very', 'into',
+      'been', 'about', 'after', 'before', 'your', 'they', 'their', 'there', 'here',
+    ]);
+
+    for (const msg of userMsgs) {
+      if (msg.timestamp) {
+        hourBuckets[msg.timestamp.getHours()] += 1;
+      }
+      const tokens = msg.content.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [];
+      totalWords += tokens.length;
+      for (const tok of tokens) {
+        if (!STOP_WORDS.has(tok)) {
+          wordCounts[tok] = (wordCounts[tok] || 0) + 1;
+        }
+      }
+    }
+
+    let longestStreak = dateKeys.length > 0 ? 1 : 0;
+    let currentStreak = longestStreak;
+    for (let i = 1; i < dateKeys.length; i++) {
+      const prev = new Date(dateKeys[i - 1]).getTime();
+      const curr = new Date(dateKeys[i]).getTime();
+      const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+      if (diffDays === 1) {
+        currentStreak += 1;
+        if (currentStreak > longestStreak) longestStreak = currentStreak;
+      } else {
+        currentStreak = 1;
+      }
+    }
+
+    const maxHourCount = Math.max(1, ...hourBuckets);
+    const topWords = Object.entries(wordCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8);
+
+    return {
+      activeDays: dateKeys.length,
+      longestStreak,
+      totalWords,
+      hourBuckets,
+      maxHourCount,
+      topWords,
+    };
+  }, [session.messages]);
 
   if (!isOpen) return null;
 
@@ -336,31 +393,81 @@ export const ChatInfoSidebar: React.FC<ChatInfoSidebarProps> = ({
               <div className={`p-4 rounded-2xl border ${
                 isDark ? 'bg-[#202c33]/40 border-white/[0.06]' : 'bg-gray-50 border-gray-200'
               }`}>
-                <span className="text-xs text-gray-400">Photos & Images</span>
-                <p className="text-xl font-bold mt-1 text-blue-400">{imagesCount}</p>
+                <span className="text-xs text-gray-400">Active Days</span>
+                <p className="text-xl font-bold mt-1 text-amber-400">{insights.activeDays}</p>
               </div>
 
               <div className={`p-4 rounded-2xl border ${
                 isDark ? 'bg-[#202c33]/40 border-white/[0.06]' : 'bg-gray-50 border-gray-200'
               }`}>
-                <span className="text-xs text-gray-400">Documents</span>
-                <p className="text-xl font-bold mt-1 text-amber-400">{docsCount}</p>
+                <span className="text-xs text-gray-400">Longest Streak</span>
+                <p className="text-xl font-bold mt-1 text-purple-400">{insights.longestStreak}d</p>
               </div>
 
               <div className={`p-4 rounded-2xl border ${
                 isDark ? 'bg-[#202c33]/40 border-white/[0.06]' : 'bg-gray-50 border-gray-200'
               }`}>
-                <span className="text-xs text-gray-400">Stickers Shared</span>
-                <p className="text-xl font-bold mt-1 text-purple-400">{stickersCount}</p>
+                <span className="text-xs text-gray-400">Words Count</span>
+                <p className="text-xl font-bold mt-1 text-cyan-400">{insights.totalWords}</p>
               </div>
 
               <div className={`p-4 rounded-2xl border ${
                 isDark ? 'bg-[#202c33]/40 border-white/[0.06]' : 'bg-gray-50 border-gray-200'
               }`}>
-                <span className="text-xs text-gray-400">Voice Notes</span>
-                <p className="text-xl font-bold mt-1 text-cyan-400">{audioCount}</p>
+                <span className="text-xs text-gray-400">Media Files</span>
+                <p className="text-xl font-bold mt-1 text-blue-400">{imagesCount + docsCount + stickersCount + audioCount}</p>
               </div>
             </div>
+
+            {/* 24-Hour Activity Histogram */}
+            <div className={`p-4 rounded-2xl border space-y-3 ${
+              isDark ? 'bg-[#202c33]/40 border-white/[0.06]' : 'bg-gray-50 border-gray-200'
+            }`}>
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
+                24-Hour Activity
+              </span>
+              <div className="flex items-end gap-[3px] h-20 pt-2">
+                {insights.hourBuckets.map((cnt, h) => {
+                  const pct = cnt > 0 ? Math.max(10, Math.round((cnt / insights.maxHourCount) * 100)) : 4;
+                  return (
+                    <div
+                      key={h}
+                      title={`${String(h).padStart(2, '0')}:00 — ${cnt} messages`}
+                      className={`flex-1 rounded-t transition-all ${cnt > 0 ? 'bg-[#00a884]' : 'bg-white/10'}`}
+                      style={{ height: `${pct}%` }}
+                    />
+                  );
+                })}
+              </div>
+              <div className="flex justify-between text-[9px] font-mono text-gray-500">
+                <span>00h</span>
+                <span>06h</span>
+                <span>12h</span>
+                <span>18h</span>
+                <span>23h</span>
+              </div>
+            </div>
+
+            {/* Top Words */}
+            {insights.topWords.length > 0 && (
+              <div className={`p-4 rounded-2xl border space-y-2.5 ${
+                isDark ? 'bg-[#202c33]/40 border-white/[0.06]' : 'bg-gray-50 border-gray-200'
+              }`}>
+                <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
+                  Top Frequent Words
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {insights.topWords.map(([word, count]) => (
+                    <span
+                      key={word}
+                      className="px-2.5 py-1 rounded-full text-[11px] bg-[#00a884]/15 border border-[#00a884]/30 text-[#00a884] font-medium"
+                    >
+                      {word} <strong className="opacity-80">×{count}</strong>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Participant Distribution */}
             <div className={`p-4 rounded-2xl border space-y-3 ${

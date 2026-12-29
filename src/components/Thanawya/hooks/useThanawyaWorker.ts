@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { SearchOptions, WorkerResultItem, ThanawyaSortOption } from '../types';
+import type { ThanawyaCohort } from '../cohorts';
 
 export const PER_PAGE = 20;
 
-export function useThanawyaWorker() {
+export function useThanawyaWorker(selectedCohort: ThanawyaCohort) {
   const workerRef = useRef<Worker | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [progressPct, setProgressPct] = useState(0);
@@ -28,8 +29,25 @@ export function useThanawyaWorker() {
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const subFilterDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Initialize Web Worker
+  // Initialize Web Worker whenever the selected cohort changes
   useEffect(() => {
+    setIsReady(false);
+    setProgressPct(0);
+    setErrorMsg(null);
+    setSearched(false);
+    setResults([]);
+    setTotalMatches(0);
+    setPage(1);
+    setTotalPages(0);
+    setQuery('');
+    setSubFilterText('');
+
+    if (!selectedCohort.available || !selectedCohort.dataUrl) {
+      workerRef.current = null;
+      return;
+    }
+
+    setLoadMsg(`جاري تحميل أرشيف ${selectedCohort.year}...`);
     const worker = new Worker(new URL('../../../workers/thanawyaWorker.ts', import.meta.url), { type: 'module' });
     workerRef.current = worker;
 
@@ -55,12 +73,13 @@ export function useThanawyaWorker() {
       }
     };
 
-    worker.postMessage({ type: 'INIT', url: '/thanawya/data.json.gz' });
+    worker.postMessage({ type: 'INIT', url: selectedCohort.dataUrl });
 
     return () => {
       worker.terminate();
+      workerRef.current = null;
     };
-  }, []);
+  }, [selectedCohort]);
 
   const dispatchSearch = useCallback((overrideOpts?: Partial<SearchOptions>) => {
     if (!workerRef.current || !isReady) return;

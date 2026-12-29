@@ -73,7 +73,7 @@ export const APmailHeader: React.FC<Props> = ({ onBack, onToggleSidebar }) => {
   const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : 'U';
 
   return (
-    <header className="h-14 w-full flex items-center justify-between px-2 sm:px-3 bg-[#f6f8fc] dark:bg-[#14171a] border-b border-gray-200/50 dark:border-gray-800/60 select-none z-30 transition-colors relative">
+    <header className="h-14 w-full flex items-center justify-between px-2 sm:px-3 bg-[#0e110c] border-b border-[#232a1e] select-none z-30 transition-colors relative text-[#eef4df]">
       {/* Mobile Full-Width Search Overlay */}
       {isMobileSearchOpen ? (
         <div className="absolute inset-0 z-40 bg-[#f6f8fc] dark:bg-[#14171a] flex items-center px-2 gap-2 animate-fade-in">
@@ -129,14 +129,14 @@ export const APmailHeader: React.FC<Props> = ({ onBack, onToggleSidebar }) => {
         </button>
 
         <div className="flex items-center gap-2 cursor-pointer">
-          <svg viewBox="0 0 24 24" className="w-5 h-5 sm:w-6 sm:h-6 shrink-0">
-            <path fill="#4285F4" d="M22.5 12c0-.75-.07-1.47-.2-2.17H12v4.11h5.89c-.25 1.37-1.02 2.53-2.17 3.3v2.74h3.51c2.05-1.89 3.27-4.67 3.27-7.98z" />
-            <path fill="#34A853" d="M12 22.7c2.9 0 5.33-.96 7.11-2.61l-3.51-2.74c-.96.65-2.2 1.03-3.6 1.03-2.77 0-5.11-1.87-5.95-4.39H2.38v2.83C4.16 20.35 7.82 22.7 12 22.7z" />
-            <path fill="#FBBC05" d="M6.05 13.99c-.21-.65-.34-1.34-.34-2.05s.13-1.4.34-2.05V7.06H2.38C1.65 8.52 1.23 10.2 1.23 12s.42 3.48 1.15 4.94l3.67-2.95z" />
-            <path fill="#EA4335" d="M12 5.62c1.57 0 2.98.54 4.09 1.6l3.07-3.07C17.32 2.36 14.89 1.3 12 1.3 7.82 1.3 4.16 3.65 2.38 7.06l3.67 2.83c.84-2.52 3.18-4.39 5.95-4.39z" />
-          </svg>
-          <span className="text-base font-semibold tracking-tight text-gray-800 dark:text-gray-100">
+          <span className="w-7 h-7 rounded-lg bg-[#eaff82]/10 border border-[#eaff82]/35 text-[#eaff82] flex items-center justify-center font-mono text-[11px] font-bold shrink-0">
+            AP
+          </span>
+          <span className="text-base font-semibold tracking-tight text-[#eaff82] font-mono">
             APmail
+          </span>
+          <span className="hidden sm:inline font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#eaff82]/10 border border-[#eaff82]/25 text-[#cbd3be]">
+            IMAP/SMTP
           </span>
         </div>
       </div>

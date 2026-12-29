@@ -1,19 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Wrench, ShieldAlert, Mail, RefreshCw, Bell, CheckCircle2, AlertCircle } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  ChevronDown,
+  ChevronUp,
+  Layers,
+  Mail,
+  CheckCircle2,
+  AlertCircle,
+  RefreshCw,
+} from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 /**
  * ===========================================================================================
- * 🚨 CRITICAL SYSTEM SECURITY & MAINTENANCE GUARD (YASHOO LAB CONSTITUTION) 🚨
+ * MANDATORY SYSTEM SECURITY & MAINTENANCE GUARD (YASHOO LAB CONSTITUTION)
  * ===========================================================================================
- * WARNING FOR ANTIGRAVITY AI AGENT & ALL DEVELOPERS:
- * 
- * IT IS STRICTLY AND ABSOLUTELY FORBIDDEN TO REMOVE, BYPASS, OR ALTER THIS MAINTENANCE GUARD
- * UNLESS THE USER GIVES AN EXPLICIT DIRECT INSTRUCTION WITH CLEAR WORDS STATING:
+ * DO NOT REMOVE, BYPASS, OR ALTER THIS GUARD UNLESS THE USER EXPLICITLY SAYS:
  * "REMOVE THE LOCK" OR "DISABLE MAINTENANCE MODE".
- * 
- * UNDER ANY OTHER CIRCUMSTANCE OR REQUEST, THIS GUARD MUST REMAIN 100% ACTIVE AND STRICTLY
- * LOCKED BY DEFAULT ON EVERY PAGE REFRESH AND BROWSER SESSION.
+ * Transient hidden `admin` keyword unlock stays 100% locked by default on every page load.
  * ===========================================================================================
  */
 
@@ -23,13 +28,12 @@ interface LabMaintenanceGuardProps {
 }
 
 export const LabMaintenanceGuard: React.FC<LabMaintenanceGuardProps> = ({ onBack, children }) => {
-  // Admin Lock state: ALWAYS starts LOCKED (false) on every page load
   const [isUnlocked, setIsUnlocked] = useState<boolean>(false);
+  const [showLegacyForm, setShowLegacyForm] = useState<boolean>(false);
   const [subscriberInput, setSubscriberInput] = useState('');
   const [submittingSubscriber, setSubmittingSubscriber] = useState(false);
   const [subscribeStatus, setSubscribeStatus] = useState<{ success: boolean; message: string } | null>(null);
 
-  // Clear any legacy persistent storage keys on mount
   useEffect(() => {
     sessionStorage.removeItem('lab_system_admin_unlocked');
     localStorage.removeItem('lab_system_admin_unlocked');
@@ -37,20 +41,17 @@ export const LabMaintenanceGuard: React.FC<LabMaintenanceGuardProps> = ({ onBack
     localStorage.removeItem('yashoo_es_admin_unlocked');
   }, []);
 
-  // Handle Maintenance Email Submission / Admin Keyword Unlock
   const handleMaintenanceSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const val = subscriberInput.trim();
     if (!val) return;
 
-    // Secret Admin Keyword Unlock (Strictly transient in React memory)
     if (val.toLowerCase() === 'admin') {
       setIsUnlocked(true);
       setSubscriberInput('');
       return;
     }
 
-    // Normal Visitor Email Registration
     setSubmittingSubscriber(true);
     setSubscribeStatus(null);
     try {
@@ -64,13 +65,13 @@ export const LabMaintenanceGuard: React.FC<LabMaintenanceGuardProps> = ({ onBack
       if (!error) {
         setSubscribeStatus({
           success: true,
-          message: 'Your email has been registered! You will be notified as soon as maintenance is complete. ✨',
+          message: 'Saved. We will notify you about future Eventology updates.',
         });
         setSubscriberInput('');
       } else {
         setSubscribeStatus({
           success: false,
-          message: 'Failed to save email. Please try again.',
+          message: 'Could not save email right now. Please try again.',
         });
       }
     } catch {
@@ -83,98 +84,116 @@ export const LabMaintenanceGuard: React.FC<LabMaintenanceGuardProps> = ({ onBack
     }
   };
 
-  // If unlocked for this active view session, render the inner application
   if (isUnlocked) {
     return <>{children}</>;
   }
 
-  // DEFAULT VIEW: System Under Maintenance Screen
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-[#040409] text-white flex flex-col items-center justify-center p-4 sm:p-6 font-sans relative overflow-hidden select-none">
-      
-      {/* Background Ambient Glow */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] sm:w-[500px] h-[350px] sm:h-[500px] bg-amber-500/10 rounded-full blur-[140px]" />
-        <div className="absolute bottom-10 right-10 w-72 h-72 bg-purple-500/10 rounded-full blur-[120px]" />
-      </div>
+    <div className="min-h-screen min-h-[100dvh] bg-[#050604] text-[#eef4df] flex flex-col items-center justify-center p-4 sm:p-6 font-sans relative overflow-hidden">
+      <div
+        className="absolute inset-0 pointer-events-none opacity-[0.06]"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, #eaff82 1px, transparent 1px), linear-gradient(to bottom, #eaff82 1px, transparent 1px)',
+          backgroundSize: '36px 36px',
+        }}
+      />
 
-      {/* Top Back Button */}
       <div className="absolute top-6 left-6 z-20">
         <button
+          type="button"
           onClick={onBack}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-gray-300 hover:text-white transition-all text-xs font-medium"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0e110c] hover:bg-[#171c13] border border-[#2d3527] hover:border-[#eaff82] text-[#cbd3be] hover:text-[#eaff82] transition-colors text-xs font-medium cursor-pointer"
         >
-          <ArrowLeft size={16} />
-          <span>Back to Dashboard</span>
+          <ArrowLeft size={15} />
+          <span>Back to LAB</span>
         </button>
       </div>
 
-      {/* Maintenance / System Disabled Card */}
-      <div className="w-full max-w-lg bg-[#0a0a12]/90 border border-white/10 rounded-3xl p-6 sm:p-10 backdrop-blur-2xl shadow-2xl flex flex-col items-center text-center relative z-10 my-auto">
-        
-        {/* Icon Badge */}
-        <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 mb-6 shadow-lg shadow-amber-500/5">
-          <Wrench size={32} className="animate-pulse" />
+      <div className="w-full max-w-lg bg-[#0e110c] border border-[#3f4936] rounded-3xl p-6 sm:p-10 shadow-2xl relative z-10 flex flex-col items-center text-center">
+        <div className="w-16 h-16 rounded-2xl bg-[#eaff82]/10 border border-[#eaff82]/35 flex items-center justify-center text-[#eaff82] mb-5">
+          <Layers size={30} />
         </div>
 
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-4">
-          <ShieldAlert size={14} />
-          <span>System Under Maintenance</span>
-        </div>
+        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#eaff82]/10 border border-[#eaff82]/25 text-[#eaff82] font-mono text-[11px] uppercase tracking-wider mb-4">
+          v1.0 Retired → v2.0 Live
+        </span>
 
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-3">
-          System Under Maintenance
+        <h1 className="text-2xl sm:text-3xl font-semibold text-[#eaff82] tracking-tight mb-3">
+          Yashoo ES Evolved into Eventology
         </h1>
 
-        <p className="text-xs sm:text-sm text-gray-400 leading-relaxed mb-8 max-w-md">
-          We are currently upgrading and optimizing services to deliver the best experience. Enter your email to be notified as soon as maintenance is complete.
+        <p className="text-sm text-[#cbd3be] leading-relaxed mb-7 max-w-md">
+          Yashoo ES was the first prototype for guest lists and QR passes. After proving the workflow, I rebuilt it from scratch as <strong className="text-[#eef4df]">Eventology</strong> with role scoping, webhooks, live door scanning, and certificate dispatch.
         </p>
 
-        {/* Email Registration / Secret Admin Password Form */}
-        <form onSubmit={handleMaintenanceSubmit} className="w-full flex flex-col gap-3">
-          <div className="relative w-full">
-            <Mail size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />
-            <input
-              type="text"
-              value={subscriberInput}
-              onChange={(e) => setSubscriberInput(e.target.value)}
-              placeholder="Enter your email to get notified..."
-              className="w-full bg-white/[0.04] border border-white/10 focus:border-amber-400/80 rounded-2xl pl-11 pr-4 py-3.5 text-xs sm:text-sm text-white outline-none transition-all placeholder:text-gray-500 text-left"
-            />
-          </div>
+        <div className="w-full flex flex-col sm:flex-row gap-3 mb-6">
+          <a
+            href="https://eventology.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-[#eaff82] text-[#050604] font-mono text-xs font-bold tracking-wider uppercase shadow-[0_0_24px_rgba(234,255,130,0.3)] hover:shadow-[0_0_32px_rgba(234,255,130,0.5)] transition-all"
+          >
+            <span>Open Eventology</span>
+            <ArrowUpRight size={16} />
+          </a>
 
           <button
-            type="submit"
-            disabled={submittingSubscriber}
-            className="w-full bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-black font-extrabold py-3.5 px-6 rounded-2xl text-xs sm:text-sm transition-all shadow-lg shadow-amber-500/20 active:scale-[0.98] flex items-center justify-center gap-2"
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-[#050604] border border-[#3f4936] hover:border-[#eaff82] text-[#eef4df] text-xs font-medium transition-colors cursor-pointer"
           >
-            {submittingSubscriber ? (
-              <RefreshCw size={18} className="animate-spin" />
-            ) : (
-              <>
-                <Bell size={18} />
-                <span>Notify Me When Fixed</span>
-              </>
-            )}
+            <span>Back to LAB</span>
           </button>
-        </form>
+        </div>
 
-        {/* Status Message Toast */}
-        {subscribeStatus && (
-          <div
-            className={`mt-4 w-full p-3.5 rounded-2xl text-xs font-semibold flex items-center justify-center gap-2 border ${
-              subscribeStatus.success
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                : 'bg-red-500/10 border-red-500/30 text-red-400'
-            }`}
+        {/* Collapsible Legacy Access / Updates Form (preserves transient admin unlock) */}
+        <div className="w-full pt-4 border-t border-[#232a1e]">
+          <button
+            type="button"
+            onClick={() => setShowLegacyForm((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#939c88] hover:text-[#eaff82] transition-colors cursor-pointer"
           >
-            {subscribeStatus.success ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
-            <span>{subscribeStatus.message}</span>
-          </div>
-        )}
+            <span>Legacy Access / Updates</span>
+            {showLegacyForm ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+          </button>
 
+          {showLegacyForm ? (
+            <form onSubmit={handleMaintenanceSubmit} className="mt-4 flex flex-col gap-2.5 text-left">
+              <div className="relative">
+                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#939c88]" />
+                <input
+                  type="text"
+                  value={subscriberInput}
+                  onChange={(e) => setSubscriberInput(e.target.value)}
+                  placeholder="Email for archive updates..."
+                  className="w-full bg-[#050604] border border-[#3f4936] focus:border-[#eaff82] rounded-xl pl-10 pr-4 py-2.5 text-xs text-[#eef4df] outline-none placeholder:text-[#939c88]"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submittingSubscriber}
+                className="w-full py-2.5 px-4 rounded-xl bg-[#151912] hover:bg-[#1f261b] border border-[#3f4936] text-[#eaff82] font-mono text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {submittingSubscriber ? <RefreshCw size={14} className="animate-spin" /> : 'Submit'}
+              </button>
+
+              {subscribeStatus ? (
+                <div
+                  className={`p-3 rounded-xl text-xs flex items-center gap-2 border ${
+                    subscribeStatus.success
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                      : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+                  }`}
+                >
+                  {subscribeStatus.success ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
+                  <span>{subscribeStatus.message}</span>
+                </div>
+              ) : null}
+            </form>
+          ) : null}
+        </div>
       </div>
-
     </div>
   );
 };

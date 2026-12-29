@@ -1,791 +1,709 @@
-import type { QuestionItem, ArchetypeProfile, MetricCard } from './types';
+import type { MBTIArchetype, MBTICode, QuestionItem } from './types';
+
+export const ARCHETYPES_16: Record<MBTICode, MBTIArchetype> = {
+  INTJ: {
+    code: 'INTJ',
+    title: { en: 'The Systems Strategist', ar: 'مهندس الاستراتيجيات' },
+    tagline: { en: 'Maps the whole board three moves before anyone acts.', ar: 'يرى الصورة الكاملة قبل أن يتحرك الآخرون.' },
+    summary: {
+      en: 'You prefer quiet focus, clear models, and long-horizon plans. Noise and vague rules drain you. Clear structure helps you think.',
+      ar: 'تفضّل التركيز الهادئ والخطط الواضحة طويلة المدى. تضايقك الفوضى والقرارات المبهمة، وترتاح حين ترى نظاماً محكماً.',
+    },
+    decisionStyle: {
+      en: 'Test assumptions against logic, cut redundant steps, and commit once the structure holds.',
+      ar: 'تختبر كل فرضية بالمنطق، وتحذف الخطوات الزائدة، وتحسم قرارك حين يثبت الأساس.',
+    },
+    strengths: {
+      en: ['Spots hidden bottlenecks early', 'Works steadily without needing hype', 'Breaks hard goals into clear steps'],
+      ar: ['يلتقط نقاط الضعف في الأنظمة مبكراً', 'ينجز بهدوء واستمرارية دون ضجيج', 'يحوّل الأهداف المعقدة إلى خطوات واضحة'],
+    },
+    blindSpots: {
+      en: ['Can treat feelings like wasted time', 'Sometimes leaves teammates behind without enough context'],
+      ar: ['قد يقلل من وزن المشاعر في النقاش', 'أحياناً يسبق فريقه دون شرح كافٍ'],
+    },
+    accentColor: '#9bf6ff',
+  },
+  INTP: {
+    code: 'INTP',
+    title: { en: 'The First-Principles Explorer', ar: 'المستكشف التحليلي' },
+    tagline: { en: 'Takes ideas apart just to see what makes them tick.', ar: 'يفكك الأفكار ليفهم كيف تعمل من الداخل.' },
+    summary: {
+      en: 'You care about accuracy and enjoy puzzles with no fixed answer. Strict routines slow you down, and honest debate sharpens your ideas.',
+      ar: 'تبحث عن الدقة وتستمتع بالأسئلة المفتوحة. تقيدك القوالب الجامدة، بينما يطور النقاش الصريح أفكارك.',
+    },
+    decisionStyle: {
+      en: 'Collect patterns, hold off on judging, and pick the explanation with the fewest holes.',
+      ar: 'تجمع المعطيات، وتؤجل الحكم حتى تكتمل الصورة، وتختار التفسير الأقل تناقضاً.',
+    },
+    strengths: {
+      en: ['Spots logical flaws fast', 'Picks up unfamiliar tools quickly', 'Keeps asking smart questions under pressure'],
+      ar: ['يكتشف الثغرات المنطقية بسرعة', 'يتعلم الأدوات الجديدة بمرونة', 'يحافظ على فضوله وقت الضغط'],
+    },
+    blindSpots: {
+      en: ['Can stall while chasing small edge cases', 'Forgets to share rough drafts early'],
+      ar: ['قد يتأخر بسبب التركيز على التفاصيل الصغيرة', 'ينسى أحياناً مشاركة المسودات مبكراً'],
+    },
+    accentColor: '#a0c4ff',
+  },
+  ENTJ: {
+    code: 'ENTJ',
+    title: { en: 'The Execution Lead', ar: 'قائد التنفيذ' },
+    tagline: { en: 'Turns stalled meetings into real deadlines.', ar: 'يحوّل النقاشات المؤجلة إلى خطط منجزة.' },
+    summary: {
+      en: 'You think out loud, organize people fast, and judge ideas by what actually works in practice.',
+      ar: 'تفكر بصوت واضح، وتنظم الفريق بسرعة، وتقيس نجاح الفكرة بما تحققه على أرض الواقع.',
+    },
+    decisionStyle: {
+      en: 'Weigh trade-offs plainly, assign clear owners, and adjust once feedback comes back.',
+      ar: 'توازن الخيارات بوضوح، وتوزع المسؤوليات، وتعدّل الخطة فوراً بناءً على النتائج.',
+    },
+    strengths: {
+      en: ['Makes calls when teams stall', 'Sets clear ownership fast', 'Likes solving messy operational problems'],
+      ar: ['حاسم وقت تردد الآخرين', 'يبني وضوحاً ومسؤولية داخل الفريق', 'تنشطه المشكلات العملية الصعبة'],
+    },
+    blindSpots: {
+      en: ['Direct notes can land too hard', 'Struggles to slow down and rest'],
+      ar: ['قد تبدو صراحته حادة على البعض', 'يواجه صعوبة في أخذ استراحة حقيقية'],
+    },
+    accentColor: '#eaff82',
+  },
+  ENTP: {
+    code: 'ENTP',
+    title: { en: 'The Fast Tester', ar: 'مبتكر التجارب السريعة' },
+    tagline: { en: 'Tests three bold angles before the meeting wraps.', ar: 'يختبر ثلاث زوايا جريئة قبل نهاية الاجتماع.' },
+    summary: {
+      en: 'You like brainstorming, quick pivots, and pushing stale rules to see if they still hold up.',
+      ar: 'ترتاح في العصف الذهني والحلول غير التقليدية، ولا تقبل القواعد القديمة دون سبب مقنع.',
+    },
+    decisionStyle: {
+      en: 'Try both sides, test a quick draft, and stay flexible until real data shows up.',
+      ar: 'تناقش كل الاحتمالات، وتجرّب نموذجاً سريعاً، وتبقي الخيارات مرنة حتى تظهر النتائج.',
+    },
+    strengths: {
+      en: ['Finds fresh angles under tight limits', 'Reads a room quickly', 'Treats setbacks like quick tests'],
+      ar: ['يولّد حلولاً مبتكرة تحت القيود', 'يلتقط إيقاع النقاش بسرعة', 'يحوّل العقبات إلى تجارب قابلة للتحسين'],
+    },
+    blindSpots: {
+      en: ['Repetitive polish drains energy fast', 'Debating for fun can wear down focused peers'],
+      ar: ['يمل من تفاصيل التشطيب الروتينية', 'الجدل المستمر قد يرهق من يريد الحسم السريع'],
+    },
+    accentColor: '#ffd166',
+  },
+  INFJ: {
+    code: 'INFJ',
+    title: { en: 'The Quiet Architect', ar: 'المعماري الهادئ' },
+    tagline: { en: 'Connects human motives with long-term direction.', ar: 'يربط بين دوافع الناس والرؤية البعيدة.' },
+    summary: {
+      en: 'You listen closely, notice quiet tension in a room, and care about work that actually helps people.',
+      ar: 'تستمع بانتباه، وتحس بالتوتر غير المعلن في المكان، وتهتم بأن يترك عملك أثراً حقيقياً في الناس.',
+    },
+    decisionStyle: {
+      en: 'Weigh future impact against your core values, then commit quietly and stick to it.',
+      ar: 'توازن بين الأثر المستقبلي وقيمك الأساسية، ثم تلتزم بقرارك بهدوء وثبات.',
+    },
+    strengths: {
+      en: ['Picks up on quiet tension and group mood', 'Holds steady on personal principles', 'Plans around what people actually need'],
+      ar: ['يفهم ما وراء الكلمات وحالة الفريق', 'يتمسك بمبادئه بهدوء', 'يخطط بما يراعي احتياجات الناس الفعلية'],
+    },
+    blindSpots: {
+      en: ['Carries other people’s stress without saying so', 'Pulls back instead of raising problems early'],
+      ar: ['يحمل ضغط الآخرين في صمت', 'قد ينسحب بدلاً من طرح المشكلة مبكراً'],
+    },
+    accentColor: '#caffbf',
+  },
+  INFP: {
+    code: 'INFP',
+    title: { en: 'The Reflective Maker', ar: 'الصانع المتأمل' },
+    tagline: { en: 'Builds work that feels honest, not just loud.', ar: 'يبني أعمالاً صادقة تشبه قناعاته لا الضجيج.' },
+    summary: {
+      en: 'You care deeply about authenticity, creative freedom, and treating people with patience rather than rushing them.',
+      ar: 'تعطي قيمة عالية للصدق والحرية الإبداعية والتعامل الصبور مع الآخرين دون تسرّع.',
+    },
+    decisionStyle: {
+      en: 'Check whether a path aligns with your conscience first, then shape the practical details.',
+      ar: 'تختبر توافق القرار مع قناعاتك أولاً، ثم ترتب تفاصيله العملية.',
+    },
+    strengths: {
+      en: ['Brings real empathy and an original voice', 'Spots fake messaging right away', 'Backs up quiet teammates generously'],
+      ar: ['يمنح العمل صوتاً إنسانياً صادقاً', 'يميز الكلام المصطنع فوراً', 'يدعم الأشخاص الهادئين بسخاء'],
+    },
+    blindSpots: {
+      en: ['Hard deadlines can feel suffocating', 'Takes blunt criticism personally at first'],
+      ar: ['المواعيد الصارمة قد تسبب له توتراً', 'يتأثر بالنقد الحاد في البداية'],
+    },
+    accentColor: '#bdb2ff',
+  },
+  ENFJ: {
+    code: 'ENFJ',
+    title: { en: 'The Team Connector', ar: 'جامع الفريق' },
+    tagline: { en: 'Gets different personalities pulling in one direction.', ar: 'يجمع الطباع المختلفة في اتجاه واحد واضح.' },
+    summary: {
+      en: 'You bring energy to groups, rally people around a clear goal, and make sure quiet voices are heard.',
+      ar: 'تمنح المجموعة طاقة حلوة، وتنظم الناس حول هدف مشترك، وتضمن أن يُسمع صوت الجميع.',
+    },
+    decisionStyle: {
+      en: 'Check in with key people, balance group morale with progress, and call clear next steps.',
+      ar: 'تستمع للآراء المؤثرة، وتوازن بين تماسك الفريق والتقدم، وتدفع نحو خطوات عملية واضحة.',
+    },
+    strengths: {
+      en: ['Mentors and motivates naturally', 'Settles disagreements before they stall work', 'Explains the goal clearly'],
+      ar: ['يشجع الفريق ويوجهه بطبيعته', 'يحل الخلافات قبل أن تتضخم', 'ينقل الرؤية بوضوح وحماس'],
+    },
+    blindSpots: {
+      en: ['Says yes to too much trying to keep everyone happy', 'Forgets personal energy limits'],
+      ar: ['يبالغ في الالتزامات لإرضاء الجميع', 'قد يهمل طاقته وحدوده الشخصية'],
+    },
+    accentColor: '#fdffb6',
+  },
+  ENFP: {
+    code: 'ENFP',
+    title: { en: 'The Momentum Spark', ar: 'شرارة الحماس' },
+    tagline: { en: 'Finds possibility in places everyone else wrote off.', ar: 'يرى فرصة حقيقية حيث يئس الآخرون.' },
+    summary: {
+      en: 'You connect people, stories, and bold ideas effortlessly. You do your best work when allowed room to experiment.',
+      ar: 'تربط بين الناس والأفكار بسهولة، وتقدم أفضل ما عندك عندما تُمنح مساحة حرة للتجربة.',
+    },
+    decisionStyle: {
+      en: 'Follow energy and human impact, test quickly, and pivot if a better door opens.',
+      ar: 'تتبع الأثر الإنساني والطاقة الصادقة، تجرّب بسرعة، وتتكيف لو ظهر طريق أفضل.',
+    },
+    strengths: {
+      en: ['Quick with ideas and warm with people', 'Links different fields quickly', 'Keeps morale up during rough weeks'],
+      ar: ['مرونة إبداعية ودفء في التواصل', 'يربط بين مجالات مختلفة بسرعة', 'يرفع روح الفريق في الأيام الصعبة'],
+    },
+    blindSpots: {
+      en: ['Starts more exciting threads than time allows', 'Routine maintenance drops off fast'],
+      ar: ['يبدأ مشاريع كثيرة تفوق وقته', 'يفقد حماسه أمام المتابعة الروتينية'],
+    },
+    accentColor: '#ffadad',
+  },
+  ISTJ: {
+    code: 'ISTJ',
+    title: { en: 'The Reliable Anchor', ar: 'الركيزة المنضبطة' },
+    tagline: { en: 'Delivers exactly what was promised, on schedule.', ar: 'يسلّم ما وعد به بدقة وفي موعده.' },
+    summary: {
+      en: 'You trust verified facts, clean checklists, and steady habits. When stakes are high, people lean on you first.',
+      ar: 'تثق في الحقائق الموثقة والقوائم الواضحة والانضباط اليومي، ويلجأ إليك الناس وقت الجد.',
+    },
+    decisionStyle: {
+      en: 'Review past evidence, verify constraints, and lock in a repeatable process.',
+      ar: 'تراجع التجارب السابقة، تتحقق من القيود، وتعتمد خطوات ثابتة يمكن تكرارها.',
+    },
+    strengths: {
+      en: ['Consistent and accurate week after week', 'Remembers details others skip', 'Steady under heavy workloads'],
+      ar: ['ثبات ودقة عالية في التنفيذ', 'ينتبه للتفاصيل التي يتجاوزها غيره', 'هادئ تحت ضغط العمل'],
+    },
+    blindSpots: {
+      en: ['Skeptical of untested shortcuts', 'May resist sudden plan changes'],
+      ar: ['يتحفظ تجاه الحلول غير المجربة', 'يضيق بالتغييرات المفاجئة في الخطة'],
+    },
+    accentColor: '#78e0ff',
+  },
+  ISFJ: {
+    code: 'ISFJ',
+    title: { en: 'The Practical Guardian', ar: 'الحارس العملي' },
+    tagline: { en: 'Keeps track of what teams need day to day.', ar: 'ينتبه لما يحتاجه الفريق يوماً بيوم.' },
+    summary: {
+      en: 'You pair careful observation with steady care, keeping day-to-day work running quietly in the background.',
+      ar: 'تجمع بين دقة الملاحظة والاهتمام العملي، وتبقي العمل ماشياً بهدوء ودون ضجيج.',
+    },
+    decisionStyle: {
+      en: 'Protect what works, look out for the people affected, and handle logistics thoroughly.',
+      ar: 'تحافظ على ما ينجح، وتراعي أثر القرار على الناس، وتُتقن التفاصيل التنظيمية.',
+    },
+    strengths: {
+      en: ['Remembers what people promised', 'Keeps workspaces calm and orderly', 'Patient with first-time learners'],
+      ar: ['يحفظ الالتزامات ويفي بها', 'يصنع بيئة عمل هادئة ومنظمة', 'صبور مع من يتعلم للمرة الأولى'],
+    },
+    blindSpots: {
+      en: ['Hesitates to say no when overloaded', 'Downplays personal contributions'],
+      ar: ['يتردد في قول لا عند زيادة العبء', 'يقلل من حجم مجهوده أمام الآخرين'],
+    },
+    accentColor: '#a8dadc',
+  },
+  ESTJ: {
+    code: 'ESTJ',
+    title: { en: 'The Operations Director', ar: 'مدير العمليات' },
+    tagline: { en: 'Puts clear order and deadlines on messy work.', ar: 'يعيد النظام والإيقاع والمساءلة إلى الفوضى.' },
+    summary: {
+      en: 'You focus on clear roles, measurable outcomes, and direct talk that keeps projects moving.',
+      ar: 'تركز على الأدوار الواضحة والنتائج القابلة للقياس والكلام المباشر الذي يحرك المشاريع.',
+    },
+    decisionStyle: {
+      en: 'Compare concrete facts, pick the most dependable workflow, and follow through.',
+      ar: 'تقارن الحقائق الملموسة، وتختار الطريقة الأضمن، وتتابع التنفيذ حتى النهاية.',
+    },
+    strengths: {
+      en: ['Gets logistics done without fuss', 'Says plainly what needs doing', 'Spots wasted time quickly'],
+      ar: ['تنفيذ تنظيمي قوي', 'يضع توقعات واضحة للجميع', 'يرصد إضاعة الوقت بسرعة'],
+    },
+    blindSpots: {
+      en: ['Can sound overly firm during brainstorms', 'Sometimes misses how people feel about a push'],
+      ar: ['قد يبدو حازماً زيادة أثناء العصف الذهني', 'قد تفوته مشاعر الفريق وسط الضغط'],
+    },
+    accentColor: '#f4a261',
+  },
+  ESFJ: {
+    code: 'ESFJ',
+    title: { en: 'The Community Organizer', ar: 'منظّم المجتمع' },
+    tagline: { en: 'Turns loose crowds into welcoming teams.', ar: 'يحوّل التجمعات المتفرقة إلى فرق متماسكة.' },
+    summary: {
+      en: 'You thrive on tangible cooperation, remembering small details about people, and making events feel effortless.',
+      ar: 'تنجح في العمل التعاوني الملموس، تتذكر التفاصيل الصغيرة عن الناس، وتجعل التنظيم مريحاً للجميع.',
+    },
+    decisionStyle: {
+      en: 'Check practical needs, maintain harmony, and follow through visibly.',
+      ar: 'تتحقق من الاحتياجات العملية، تحافظ على الانسجام، وتتابع التنفيذ بشكل ملموس.',
+    },
+    strengths: {
+      en: ['Warm and quick to reply', 'Great at hosting and logistics', 'Builds trust fast'],
+      ar: ['تواصل دافئ وسريع الاستجابة', 'بارع في التنظيم والاستقبال', 'يبني الثقة مع الناس بسرعة'],
+    },
+    blindSpots: {
+      en: ['Takes team tension hard', 'Looks for reassurance during big shifts'],
+      ar: ['يشعر بثقل الخلافات أكثر من اللازم', 'يحتاج أحياناً لطمأنة عند التغييرات الكبيرة'],
+    },
+    accentColor: '#ffccd5',
+  },
+  ISTP: {
+    code: 'ISTP',
+    title: { en: 'The Calm Troubleshooter', ar: 'حلال المشكلات الهادئ' },
+    tagline: { en: 'Walks into a broken system and fixes the lever.', ar: 'يدخل إلى المشكلة مباشرة ويصلح العطل من جذوره.' },
+    summary: {
+      en: 'You learn by touching tools, testing reality, and cutting through theory when something needs fixing right now.',
+      ar: 'تتعلم بالتجربة المباشرة للأدوات، وتتجاوز التنظير الطويل عندما يحتاج الموقف حلاً فورياً.',
+    },
+    decisionStyle: {
+      en: 'Stay cool, isolate the root cause hands-on, and act with minimal wasted motion.',
+      ar: 'تبقى هادئاً، تعزل السبب الحقيقي عملياً، وتتحرك بأقل جهد ضائع.',
+    },
+    strengths: {
+      en: ['Steady when something breaks live', 'Fast mechanical and technical instinct', 'Short on small talk, fast with tools'],
+      ar: ['هدوء لافت وقت الطوارئ', 'بديهة تقنية وعملية سريعة', 'يقتصد في الكلام والوقت'],
+    },
+    blindSpots: {
+      en: ['Long meetings drain patience fast', 'Rarely explains thought process upfront'],
+      ar: ['الاجتماعات الطويلة تستنزف صبره', 'نادراً ما يشرح خطوات تفكيره مسبقاً'],
+    },
+    accentColor: '#69f0e4',
+  },
+  ISFP: {
+    code: 'ISFP',
+    title: { en: 'The Craft-First Creator', ar: 'المبدع الحرفي' },
+    tagline: { en: 'Lets taste, pacing, and quiet detail speak.', ar: 'يترك الذوق والإيقاع والتفاصيل الهادئة تتحدث.' },
+    summary: {
+      en: 'You notice mood, visuals, and authenticity right away. You prefer making something concrete over talking about it.',
+      ar: 'تلتقط التفاصيل البصرية وصدق الإحساس فوراً، وتفضّل صناعة عمل ملموس على كثرة الكلام.',
+    },
+    decisionStyle: {
+      en: 'Respond to what feels true in the moment, adjusting shape and tone hands-on.',
+      ar: 'تتبع ما يبدو صادقاً في اللحظة وتعدّل التفاصيل عملياً بيديك.',
+    },
+    strengths: {
+      en: ['Sharp eye for taste and usability', 'Adaptable and easy to work alongside', 'Notices small flaws others ignore'],
+      ar: ['حس بصري وجمالي متقدم', 'مرن ومريح في العمل المشترك', 'يلاحظ عيوباً دقيقة يغفل عنها غيره'],
+    },
+    blindSpots: {
+      en: ['Avoids rigid long-range schedules', 'Keeps quiet when something bugs them to avoid a fight'],
+      ar: ['يتجنب الجداول الصارمة بعيدة المدى', 'يؤجل إبداء النقد حفاظاً على الهدوء'],
+    },
+    accentColor: '#f8ad9d',
+  },
+  ESTP: {
+    code: 'ESTP',
+    title: { en: 'The On-Your-Feet Fixer', ar: 'منفّذ اللحظة' },
+    tagline: { en: 'Reads the crowd and moves before momentum cools.', ar: 'يقرأ الموقف ويتحرك قبل أن تبرد الفرصة.' },
+    summary: {
+      en: 'You stay sharp in live rooms, like immediate feedback, and solve problems best on your feet.',
+      ar: 'تظل يقظاً في المواقف الحية، وتتحمس للتفاعل السريع، وتحل المشكلات ببراعة أثناء الحركة.',
+    },
+    decisionStyle: {
+      en: 'Scan facts on the ground, make a bold call, and steer as results come back.',
+      ar: 'تقرأ الواقع المباشر، وتتخذ قراراً جريئاً، وتصحح المسار أثناء التنفيذ.',
+    },
+    strengths: {
+      en: ['Reads what is happening right away', 'Bold under live constraints', 'Wakes up a sluggish room'],
+      ar: ['وعي سريع بتفاصيل الموقف', 'جرأة عملية تحت الضغط', 'يُنعش الأجواء البطيئة بسرعة'],
+    },
+    blindSpots: {
+      en: ['May skip documentation after winning', 'Gets restless with long prep cycles'],
+      ar: ['قد يتجاوز التوثيق بعد النجاح', 'يتذمر من مراحل التحضير الطويلة'],
+    },
+    accentColor: '#ffd166',
+  },
+  ESFP: {
+    code: 'ESFP',
+    title: { en: 'The Energy Host', ar: 'صانع الأجواء' },
+    tagline: { en: 'Turns technical ideas into moments people remember.', ar: 'يحوّل الأفكار الجافة إلى لحظات لا تُنسى.' },
+    summary: {
+      en: 'You bring warmth, humor, and energy to any room. People open up around you and enjoy showing up.',
+      ar: 'تضيف دفئاً وخفة ظل وحضوراً حياً في أي مكان، فيرتاح الناس لك ويحبون المشاركة معك.',
+    },
+    decisionStyle: {
+      en: 'Focus on the immediate experience and how people actually feel using it.',
+      ar: 'تركز على التجربة المباشرة وشعور الناس الحقيقي أثناء التفاعل معها.',
+    },
+    strengths: {
+      en: ['Natural presenter and connector', 'Quickly lifts room tension', 'Practical and observant in real time'],
+      ar: ['حضور طبيعي وقدرة على الربط بين الناس', 'يخفف التوتر بسرعة', 'عملي وسريع الملاحظة في اللحظة'],
+    },
+    blindSpots: {
+      en: ['Long solo spreadsheets feel tedious', 'Sometimes postpones hard conversations'],
+      ar: ['الأعمال الفردية الروتينية تشعره بالملل', 'يؤجل أحياناً المحادثات الصعبة'],
+    },
+    accentColor: '#ffb703',
+  },
+};
 
 export const QUIZ_QUESTIONS: QuestionItem[] = [
   {
     id: 1,
+    axisFocus: 'ei',
     scenario: {
-      en: 'You enter an enchanted emporium to choose a lifelong companion for your journey. Which companion do you choose?',
-      ar: 'دخلتِ متجر كائنات سحرية عشان تختاري رفيق دائم لرحلتك، هتختاري مين؟'
+      en: 'You just finished a draining week and have Friday evening completely free.',
+      ar: 'أنهيت أسبوعاً مرهقاً ولديك مساء الجمعة خالٍ تماماً.',
     },
     options: {
-      A: {
-        en: 'A calm, powerful, and commanding white tiger that guards you with its piercing gaze.',
-        ar: 'نمر أبيض هادئ، قوي ومسيطر، وبيحرسك بنظراته الواثقة.'
-      },
-      B: {
-        en: 'A sharp, swift-witted falcon that scouts the path ahead from high above.',
-        ar: 'صقر ذكي وسريع البديهة وبيستكشف الطريق من فوق.'
-      },
-      C: {
-        en: 'A friendly, cheerful dolphin that radiates playfulness, warmth, and easy connection.',
-        ar: 'دولفين ودود ومرح، بيحب اللعب والتواصل والتفاعل التلقائي.'
-      },
-      D: {
-        en: 'A mysterious, fiercely loyal wolf that stays quiet and only steps forth in defining moments.',
-        ar: 'ذئب غامض، مخلص جداً وقليل الظهور إلا في اللحظات الحاسمة.'
-      }
-    }
+      A: { en: 'Meet a lively group of friends to reset your mood.', ar: 'تخرج مع مجموعة كبيرة من الأصدقاء لتغيير الجو.', weights: { ei: 2, jp: -1 } },
+      B: { en: 'Grab coffee with one close person and talk openly.', ar: 'تلتقي بصديق واحد مقرب في جلسة هادئة.', weights: { ei: -1, tf: -1 } },
+      C: { en: 'Stay home with a personal project or game.', ar: 'تبقى في البيت مع مشروع شخصي أو لعبة تحبها.', weights: { ei: -2, sn: -1 } },
+      D: { en: 'Host a small organized game night at your place.', ar: 'تنظم سهرة صغيرة ومرتبة في مكانك.', weights: { ei: 1, jp: 1 } },
+    },
   },
   {
     id: 2,
+    axisFocus: 'sn',
     scenario: {
-      en: 'A formidable beast suddenly emerges on your path! What immediate reaction do you want your companion to take?',
-      ar: 'فجأة في طريق الرحلة طلع وحش ضخم، إيه رد الفعل اللي تحبي رفيقك يعمله فوراً؟'
+      en: 'A teammate pitches a new app idea with no mockups yet.',
+      ar: 'يقترح أحد زملائك فكرة تطبيق جديدة بدون أي تصميم مبدئي.',
     },
     options: {
-      A: {
-        en: 'Step firmly in front of you, facing the peril head-on to shield you completely.',
-        ar: 'يقف قدامك بحزم ويواجه هو الخطر عشان يحميكي بالكامل.'
-      },
-      B: {
-        en: 'Grab your hand and swiftly pull you away to a secure, fortified sanctuary.',
-        ar: 'يمسك إيدك ويهرب بيكي بسرعة لمكان آمن ومطمئن.'
-      },
-      C: {
-        en: 'Cover your back, strategize a clever coordinated plan, and strike together as a team.',
-        ar: 'يقف في ضهرك ويفكر معاكي في خطة ذكية وتهجموا سوا كفريق متكافئ.'
-      },
-      D: {
-        en: 'Distract the beast with agile, unexpected maneuvers until the danger dissipates.',
-        ar: 'يشتت انتباه الوحش بحركات غير متوقعة وخفة حركة لحد ما الخطر يزول.'
-      }
-    }
+      A: { en: 'Ask who uses it today and what step happens first.', ar: 'تسأل من سيستخدمه الآن وما الخطوة العملية الأولى.', weights: { sn: 2, jp: 1 } },
+      B: { en: 'Picture how it could evolve over the next two years.', ar: 'تتخيل كيف يمكن أن يتطور خلال العامين القادمين.', weights: { sn: -2 } },
+      C: { en: 'Test a quick list of risks and edge cases.', ar: 'تحصر سريعاً المخاطر والثغرات المحتملة.', weights: { sn: 1, tf: 1 } },
+      D: { en: 'Connect it to three other trends you noticed recently.', ar: 'تربطها بثلاثة اتجاهات أخرى لاحظتها مؤخراً.', weights: { sn: -2, ei: 1 } },
+    },
   },
   {
     id: 3,
+    axisFocus: 'tf',
     scenario: {
-      en: 'The ideal haven where you would genuinely love to spend an extended, peaceful retreat:',
-      ar: 'المكان المثالي اللي تحبي تقضي فيه استراحة طويلة وتستعيدي هدوءك:'
+      en: 'Two close friends argue over a missed deadline in your team.',
+      ar: 'يختلف صديقان مقربان بسبب تأخير تسليم داخل فريقكم.',
     },
     options: {
-      A: {
-        en: 'A warm, secluded cabin by a serene lake, completely shielded from noise and unexpected visitors.',
-        ar: 'كوخ دافئ ومعزول على بحيرة هادئة، بعيداً عن أي صخب أو زيارات مفاجئة.'
-      },
-      B: {
-        en: 'A classic, luxurious manor imbued with timeless sophistication, refined aesthetics, and etiquette.',
-        ar: 'قصر كلاسيكي فاخر مليان تفاصيل راقية وقوانين وأجواء مميزة.'
-      },
-      C: {
-        en: 'A vibrant coastal city bursting with adventures, spontaneous outings, and lively nightlife.',
-        ar: 'مدينة شاطئية حيوية كلها مغامرات وأنشطة وسهرات وتجارب يومية.'
-      },
-      D: {
-        en: 'A rugged volcanic island offering untamed exploration, dynamic challenges, and endless discoveries.',
-        ar: 'جزيرة بركانية وعرة فيها استكشاف وتحديات ومفاجآت مستمرة.'
-      }
-    }
+      A: { en: 'Check the timeline and identify where the process broke.', ar: 'تراجع الجدول الزمني لتعرف أين تعثّرت الخطوات.', weights: { tf: 2, sn: 1 } },
+      B: { en: 'Hear both sides privately so nobody feels ambushed.', ar: 'تسمع من كل طرف على حدة حتى لا يشعر أحد بالإحراج.', weights: { tf: -2, ei: -1 } },
+      C: { en: 'Propose a fair compromise that protects the friendship.', ar: 'تقترح حلاً وسطاً يحفظ العلاقة بينهما.', weights: { tf: -1, ei: 1 } },
+      D: { en: 'Reset clear rules for future handoffs right away.', ar: 'تضع قواعد واضحة للتسليمات القادمة فوراً.', weights: { tf: 2, jp: 1 } },
+    },
   },
   {
     id: 4,
+    axisFocus: 'jp',
     scenario: {
-      en: 'In gatherings with close friends, which style of humor genuinely makes you burst into real laughter?',
-      ar: 'في قعدات الصحاب، أكتر نوع هزار وضحك بجد بيفصلك ويخليكي تضحكي من قلبك:'
+      en: 'You are planning a three-day trip to a new city.',
+      ar: 'تخطط لرحلة لمدة ثلاثة أيام إلى مدينة جديدة.',
     },
     options: {
-      A: {
-        en: 'Rapid-fire witty roasting, sharp banter, and clever conversational comebacks.',
-        ar: 'النكش المتبادل وقصف الجبهات الذكي والمناكفة السريعة الحاضرة.'
-      },
-      B: {
-        en: 'Understated, dry irony, meaningful subtle glances, and quiet coded remarks.',
-        ar: 'السخرية الهادئة والنظرات ذات المغزى والغمزات والرموز المبطنة.'
-      },
-      C: {
-        en: 'Spontaneous pranks, funny accidents, and naturally awkward, harmless moments.',
-        ar: 'المقالب العفوية والمواقف المحرجة الطريفة غير المقصودة.'
-      },
-      D: {
-        en: 'Out-of-the-blue silly punchlines, absurdity, and contagious laughter over trivial things.',
-        ar: 'الإيفيهات غير المتوقعة والضحك على حاجات بسيطة وتافهة بكل عفوية.'
-      }
-    }
+      A: { en: 'Map out morning-to-night stops with backup slots.', ar: 'ترتب برنامجاً واضحاً لكل يوم مع خطة بديلة.', weights: { jp: 2, sn: 1 } },
+      B: { en: 'Book the stay and improvise each day on the ground.', ar: 'تحجز الإقامة فقط وتترك اليوم للظروف والاكتشاف.', weights: { jp: -2 } },
+      C: { en: 'Pick one anchor highlight per day and leave gaps open.', ar: 'تحدد محطة أساسية واحدة يومياً وتترك الباقي مرناً.', weights: { jp: -1, sn: -1 } },
+      D: { en: 'Share a neat checklist so everyone knows the budget.', ar: 'تشارك قائمة مرتبة تشمل الميزانية والمواعيد.', weights: { jp: 2, tf: 1 } },
+    },
   },
   {
     id: 5,
+    axisFocus: 'ei',
     scenario: {
-      en: 'If someone teasingly targets you with playful banter in the middle of a crowd, your natural reflex is:',
-      ar: 'لو شخص ناكفك بهزار وسط تجمع ناس، رد فعلك التلقائي بيكون إيه؟'
+      en: 'You walk into a workshop where you know nobody.',
+      ar: 'تدخل ورشة عمل لا تعرف فيها أي شخص.',
     },
     options: {
-      A: {
-        en: 'Seize the stage and fire back instantly with a sharper, wittier comeback that turns the laughter on them.',
-        ar: 'بستلم الموقف وأرد عليه فوراً بقصف جبهة أذكى وأضحك الناس كلها عليه.'
-      },
-      B: {
-        en: 'Flash a cool, composed smile and remain silent, making them feel awkward and retreat.',
-        ar: 'ببتسم بنظرة باردة وأسكت عشان أحرجه بهدوء وأخليه يراجع نفسه ويرجع لورا.'
-      },
-      C: {
-        en: 'Laugh along comfortably, take the banter in stride, and treat it with zero sensitivity.',
-        ar: 'بضحك عادي جداً وبساير الهزار، ومباخدش الموضوع بأي حساسية.'
-      },
-      D: {
-        en: 'Offer a gentle, shy smile and tactfully guide the conversation in a different direction.',
-        ar: 'ببتسم بخجل خفيف وأحاول أغير الموضوع بلطافة وهدوء.'
-      }
-    }
+      A: { en: 'Introduce yourself to the nearest table immediately.', ar: 'تبدأ بالتعارف على أقرب طاولة مباشرة.', weights: { ei: 2 } },
+      B: { en: 'Observe the room first, then join one good conversation.', ar: 'تراقب الجو أولاً ثم تدخل في حوار واحد مناسب.', weights: { ei: -2, sn: -1 } },
+      C: { en: 'Sit near the front to focus on the speaker.', ar: 'تجلس في الأمام لتركز مع المتحدث.', weights: { ei: -1, jp: 1 } },
+      D: { en: 'Offer to help the organizer hand out badges or materials.', ar: 'تعرض مساعدة المنظمين لتندمج طبيعياً.', weights: { ei: 1, tf: -1 } },
+    },
   },
   {
     id: 6,
+    axisFocus: 'sn',
     scenario: {
-      en: 'In your ultimate dream home, the architectural concept of your private suite would be:',
-      ar: 'في بيت أحلامك، نظام وتصميم غرفتك الخاصة هيكون عامل إزاي؟'
+      en: 'When learning a brand-new software tool, what works fastest for you?',
+      ar: 'عند تعلم أداة برمجية جديدة، ما أسرع طريقة تناسبك؟',
     },
     options: {
-      A: {
-        en: 'Perched on the highest floor with a fortified door secured by biometric access or private cipher.',
-        ar: 'في أعلى مكان في البيت مع باب سميك مقفول دايماً ببصمة أو مفتاح سري خاص.'
-      },
-      B: {
-        en: 'A deeply cozy space with an ajar door where trusted loved ones can enter without formal ceremony.',
-        ar: 'مساحة مريحة بابها موارب، وعادي أي حد مقرب يدخل يقعد بدون استئذان معقد.'
-      },
-      C: {
-        en: 'An airy glass sanctuary opening directly to a lush garden, dissolving all borders with nature.',
-        ar: 'غرفة أغلبها زجاج ومفتوحة على حديقة كاشفة كل تفاصيل الطبيعة والشمس.'
-      },
-      D: {
-        en: 'An elevated treehouse retreat with a retractable rope ladder that only lowers when you wish.',
-        ar: 'بيت شجرة عالي جداً بسلم معلق، بينزل ويطلع بمزاجك إنتي وبس.'
-      }
-    }
+      A: { en: 'Follow a step-by-step quickstart example.', ar: 'تطبيق دليل عملي خطوة بخطوة.', weights: { sn: 2, jp: 1 } },
+      B: { en: 'Read the high-level architecture diagram first.', ar: 'فهم المخطط العام والفكرة الأساسية أولاً.', weights: { sn: -2 } },
+      C: { en: 'Break a real sample task by poking buttons.', ar: 'التجربة المباشرة وتفكيك مثال حقيقي.', weights: { sn: 1, jp: -1 } },
+      D: { en: 'Imagine what custom shortcuts you could build with it.', ar: 'تتخيل الاختصارات أو الأفكار التي يمكنك بناؤها بها.', weights: { sn: -2, jp: -1 } },
+    },
   },
   {
     id: 7,
+    axisFocus: 'tf',
     scenario: {
-      en: 'When participating in a team strategic endeavor, what kind of leader do you prefer having at the helm?',
-      ar: 'لو بتلعبي لعبة استراتيجية في فريق، تفضلي القائد بتاعك يكون عامل إزاي؟'
+      en: 'A friend asks for honest feedback on a presentation slide deck.',
+      ar: 'يطلب منك صديق رأيك الصريح في عرض تقديمي أعدّه.',
     },
     options: {
-      A: {
-        en: 'A decisive, assertive leader who delegates tasks with firmness and shoulder full accountability.',
-        ar: 'شخص حازم جداً ومتحكم، يوزع المهام بصرامة ويتحمل المسؤولية كاملة.'
-      },
-      B: {
-        en: 'A highly flexible, diplomatic leader who consults everyone and ensures comfort and consensus.',
-        ar: 'قائد مرن جداً، بياخد رأي الكل والقرارات عنده بالتشاور والراحة والهدوء.'
-      },
-      C: {
-        en: 'A hands-off coordinator who grants absolute freedom and autonomous breathing room to everyone.',
-        ar: 'شخص بيسيب لكل واحد مساحته وحريته المطلقة بدون أي توجيه أو ضغط.'
-      },
-      D: {
-        en: 'I dislike being led—I either take the reins of leadership myself or operate completely independently.',
-        ar: 'مبحبش حد يقودني أصلاً؛ أفضل أكون أنا اللي ماسكة القيادة أو مستقلة بذاتي.'
-      }
-    }
+      A: { en: 'Highlight the weakest slides first with direct fixes.', ar: 'تبدأ بأضعف الشرائح مع تعديلات مباشرة واضحة.', weights: { tf: 2 } },
+      B: { en: 'Lead with what feels strong, then gently flag edits.', ar: 'تبدأ بما أعجبك ثم تقترح التعديلات بلطف.', weights: { tf: -2 } },
+      C: { en: 'Rewrite two slides together so they feel supported.', ar: 'تعيد صياغة شريحتين معه ليشعر بالدعم.', weights: { tf: -1, ei: 1 } },
+      D: { en: 'Score each slide against clarity, pacing, and proof.', ar: 'تقيّم كل شريحة وفق الوضوح والإيقاع والدليل.', weights: { tf: 2, jp: 1 } },
+    },
   },
   {
     id: 8,
+    axisFocus: 'jp',
     scenario: {
-      en: 'If you were aboard a boat caught in a fierce sea storm, what scenario gives you authentic reassurance?',
-      ar: 'لو راكبة قارب في بحر عاصف، التصرف اللي يديكي أمان حقيقي واطمئنان من جواكي:'
+      en: 'Your desk or workspace mid-project usually looks like:',
+      ar: 'مكتبك أو مساحة عملك في منتصف المشروع عادة ما تبدو:',
     },
     options: {
-      A: {
-        en: 'The captain directs you into the cabin, shuts the hatch, and tells you: "Leave everything to me."',
-        ar: 'القبطان يطلب منك تدخلي الكابينة ويقفل الباب ويقولك: "سيبي كل حاجة عليا ومتقلقيش".'
-      },
-      B: {
-        en: 'The captain has you sit beside them, explains every single maneuver step by step, and hears your thoughts.',
-        ar: 'القبطان يقعدك جنبه يشرحلك الموقف خطوة بخطوة ويهديكي ويسمع رأيك.'
-      },
-      C: {
-        en: 'They assist you in gripping the helm together, steering through the tempest as equal partners.',
-        ar: 'يساعدك تمسكي معاه الدفة وتشاركوا سوا في توجيه القارب وتخطي الأمواج.'
-      },
-      D: {
-        en: 'You immediately locate and secure the lifeboat yourself so you never rely solely on anyone else.',
-        ar: 'تدوري بنفسك على قارب النجاة وسترة الإنقاذ عشان متكونيش معتمدة على قرارات حد.'
-      }
-    }
+      A: { en: 'Tidy folders and clear tabs for each milestone.', ar: 'مجلدات مرتبة وعلامات تبويب واضحة لكل مرحلة.', weights: { jp: 2, sn: 1 } },
+      B: { en: 'Organized chaos, where you still know where each note lives.', ar: 'فوضى منظمة، ومع ذلك تعرف مكان كل ملاحظة.', weights: { jp: -2 } },
+      C: { en: 'Clean surface, chaotic brain full of open sketches.', ar: 'سطح مرتب لكن مليء بالأفكار والمسودات المفتوحة.', weights: { jp: -1, sn: -1 } },
+      D: { en: 'Tracked by a crisp priority board updated every evening.', ar: 'تُدار بلوحة أولويات محدّثة كل مساء.', weights: { jp: 2, tf: 1 } },
+    },
   },
   {
     id: 9,
+    axisFocus: 'ei',
     scenario: {
-      en: 'You receive an exclusive invitation to a grand masquerade gala. Which ensemble do you choose to wear?',
-      ar: 'لو معزومة على حفلة تنكرية كبيرة، تختاري تلبسي إيه عشان تحضري بيها؟'
+      en: 'How do you usually untangle a tough problem?',
+      ar: 'كيف تفكك عادةً مشكلة صعبة؟',
     },
     options: {
-      A: {
-        en: 'A dazzling gown and stunning mask that captivates every single spotlight the moment you enter.',
-        ar: 'فستان وقناع مبهر جداً، يخطف كل الأضواء والأنظار من أول ما تدخلي القاعة.'
-      },
-      B: {
-        en: 'A refined, understated ensemble that catches the admiration of those with elite taste, free of flashy excess.',
-        ar: 'زي أنيق وراقي بيلفت انتباه أصحاب الذوق الرفيع بس، وبدون أي بهرجة زائدة.'
-      },
-      C: {
-        en: 'A sleek, subtle mask allowing you to observe the whole room closely without drawing attention to yourself.',
-        ar: 'قناع غامض وبسيط يسمحلك تراقبي الناس كلها وتعيشي الجو بدون ما حد يركز معاكي.'
-      },
-      D: {
-        en: 'A witty, unconventional costume that stands out through humor and brings smiles to everyone around.',
-        ar: 'زي مرح ومبتكر يلفت النظر بطرافته وخفته ويضحك ويسعد كل اللي حواليكي.'
-      }
-    }
+      A: { en: 'Think out loud with someone on a quick call.', ar: 'تفكر بصوت عالٍ مع شخص آخر في مكالمة سريعة.', weights: { ei: 2 } },
+      B: { en: 'Go quiet for an hour with a blank page.', ar: 'تختلي بنفسك ساعة مع ورقة بيضاء.', weights: { ei: -2 } },
+      C: { en: 'Pace around the room testing ideas in your head.', ar: 'تتحرك في الغرفة وأنت ترتب الأفكار في ذهنك.', weights: { ei: -1, sn: -1 } },
+      D: { en: 'Sketch it on a whiteboard for the team to poke at.', ar: 'ترسمها على سبورة ليناقشها الفريق فوراً.', weights: { ei: 2, jp: 1 } },
+    },
   },
   {
     id: 10,
+    axisFocus: 'sn',
     scenario: {
-      en: 'You shared a meaningful personal achievement or special photo online, and hours pass with zero reactions or comments:',
-      ar: 'نزلتِ صورة أو إنجاز مهم ليكي على السوشيال ميديا، ومحدش عبر أو علق خالص لساعات طويلة:'
+      en: 'Which compliment feels most accurate to you?',
+      ar: 'أي مجاملة تشعر أنها الأدق في وصفك؟',
     },
     options: {
-      A: {
-        en: 'I feel deeply annoyed or hurt, and promptly delete the post.',
-        ar: 'بضايق جداً وبمسح البوست فوراً أو بعد شوية وقت.'
-      },
-      B: {
-        en: 'I wonder introspectively: Was something off with the presentation or was the timing awkward?',
-        ar: 'بتساءل بيني وبين نفسي: هل كان في حاجة مش مضبوطة في الطرح أو توقيت غلط؟'
-      },
-      C: {
-        en: 'I publish a follow-up story or post to draw attention and ensure people actually see it.',
-        ar: 'بنزل ستوري تانية بعدها عشان ألفت الانتباه أو أتأكد إن الناس شافوها.'
-      },
-      D: {
-        en: 'It does not cross my mind or affect me at all—I posted it for my own enjoyment, not external validation.',
-        ar: 'مابيروحش بالي أصلاً ولا بيفرق معايا بنكلة، أنا منزلاها عشان نفسي ومبسوطة بيها.'
-      }
-    }
+      A: { en: '“Nothing practical ever slips past you.”', ar: '«لا تفوتك أي تفصيلة عملية.»', weights: { sn: 2 } },
+      B: { en: '“You spotted the pattern before the rest of us.”', ar: '«رأيت الصورة قبل الجميع.»', weights: { sn: -2 } },
+      C: { en: '“Somehow you make complicated ideas easy to picture right away.”', ar: '«تجعل الأفكار المعقدة قابلة للتطبيق فوراً.»', weights: { sn: 1, tf: 1 } },
+      D: { en: '“Always finding another angle nobody thought of.”', ar: '«تجد دائماً احتمالات جديدة غير متوقعة.»', weights: { sn: -2, jp: -1 } },
+    },
   },
   {
     id: 11,
+    axisFocus: 'tf',
     scenario: {
-      en: 'If you earned a monumental prestigious award, which form of recognition feels most fulfilling to you?',
-      ar: 'لو فزتِ بجائزة تقديرية ضخمة، إيه طريقة التكريم الأفضل والأحب لقلبك؟'
+      en: 'When choosing between two university clubs or offers:',
+      ar: 'عند المفاضلة بين فرصتين أو فريقين مختلفين:',
     },
     options: {
-      A: {
-        en: 'On a grand stage beneath dazzling camera flashes, the applause of thousands, and widespread media coverage.',
-        ar: 'على مسرح ضخم تحت أضواء الكاميرات وتصفيق الآلاف وتغطية إعلامية واسعة.'
-      },
-      B: {
-        en: 'A deep, exquisitely written letter of sincere gratitude and appreciation from the one person who matters most in your life.',
-        ar: 'خطاب تقدير وشكر عميق ومكتوب بعناية وصدق من الشخص الأهم في حياتك وبس.'
-      },
-      C: {
-        en: 'An influential, prestigious status and authority that grants you the power to shape outcomes in quiet confidence.',
-        ar: 'منصب ومكانة ونفوذ يعطيكي قوة تحركي بيها الأمور في صمت واحتراف وبدون استعراض.'
-      },
-      D: {
-        en: 'A substantial financial grant transferred directly, skipping all ceremonies, speeches, and social exhaustion.',
-        ar: 'مكافأة مالية ضخمة من غير أي حفلات أو وجع دماغ وكلام اجتماعي ملوش لازمة.'
-      }
-    }
+      A: { en: 'Build a pros/cons table weighted by real outcomes.', ar: 'تصنع جدول مزايا وعيوب مبني على النتائج الفعلية.', weights: { tf: 2, jp: 1 } },
+      B: { en: 'Pick the team where people treat you with real respect.', ar: 'تختار المكان الذي تشعر فيه براحة واحترام حقيقي.', weights: { tf: -2 } },
+      C: { en: 'Follow the mentor whose values match yours.', ar: 'تتبع الموجه الذي تشبه قيمه قناعاتك.', weights: { tf: -1, sn: -1 } },
+      D: { en: 'Pick whichever builds stronger skills faster.', ar: 'تختار الخيار الذي يضيف أكبر قيمة ومهارة في وقت أسرع.', weights: { tf: 2 } },
+    },
   },
   {
     id: 12,
+    axisFocus: 'jp',
     scenario: {
-      en: 'A very pleasant colleague makes an unintended mistake at work, and the manager approaches you directly asking about it:',
-      ar: 'لو زميل لطيف جداً في الشغل عمل غلطة غير مقصودة، والمدير جه سألك عنها مباشرة وبوضوح:'
+      en: 'A deadline gets moved up by two full days.',
+      ar: 'تم تقديم موعد التسليم يومين كاملين فجأة.',
     },
     options: {
-      A: {
-        en: 'I state the objective truth calmly and without hurtful details, because truth and integrity must stand.',
-        ar: 'هقول الحقيقة بهدوء وبدون تفاصيل مؤذية، لأن الحق لازم يتقال والأمانة تقتضي كدة.'
-      },
-      B: {
-        en: 'I soften the truth or conceal parts of it so as not to harm the colleague or be the cause of their grief.',
-        ar: 'هلف وأدور أو أخبي جزء من الحقيقة عشان مأضرش الشخص ولا أكون سبب في أذيته أو زعل المدير منه.'
-      },
-      C: {
-        en: 'I state "I was not tracking that and do not know" to extract myself from the crossfire completely.',
-        ar: 'هقول "معرفش وكنت مركزة في شغلي" وأخرج نفسي برة الحوار والموقف خالص.'
-      },
-      D: {
-        en: 'I quietly step in to fix the error myself as quickly as possible before it escalates to an official reprimand.',
-        ar: 'هحاول أصلح الغلطة دي بنفسي بسرعة بهدوء قبل ما الموضوع يوصل لحساب ولوم رسمي.'
-      }
-    }
+      A: { en: 'Annoyed at first, then rebuild a strict hourly plan.', ar: 'تنزعج قليلاً ثم تعيد بناء جدول صارم بالساعة.', weights: { jp: 2 } },
+      B: { en: 'Kick into adrenaline mode and cut straight to essentials.', ar: 'تتحمس للضغط وتدخل مباشرة في صلب المهمة.', weights: { jp: -2 } },
+      C: { en: 'Protect the quality bar and delegate cleanly.', ar: 'تحافظ على الجودة وتوزع المهام بوضوح.', weights: { jp: 1, ei: 1 } },
+      D: { en: 'Improvise a leaner version that ships on time.', ar: 'ترتجل نسخة أخف وأسرع تفي بالموعد.', weights: { jp: -2, sn: 1 } },
+    },
   },
   {
     id: 13,
+    axisFocus: 'ei',
     scenario: {
-      en: 'If you could possess a single supernatural power of your choosing, which would it be?',
-      ar: 'لو كان بإمكانك تمتلكي قوة خارقة واحدة حقيقية، هتختاري إيه؟'
+      en: 'During a group chat debate, you typically:',
+      ar: 'أثناء نقاش نشط في مجموعة عمل على واتساب، عادةً ما:',
     },
     options: {
-      A: {
-        en: 'Flawlessly reading people’s innermost thoughts and uncovering their hidden motives with exact clarity.',
-        ar: 'قراءة أفكار الناس بدقة ومعرفة حقيقة نواياهم وخفايا صدورهم.'
-      },
-      B: {
-        en: 'Unmatched persuasion—convincing anyone of your ideas and shifting their perspective without a hint of doubt.',
-        ar: 'الإقناع التام لأي شخص بكلامك وتغيير قناعاته بدون ما يشك للحظة.'
-      },
-      C: {
-        en: 'Complete invisibility and effortless disappearance whenever you choose, unreachable by anyone.',
-        ar: 'التخفي والغياب تماماً وقت ما تحبي، ومحدش في الكون يقدر يوصلك أو يزعجك.'
-      },
-      D: {
-        en: 'Clear foresight to witness the future and circumvent pitfalls and hazards before they occur.',
-        ar: 'رؤية المستقبل بوضوح لتفادي الأخطار والمطبات قبل وقوعها بوقت كافي.'
-      }
-    }
+      A: { en: 'Jump in early with rapid ideas and questions.', ar: 'تشارك مبكراً بأفكار وأسئلة متتالية.', weights: { ei: 2, jp: -1 } },
+      B: { en: 'Read quietly and send one crisp message at the end.', ar: 'تقرأ بصمت ثم ترسل رسالة واحدة مركّزة.', weights: { ei: -2, tf: 1 } },
+      C: { en: 'React with short checks to keep the tone friendly.', ar: 'تتفاعل بإيجاز للحفاظ على روح ودية.', weights: { ei: 1, tf: -1 } },
+      D: { en: 'Follow up directly with one person in private.', ar: 'تكمل النقاش بشكل خاص مع شخص واحد.', weights: { ei: -1, tf: -1 } },
+    },
   },
   {
     id: 14,
+    axisFocus: 'sn',
     scenario: {
-      en: 'When you are under heavy pressure or distress and someone suddenly asks "What’s wrong?", your spontaneous reaction is:',
-      ar: 'لما تكوني متضايقة ومضغوطة جداً وحد فجأة سألك: "مالك، فيكي إيه؟"، رد فعلك التلقائي:'
+      en: 'What frustrates you more in a lecture or meeting?',
+      ar: 'ما الذي يزعجك أكثر في محاضرة أو اجتماع؟',
     },
     options: {
-      A: {
-        en: 'I smile brightly and say: "Nothing at all, everything is completely wonderful!" (even if crumbling inside).',
-        ar: 'ببتسم وأقول: "مفيش خالص، أنا تمام وزي الفل!" (حتى لو كنت بنهار من جوة).'
-      },
-      B: {
-        en: 'I say coolly: "Just exhausted, I am not in a space to talk right now... maybe later."',
-        ar: 'بقول ببرود وهدوء: "شوية تعبانة ومش قادرة اتكلم دلوقتي.. بعدين لما أهدى".'
-      },
-      C: {
-        en: 'I begin opening up and venting what is troubling me, provided they are in my intimate trusted circle.',
-        ar: 'ببدأ أحكي وأفرغ جزء من اللي مضايقني ومثقل عليا لو كان الشخص ده مقرب مني.'
-      },
-      D: {
-        en: 'I turn the inquiry into humor, drop a lighthearted joke, and smoothly close the topic.',
-        ar: 'بقلب السؤال لهزار وأرمي إيفيه يضحكنا وأقفل الموضوع بلطافة ومن غير دراما.'
-      }
-    }
+      A: { en: 'Big abstract buzzwords with zero real examples.', ar: 'كلام نظري كبير دون أي مثال عملي.', weights: { sn: 2 } },
+      B: { en: 'Reading bullet lists line by line with no big picture.', ar: 'قراءة النقاط سطراً بسطر دون رؤية شاملة.', weights: { sn: -2 } },
+      C: { en: 'Skipping verified numbers in favor of guesswork.', ar: 'تجاهل الأرقام الدقيقة لصالح التخمين.', weights: { sn: 2, tf: 1 } },
+      D: { en: 'Refusing to question an outdated way of doing things.', ar: 'رفض مراجعة طريقة قديمة لمجرد التعود عليها.', weights: { sn: -2, tf: 1 } },
+    },
   },
   {
     id: 15,
+    axisFocus: 'tf',
     scenario: {
-      en: 'A close companion accidentally breaks a decor piece you love, conceals it, and you discover the truth by coincidence:',
-      ar: 'لو شخص مقرب كسر قطعة ديكور بتحبيها بدون قصد وخبى الموضوع، واكتشفتِ بالصدفة البحتة:'
+      en: 'Someone sends a stressed, rambling message before an event.',
+      ar: 'يرسل لك شخص رسالة طويلة ومضغوطة قبل فعالية مهمة.',
     },
     options: {
-      A: {
-        en: 'I confront them immediately, addressing the fact that they chose concealment over honest candor.',
-        ar: 'بواجهه فوراً وبعاتبه على مبدأ إنه خبى ومصارحنيش من البداية برجولة ووضوح.'
-      },
-      B: {
-        en: 'I stay completely silent, take a deliberate step back, and act coldly until they come forward voluntarily.',
-        ar: 'بسكت تماماً، وببعد خطوة لورا وبتعامل ببرود وتحفظ لحد ما هو يعترف ويفتح الموضوع لوحده.'
-      },
-      C: {
-        en: 'I drop subtle hints and coded remarks all day long so they internally register the guilt.',
-        ar: 'برمي كلام وتلميحات مبطنة طول اليوم عشان أخليه يحس بذنبه ويدرك إني عارفة.'
-      },
-      D: {
-        en: 'I quietly repair it, let it go with composure, and never bring it up so as not to provoke unnecessary friction.',
-        ar: 'بعدي الموضوع بهدوء وبصلحها ومبفتحش السيرة خالص عشان متعملش أزمة وحساسيات ملهاش داعي.'
-      }
-    }
+      A: { en: 'Reply with a numbered 3-step fix list.', ar: 'ترد بقائمة مرقّمة من ثلاث خطوات للحل.', weights: { tf: 2, jp: 1 } },
+      B: { en: 'Calm them down first before diving into logistics.', ar: 'تهدّئه أولاً قبل الدخول في التفاصيل.', weights: { tf: -2 } },
+      C: { en: 'Call briefly so they hear a calm steady voice.', ar: 'تتصل سريعاً ليسمع نبرة هادئة مطمئنة.', weights: { tf: -1, ei: 1 } },
+      D: { en: 'Ask one sharp question to find the real blocker.', ar: 'تسأل سؤالاً واحداً دقيقاً يكشف أصل المشكلة.', weights: { tf: 2 } },
+    },
   },
   {
     id: 16,
+    axisFocus: 'jp',
     scenario: {
-      en: 'You receive a magical chest that receives your most confidential, vital personal messages. What do you do with it?',
-      ar: 'عندك صندوق سحري بيوصلك فيه رسايل مهمة وخاصة جداً وسرية، هتعملي معاه إيه؟'
+      en: 'When starting a big personal goal:',
+      ar: 'عند بدء هدف شخصي كبير:',
     },
     options: {
-      A: {
-        en: 'Seal it with a labyrinthine biometric passcode, ensuring nobody ever knows the chest’s physical location.',
-        ar: 'هقفله برقم سري معقد ومستحيل حد حتى في البيت يعرف مكان الصندوق فين.'
-      },
-      B: {
-        en: 'Place it in my customary spot; completely comfortable if my closest soul glances at it if they wish.',
-        ar: 'هسيبه في مكاني المعتاد، وعادي لو أقرب شخص لقلبي حابب يشوفه أو يفتحه.'
-      },
-      C: {
-        en: 'Share the singular key strictly with one person whom I trust with absolute, unwavering faith.',
-        ar: 'هشارك المفتاح مع شخص واحد بس في حياتي بثق فيه ثقة عمياء ومطلقة.'
-      },
-      D: {
-        en: 'Keep opening and reading the messages, then incinerating them immediately so no physical trace remains.',
-        ar: 'هفضل أفتحه وأقرأ الرسايل وأحرقها أول بأول عشان ميبقاش في أي أثر أو دليل في الوجود.'
-      }
-    }
+      A: { en: 'Define milestones and calendar blocks before day one.', ar: 'تحدد المراحل والمواعيد على التقويم قبل البداية.', weights: { jp: 2 } },
+      B: { en: 'Start experimenting immediately and refine later.', ar: 'تبدأ بالتجربة فوراً وتعدّل الطريق أثناء السير.', weights: { jp: -2 } },
+      C: { en: 'Set a rough compass and follow curiosity.', ar: 'تضع اتجاهاً عاماً وتتحرك بدافع الفضول.', weights: { jp: -2, sn: -1 } },
+      D: { en: 'Write a finish line and check off progress weekly.', ar: 'تكتب معيار النهاية وتراجع التقدم أسبوعياً.', weights: { jp: 2, sn: 1 } },
+    },
   },
   {
     id: 17,
+    axisFocus: 'ei',
     scenario: {
-      en: 'On a gloomy, rainy winter day inside your home, which setting genuinely restores your inner energy?',
-      ar: 'في يوم شتاء ممطر وبارد وإنتي في البيت، إيه الجو اللي يرجعلك طاقتك وسلامك النفسي؟'
+      en: 'Your ideal role inside a fast-moving project is:',
+      ar: 'دورك المثالي داخل مشروع سريع الحركة هو:',
     },
     options: {
-      A: {
-        en: 'Resting completely solo in absolute tranquility in bed, with a warm beverage, a captivating novel, or a cinematic film.',
-        ar: 'قاعدة لوحدك تماماً في هدوء وسكون في السرير مع مشروب دافئ ورواية أو فيلم جميل.'
-      },
-      B: {
-        en: 'Lounging with your partner or favorite person, having an intimate, deep conversation unveiling profound thoughts.',
-        ar: 'قاعدة مع شريكك أو شخصك المفضل بنتكلم ونفضفض في تفاصيل عميقة ومشاعر صادقة.'
-      },
-      C: {
-        en: 'Surrounded by the warm commotion of family or close friends—delicious food, games, and unrestrained laughter.',
-        ar: 'وسط لمة العيلة أو الصحاب، دوشة وأكل حلو وضحك وألعاب جماعية مليانة بهجة.'
-      },
-      D: {
-        en: 'Deeply immersed in advancing a personal ambition or organizing creative matters you have been putting off.',
-        ar: 'مركزة في إنجاز مشروع شخصي أو تظبيط حاجات وأهداف كنت مأجلاها ومبسوطة بالإنتاجية.'
-      }
-    }
+      A: { en: 'Pitching, coordinating people, and driving energy.', ar: 'التقديم وتنسيق الفريق وتحريك الأجواء.', weights: { ei: 2, tf: -1 } },
+      B: { en: 'Deep solo build time designing the core engine.', ar: 'العمل الفردي العميق على بناء النظام الأساسي.', weights: { ei: -2, tf: 1 } },
+      C: { en: 'Connecting different sub-teams to align updates.', ar: 'ربط الفرق الفرعية لتوحيد الصورة.', weights: { ei: 1, jp: 1 } },
+      D: { en: 'Quietly polishing details until everything clicks.', ar: 'صقل التفاصيل بهدوء حتى تتكامل كل الأجزاء.', weights: { ei: -1, sn: 1 } },
+    },
   },
   {
     id: 18,
+    axisFocus: 'sn',
     scenario: {
-      en: 'You enter a creative contest and the evaluation panel remarks about your craft: "Very ordinary and below expectations":',
-      ar: 'لو دخلتِ مسابقة وحكموا على شغلك وقالوا: "شغل عادي جداً وأقل من المتوقع":'
+      en: 'You read a fascinating case study. What sticks with you tomorrow?',
+      ar: 'قرأت دراسة حالة ملهمة، ما الذي يبقى في ذهنك غداً؟',
     },
     options: {
-      A: {
-        en: 'I feel deeply crestfallen inside, and may temporarily lose my passion for this pursuit.',
-        ar: 'بزعل جداً من جوايا وبحس بخيبة أمل، وممكن أفقد شغفي بالموضوع ده لفترة.'
-      },
-      B: {
-        en: 'My stubborn determination awakens; I resolve to create something so dazzling that it indisputably proves them wrong.',
-        ar: 'بعند وأصمم أعمل حاجة تبهرهم بعدين عشان أثبت ليهم ولكل الناس إنهم غلطانين.'
-      },
-      C: {
-        en: 'I privately chuckle at their taste, concluding their aesthetic depth is fundamentally lacking.',
-        ar: 'بسخر من ذوقهم بيني وبين نفسي وبشوف إنهم مبيفهموش كفاية وميقدروش الفن الحقيقي.'
-      },
-      D: {
-        en: 'Their verdict does not shake me; my self-worth and confidence in my craft are anchored firmly within.',
-        ar: 'الرأي مبيزنيش شعرة لأن عندي ثقة تامة في شغلي وتقييمي لنفسي نابع من ذاتي مش من كلامهم.'
-      }
-    }
+      A: { en: 'Exact numbers, dates, and steps.', ar: 'الأرقام الدقيقة والتواريخ والخطوات المستخدمة.', weights: { sn: 2 } },
+      B: { en: 'The surprising analogy or what it could mean five years out.', ar: 'الفكرة الكبيرة وما تعنيه للمستقبل.', weights: { sn: -2 } },
+      C: { en: 'What forced them into a clever workaround.', ar: 'العقبة التي فرضت حلاً ذكياً.', weights: { sn: -1, tf: 1 } },
+      D: { en: 'One tactic you can copy this week.', ar: 'كيف أكرر إحدى خطواتها عملياً هذا الأسبوع.', weights: { sn: 2, jp: 1 } },
+    },
   },
   {
     id: 19,
+    axisFocus: 'tf',
     scenario: {
-      en: 'You see your very close confidante laughing and recounting an intimate personal secret you just told her to a new acquaintance:',
-      ar: 'شفتِ صاحبتك المقربة جداً بتضحك وبتحكي سر خاص لسه قايلاهولك لواحدة جديدة لسه متعرفاها:'
+      en: 'In disagreements, you respect someone most when they:',
+      ar: 'أثناء الخلاف، أكثر ما يجعلك تحترم الشخص المقابل هو:',
     },
     options: {
-      A: {
-        en: 'I experience intense hurt and jealousy, feeling the sanctity of my bond was compromised.',
-        ar: 'بحس بغيرة شديدة وزعل وقهرة، وبحس إن مكانتي الغالية عندها اتهزت.'
-      },
-      B: {
-        en: 'I step back, erect impenetrable emotional boundaries, and irrevocably stop sharing my inner world with her.',
-        ar: 'ببعد خطوة لورا وبحط حدود واضحة وصارمة، ومبقتش أشاركها أي سر أو خصوصية تاني أبداً.'
-      },
-      C: {
-        en: 'I immediately walk over, seamlessly join their circle, and playfully steer the conversation into my hands.',
-        ar: 'بروح أقعد معاهم وأدخل في وسط القعدة بكل ثقة وأستلم الدفة وأدير الكلام.'
-      },
-      D: {
-        en: 'I take it in stride without harboring resentment—everyone speaks as they choose; it does not diminish me.',
-        ar: 'باخد الموضوع ببساطة وعادي ومبضايقش.. كل واحد حر في كلامه وتصرفاته ومبشيلش في قلبي.'
-      }
-    }
+      A: { en: 'Stay logical and admit when data beats opinion.', ar: 'التمسك بالمنطق والاعتراف حين تحسم الأدلة.', weights: { tf: 2 } },
+      B: { en: 'Keep kindness intact even while disagreeing.', ar: 'الحفاظ على الاحترام واللطف رغم الاختلاف.', weights: { tf: -2 } },
+      C: { en: 'Explain their real personal stakes honestly.', ar: 'توضيح دوافعه ومشاعره بصدق.', weights: { tf: -2, ei: -1 } },
+      D: { en: 'Separate the problem from the person cleanly.', ar: 'الفصل الواضح بين المشكلة والشخص.', weights: { tf: 2, jp: 1 } },
+    },
   },
   {
     id: 20,
+    axisFocus: 'jp',
     scenario: {
-      en: 'What is the singular, non-negotiable flaw that makes it virtually impossible for you to sustain a relationship with someone?',
-      ar: 'إيه العيب الوحيد اللي مستحيل على الإطلاق تكملي علاقة مع شخص بيمتلكه؟'
+      en: 'Which statement feels closer to your daily rhythm?',
+      ar: 'أي عبارة أقرب لإيقاع يومك الحقيقي؟',
     },
     options: {
-      A: {
-        en: 'Deception, calculated manipulation, and chronic concealment of truth.',
-        ar: 'الكذب والتلاعب وإخفاء الحقائق واللف والدوران.'
-      },
-      B: {
-        en: 'Emotional frigidity, neglect, cold indifference, and complete lack of genuine appreciation.',
-        ar: 'البرود والإهمال وقلة التقدير وتجاهل المشاعر تماماً.'
-      },
-      C: {
-        en: 'Persistent suspicion, suffocating jealousy, and policing or constricting my independence.',
-        ar: 'الشك الدائم ومحاولة مراقبة وتحجيم تصرفاتي وخنق حريتي.'
-      },
-      D: {
-        en: 'Financial stinginess, or emotional poverty and extreme scarcity in words and affection.',
-        ar: 'البخل المادي، أو الشح والفقر في المشاعر والكلمات الطيبة.'
-      }
-    }
+      A: { en: '“Decided beats perfect, so lock the plan.”', ar: '«القرار الواضح أفضل من التردد، فلنحسم الخطة.»', weights: { jp: 2 } },
+      B: { en: '“Keep it open in case something better shows up.”', ar: '«دعها مرنة، ربما نجد خياراً أفضل.»', weights: { jp: -2 } },
+      C: { en: '“Finish essentials early, then explore freely.”', ar: '«أنهي الأساسيات مبكراً ثم استكشف بحرية.»', weights: { jp: 1 } },
+      D: { en: '“Structure helps when it serves momentum, not cages it.”', ar: '«النظام مفيد ما دام يخدم الحركة لا يقيدها.»', weights: { jp: -1 } },
+    },
   },
   {
     id: 21,
+    axisFocus: 'ei',
     scenario: {
-      en: 'Faced with a weighty, life-defining crossroad, what is your primary method for reaching a definitive resolution?',
-      ar: 'محتارة في قرار شخصي مصيري وهام في حياتك، طريقتك الأولى في الحسم بتكون إيه؟'
+      en: 'After hosting or attending a loud conference day:',
+      ar: 'بعد يوم كامل في مؤتمر مزدحم:',
     },
     options: {
-      A: {
-        en: 'I retreat into solitude, rationally weigh all variables, and execute the verdict independently, owning all consequences.',
-        ar: 'بقعد مع نفسي تماماً وبحلل كل المعطيات بعقلي، وأنا اللي باخد القرار لوحدي وبتحمل كامل نتيجته.'
-      },
-      B: {
-        en: 'I turn immediately to the one person closest to my heart; their counsel grounds me and solidifies my path.',
-        ar: 'بجري على أقرب شخص لقلبي وبفضفضله، ورأيه هو اللي بيريحني وبيحدد مساري ويطمئنني.'
-      },
-      C: {
-        en: 'I consult several trusted friends and voices around me, collecting wide perspectives to assemble clarity.',
-        ar: 'بسأل كذا حد من صحابي والناس اللي بثق فيهم وأجمع آراء كتيرة عشان أقدر أوازن وأقرر.'
-      },
-      D: {
-        en: 'I breathe, allow time to unfold, and tune into my deep instinctual intuition until the path reveals itself.',
-        ar: 'بهدي وأسيب الأمور للوقت وأسمع لحدسي وإحساسي الداخلي لحد ما الإجابة توضح طبيعياً.'
-      }
-    }
+      A: { en: 'Still wired and eager to grab dinner with new contacts.', ar: 'ما زلت مفعماً بالطاقة ومستعداً لعشاء مع معارف جدد.', weights: { ei: 2 } },
+      B: { en: 'Need total silence and headphones on the ride home.', ar: 'تحتاج هدوءاً تاماً وسماعات في طريق العودة.', weights: { ei: -2 } },
+      C: { en: 'Happy to debrief with one teammate for 10 minutes.', ar: 'ترتاح لمراجعة سريعة مع زميل واحد فقط.', weights: { ei: -1 } },
+      D: { en: 'Post takeaways quickly while the buzz is fresh.', ar: 'تشارك الخلاصة سريعاً والحماس لا يزال حياً.', weights: { ei: 2, jp: 1 } },
+    },
   },
   {
     id: 22,
+    axisFocus: 'sn',
     scenario: {
-      en: 'When someone genuinely treasures you and wishes to prove their deep devotion, which action touches your heart the most?',
-      ar: 'لما حد يكون بيعزك جداً وعايز يثبتلك حبه وتقديره، أكتر تصرف بيلمس قلبك ويفرحك بجد:'
+      en: 'When imagining your next five years:',
+      ar: 'عندما تفكر في السنوات الخمس القادمة:',
     },
     options: {
-      A: {
-        en: 'An opulent surprise or distinguished, thoughtful gift proudly presented for all to see.',
-        ar: 'هدية فخمة ومفاجأة مميزة ظاهرة تبين اهتمامه وقيمتي قدام الكل.'
-      },
-      B: {
-        en: 'A tender, carefully written letter or deep words of heartfelt appreciation honoring your soul and worth.',
-        ar: 'رسالة مكتوبة بعناية وكلام تقدير عميق وصادق يعبر عن مكانتي الحقيقية في قلبه.'
-      },
-      C: {
-        en: 'Embarking on a shared journey or spontaneous adventure together, immersed in laughter and novel memories.',
-        ar: 'مغامرة أو رحلة نعيشها سوا ونقضي وقت مليان ضحك وتجارب جديدة مشتركة.'
-      },
-      D: {
-        en: 'Steadfast practical actions and being a rock-solid pillar in moments of hardship without superficial show.',
-        ar: 'مواقف عملية حقيقية وسند وقت الشدة بدون استعراض أو كلام ملوش فعل.'
-      }
-    }
+      A: { en: 'Focus on concrete skills, savings, and clear next steps.', ar: 'تركز على مهارات محددة وخطوات واقعية قريبة.', weights: { sn: 2, jp: 1 } },
+      B: { en: 'Hold a vivid big-picture vision even if paths vary.', ar: 'تحمل رؤية كبرى واضحة حتى لو تغيّرت الطرق.', weights: { sn: -2 } },
+      C: { en: 'Follow proven mentors who built what you admire.', ar: 'تسترشد بتجارب عملية لأشخاص سبقوك.', weights: { sn: 1 } },
+      D: { en: 'Expect surprises and plan to reinvent once or twice.', ar: 'تتوقع المفاجآت وتستعد لتجديد مسارك أكثر من مرة.', weights: { sn: -2, jp: -1 } },
+    },
   },
   {
     id: 23,
+    axisFocus: 'tf',
     scenario: {
-      en: 'When you transform your style and step out, which remark genuinely lights up your spirit and resonates most?',
-      ar: 'لما بتغيري اللوك بتاعك وتنزلي، أكتر جملة تسعدك بجد وتفرق معاكي وتلمس روحك:'
+      en: 'Which failure bothers you more?',
+      ar: 'أي نوع من الأخطاء يضايقك أكثر؟',
     },
     options: {
-      A: {
-        en: '"Breathtaking splendor! You have utterly captivated my heart and eyes—unrivaled in every way!" (Pure Adoration).',
-        ar: '"إيه الجمال والروعة دي! بجد خطفتي قلبي وعيني ومفيش زيك في الدنيا!" (انبهار مطلق).'
-      },
-      B: {
-        en: '"Such exquisite taste and curated harmony in the details... effortless, smart elegance." (Appreciation of Taste).',
-        ar: '"واضح الذوق الراقي واختيار التفاصيل المتناسقة.. شياكة ذكية راقية جداً" (تقدير للذوق).'
-      },
-      C: {
-        en: '"You look so comfortable, natural, and this look captures your authentic essence perfectly." (Intimacy & Truth).',
-        ar: '"شكلك مرتاح وطبيعي، واللوك ده بيعكس روحك وشخصيتك بالظبط" (ألفة وصدق).'
-      },
-      D: {
-        en: 'A quiet, lingering gaze filled with unspoken admiration that transcends the need for words.',
-        ar: 'نظرة عيون مليانة إعجاب حقيقي وصمت بتغني عن أي كلام أو مدح مصطنع.'
-      }
-    }
+      A: { en: 'Shipping a sloppy system with obvious logical bugs.', ar: 'إطلاق نظام مليء بالأخطاء المنطقية الواضحة.', weights: { tf: 2 } },
+      B: { en: 'Hurting a good teammate with harsh delivery.', ar: 'جرح زميل جيد بأسلوب حاد أو قاسٍ.', weights: { tf: -2 } },
+      C: { en: 'Missing an unfair treatment nobody spoke up about.', ar: 'الصمت عن معاملة غير عادلة لم يعترض عليها أحد.', weights: { tf: -2, sn: -1 } },
+      D: { en: 'Wasting weeks on work without measurable impact.', ar: 'إضاعة أسابيع في عمل بلا أثر ملموس.', weights: { tf: 2, sn: 1 } },
+    },
   },
   {
     id: 24,
+    axisFocus: 'jp',
     scenario: {
-      en: 'Placed in a social occasion among strangers where the collective atmosphere feels uneasy or misaligned:',
-      ar: 'لو اتحطيتِ في مناسبة اجتماعية وسط ناس غرباء مش مرتاحة لوجودهم أو طاقتهم:'
+      en: 'Your browser tabs right now probably show:',
+      ar: 'علامات التبويب المفتوحة في متصفحك الآن غالباً:',
     },
     options: {
-      A: {
-        en: 'I wear a warm diplomatic smile and exude utmost graciousness to navigate the affair with poised etiquette.',
-        ar: 'بلبس وش الابتسامة اللطيفة وبكون ودودة جداً عشان أعدي الموقف بشياكة ودبلوماسية.'
-      },
-      B: {
-        en: 'I adopt a calm, poised aloofness—speaking minimally, offering no smiles, and keeping an unreadable composure.',
-        ar: 'بتقمص دور الشخصية الهادئة والرزينة والباردة اللي متبتسمش ومبتتكلمش مع حد بدون داعي.'
-      },
-      C: {
-        en: 'I immerse into my smartphone, appearing intensely occupied with vital calls and messages to minimize contact.',
-        ar: 'بمسك موبايلي وأبان مشغولة جداً بمكالمات ورسايل ومبحتكش بأي حد حواليا.'
-      },
-      D: {
-        en: 'I calmly take my leave without fanfare or asking permission, refusing to sacrifice another minute of my peace.',
-        ar: 'بمشي بهدوء ومن غير ما أستأذن حتى، ومبجبرش نفسي على دقيقة زيادة مش مرتاحة فيها.'
-      }
-    }
+      A: { en: 'Fewer than 8 clean, grouped tabs.', ar: 'أقل من 8 تبويبات مرتبة ومصنفة.', weights: { jp: 2 } },
+      B: { en: '25+ open tabs you swear you will read tonight.', ar: 'أكثر من 25 تبويباً تقنع نفسك أنك ستقرؤها الليلة.', weights: { jp: -2 } },
+      C: { en: 'One focused window per task, closed when done.', ar: 'نافذة واحدة لكل مهمة تُغلق فور انتهائها.', weights: { jp: 2, tf: 1 } },
+      D: { en: 'A wild mix of tutorials, ideas, and half-built demos.', ar: 'مزيج مفتوح من الشروحات والأفكار والتجارب.', weights: { jp: -2, sn: -1 } },
+    },
   },
   {
     id: 25,
+    axisFocus: 'ei',
     scenario: {
-      en: 'At the end of an arduous, draining day, what kind of interaction do you wish to close the evening with your partner?',
-      ar: 'في نهاية يوم متعب ومجهد، إيه الحوار اللي تتمني يختم يومك مع الشريك؟'
+      en: 'When you finish a milestone you are proud of:',
+      ar: 'عندما تنجز خطوة تفخر بها:',
     },
     options: {
-      A: {
-        en: 'Calm, tender words of warmth exploring emotions and future dreams, enveloped in embrace without any reproach.',
-        ar: 'كلام هادئ وعميق عن المشاعر والمستقبل واحتواء دافئ بدون أي عتاب أو ضغوط.'
-      },
-      B: {
-        en: 'Spontaneous laughter, lighthearted banter, and playfully decompressing over the day’s chaotic adventures.',
-        ar: 'ضحك وهزار ومواقف عفوية وفضفضة طريفة عن تفاصيل اليوم المجنونة.'
-      },
-      C: {
-        en: 'Comfortable, companionable silence; sitting side by side, each pursuing their own world without forced dialogue.',
-        ar: 'الصمت المريح؛ قاعدين جنب بعض كل واحد بيعمل حاجته بروقان وبدون أي كلام مفروض.'
-      },
-      D: {
-        en: 'No conversation whatsoever; immediately drifting to sleep, immersed in quiet solace without anyone talking.',
-        ar: 'مفيش كلام خالص؛ بنام فوراً وبحتاج مساحة هدوء تام وبدون وجود حد يكلمني.'
-      }
-    }
-  }
-];
-
-export const ARCHETYPE_PROFILES: Record<'A' | 'B' | 'C' | 'D', ArchetypeProfile> = {
-  A: {
-    key: 'A',
-    title: {
-      en: 'The Sovereign Presence',
-      ar: 'الشخصية الآسرة والقيادية'
+      A: { en: 'Share it openly and celebrate with the team.', ar: 'تشاركها علناً وتحتفل مع الفريق.', weights: { ei: 2, tf: -1 } },
+      B: { en: 'Pause quietly, enjoy the win, then prep the next step.', ar: 'تتوقف بهدوء، تستمتع بالنتيجة، ثم تجهّز للخطوة التالية.', weights: { ei: -2, jp: 1 } },
+      C: { en: 'Send it to two trusted people whose opinions matter.', ar: 'تشاركها مع شخصين تثق برأيهما.', weights: { ei: -1 } },
+      D: { en: 'Turn the lesson into a quick story or demo others can use.', ar: 'تحوّل التجربة إلى مثال سريع يفيد الآخرين.', weights: { ei: 1, sn: -1 } },
     },
-    psychTitle: {
-      en: 'The Empress of Natural Poise & Authority',
-      ar: 'صاحبة الحضور الطاغي والهيبة التلقائية'
-    },
-    generalCompass: {
-      en: 'You possess an undeniable charisma that never passes anywhere unnoticed. Your natural poise compels everyone in the room to respect your personal territory and presence effortlessly, commanding authentic reverence without pretense.',
-      ar: 'تمتلكين كاريزما واضحة لا تمر في أي مكان مرور الكرام، حضورك يجبر من حولك على الالتفات لك ولمساحتك دون مجهود منك وباحترام تام.'
-    },
-    thoughtAndReactions: {
-      en: 'Sharp-witted, articulate, and intolerant of bland or belittling remarks. You possess immense pride in your dignity, savoring clever intellectual sparring and high-class comebacks. You never settle for half-measures.',
-      ar: 'سريعة البديهة، لا تقبلين الاستخفافات أو الردود الباهتة. لديك اعتزاز عالٍ جداً بكرامتك، وتحبين المناكفة الذكية وقصف الجبهات الراقي. لا ترضين بأنصاف الحلول.'
-    },
-    relationshipsAndEmotions: {
-      en: 'You seek a resolute, confident partner of unwavering character and authentic masculinity who provides unconditional security and deep containment. Hesitant or fragile personalities fail to captivate you. Your emotional generosity is boundless, but reserved solely for those who prove their true devotion.',
-      ar: 'تبحثين عن شريك قوي، حاسم، صاحب موقف ورجولة واضحة، يحتويك ويوفر لك الأمان الكامل؛ لا تنجذبين للشخصيات المترددة أو الضعيفة. عطاؤك في المشاعر سخي ومطلق، لكن لمن يستحق ويثبت جدارته فقط.'
-    },
-    personalSpace: {
-      en: 'Your boundaries are crystal-clear and non-negotiable. You never permit anyone to trespass your red lines, and whoever forfeits your trust finds it virtually impossible to reclaim.',
-      ar: 'حدودك واضحة وصارمة، لا تسمحين لأحد بتخطي خطوطك الحمراء، ومن يخسر ثقتك يصعب جداً أن يستعيدها.'
-    },
-    badgeColor: 'text-amber-400 bg-amber-400/10 border-amber-400/30',
-    gradient: 'from-amber-500 via-orange-500 to-rose-600',
-    glowColor: 'shadow-amber-500/20 border-amber-500/40'
   },
-  B: {
-    key: 'B',
-    title: {
-      en: 'The Deep Mystic',
-      ar: 'الروح العميقة والانتقائية'
-    },
-    psychTitle: {
-      en: 'The Quiet Sage & Sanctuary of Human Depth',
-      ar: 'الفيلسوفة الهادئة وملاذ العمق الإنساني'
-    },
-    generalCompass: {
-      en: 'A rare, vintage soul. You seamlessly unite external elegance and calm with profound internal depth. You hold an innate intuitive radar that unmasks people’s authentic intentions from the very first glance.',
-      ar: 'شخصية من الطراز النادر؛ تجمع بين الرقي والهدوء الخارجي والعمق الداخلي الشديد. تمتلكين راداراً فطرياً لكشف حقيقة الناس ونواياهم من النظرة الأولى.'
-    },
-    thoughtAndReactions: {
-      en: 'Drawn toward peaceful observation, noticing intricate nuances that escape the crowd. Your humor leans on refined irony and subtle coded subtext. You rarely lose temper quickly, but your silence carries more weight and sharpness than any argument.',
-      ar: 'تميلين للهدوء وملاحظة التفاصيل الدقيقة التي تفوت الجميع. أسلوبك في الهزار يعتمد على السخرية الذكية واللمحات المبطنة. لا تنفعلين بسرعة، لكن صمتك يكون أبلغ وأقسى من أي عتاب.'
-    },
-    relationshipsAndEmotions: {
-      en: 'Intellectual and spiritual harmony are paramount. Hidden meanings, heartfelt written notes, and unvarnished sincerity surpass superficial vanity by far. You cherish a partner who reads your eyes and deciphers your silence before you utter a word.',
-      ar: 'تبحثين عن التناغم الفكري والروحي أولاً؛ الاهتمام بالمعنى الخفي والتفاصيل المكتوبة الصادقة أهم عندك بمراحل من المظاهر السطحية. تحبين الشريك الذي يقرأك من عينيك ويفهم صمتك قبل كلامك.'
-    },
-    personalSpace: {
-      en: 'Your private sanctuary is profoundly sacred; your soul recharges in solitary tranquility. You maintain a tightly sealed, exclusive circle of intimates who know your full, unfiltered self.',
-      ar: 'محرابك الشخصي مقدس جداً؛ طاقتك تتجدد في الهدوء والعزلة. ولديك دائرة مغلقة وقليلة جداً من المقربين الذين يعرفون حقيقتك الكاملة المختارة.'
-    },
-    badgeColor: 'text-indigo-400 bg-indigo-400/10 border-indigo-400/30',
-    gradient: 'from-indigo-500 via-purple-500 to-pink-500',
-    glowColor: 'shadow-indigo-500/20 border-indigo-500/40'
-  },
-  C: {
-    key: 'C',
-    title: {
-      en: 'The Radiant Free Spirit',
-      ar: 'الشخصية الحرة المتوهجة'
-    },
-    psychTitle: {
-      en: 'The Luminary of Life & Pure Spontaneity',
-      ar: 'نسمة الحياة والروح التلقائية المرحة'
-    },
-    generalCompass: {
-      en: 'Endowed with a luminous spirit and contagious positive energy that infuses ease and warmth into every space you enter. You detest rigid restrictions and unnecessary complications, prioritizing psychological peace and fluid freedom.',
-      ar: 'تتمتعين بروح نقية وطاقة إيجابية معدية تجعل وجودك يضفي راحة وألفة في أي مكان تدخلينه. تكرهين القيود والتعقيد وتفضلين العيش بمرونة وسلام نفسي.'
-    },
-    thoughtAndReactions: {
-      en: 'Spontaneous, quick to smile, and inclined toward joyful humor and sweet pranks. Your words radiate warmth with zero malice, preferring to breeze past friction rather than drown in draining conflicts.',
-      ar: 'عفوية، سريعة الضحك، تميلين للبهجة والمقالب اللطيفة. ردودك دافئة ولا تحمل ضغينة، وتفضلين تمرير المواقف على أن تدخلي في صراعات مرهقة. تكرهين النكد والتكلف.'
-    },
-    relationshipsAndEmotions: {
-      en: 'For you, true love is best embodied as friendship and exhilarating camaraderie. You need a cheerful partner with whom you can share bold adventures and hearty laughter without suffocating expectations or chains upon your free spirit.',
-      ar: 'بالنسبة لك العلاقة المثالية هي "الصداقة والشراكة"؛ تحتاجين لشريك مرح تشاركيه المغامرة والضحك وتفاصيل اليوم بجنون، دون أن يفرض قيوداً تخنق عفويتك أو تحرمك من حريتك الطبيعية.'
-    },
-    personalSpace: {
-      en: 'Warm, welcoming, and relaxed; yet you recoil instantly and decisively from manipulative temperaments, possessiveness, and controlling jealousy.',
-      ar: 'مريح ومفتوح، لكنك تنفرين فوراً وبشكل حاسم من الشخصيات المتلاعبة أو أصحاب السيطرة والشك.'
-    },
-    badgeColor: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30',
-    gradient: 'from-teal-400 via-emerald-500 to-cyan-500',
-    glowColor: 'shadow-emerald-500/20 border-emerald-500/40'
-  },
-  D: {
-    key: 'D',
-    title: {
-      en: 'The Grounded Anchor',
-      ar: 'المستقلة الواثقة والمتزنة'
-    },
-    psychTitle: {
-      en: 'The Impregnable Citadel & Wise Mind',
-      ar: 'القلعة الحصينة والعقل الحكيم'
-    },
-    generalCompass: {
-      en: 'Deeply pragmatic, realistic, and self-sufficient. You never wait on others to validate or build your foundation; you construct your own stability through your choices and inner power, radiating quiet poise in stormy times.',
-      ar: 'شخصية عملية، واقعية، شديدة الاعتماد على النفس. لا تنتظرين شيئاً من أحد، وتبنين استقرارك بقوتك واختياراتك الخاصة، ما يمنحك هدوءاً وثباتاً نفسياً في أصعب الظروف.'
-    },
-    thoughtAndReactions: {
-      en: 'Unshakably rational with meticulously measured responses. You appreciate simplicity over melodrama. When sorrow visits, you tend your wounds in private dignity, refusing to display frailty or helplessness.',
-      ar: 'عقلانية جداً، ردودك محسوبة بدقة، تضحكين على المواقف غير المألوفة وتفضلين البساطة المطلقة دون دراما. وإذا حزنت تلمين جراحك بنفسك ولا تحبين الظهور بمظهر الضعف أو الانهيار.'
-    },
-    relationshipsAndEmotions: {
-      en: 'Loyalty and crystal transparency are your ultimate bedrock. You look for a dependable, sincere partner who respects your intellectual independence and serves as genuine support without seeking to overshadow or patronize your agency.',
-      ar: 'الوفاء والوضوح هما الأساس المطلق. تبحثين عن شريك صادق، عملي، يمكن الاعتماد عليه بلا تردد، يحترم عقلك واستقلاليتك ويكون سنداً حقيقياً دون محاولة تهميش دورك أو التدخل في خصوصياتك.'
-    },
-    personalSpace: {
-      en: 'Your ramparts are tall and well-guarded; you never allow anyone to infringe upon your life-shaping decisions. Real inner calm begins when you have full mastery over your destiny.',
-      ar: 'أسوارك عالية ولا تسمحين لأحد بالتدخل في قراراتك المصيرية، وراحتك تبدأ دائماً عندما تضمنين التحكم الكامل في مسار حياتك.'
-    },
-    badgeColor: 'text-cyan-400 bg-cyan-400/10 border-cyan-400/30',
-    gradient: 'from-blue-600 via-cyan-500 to-sky-400',
-    glowColor: 'shadow-cyan-500/20 border-cyan-500/40'
-  }
-};
-
-export const DEFAULT_METRICS: MetricCard[] = [
-  {
-    id: 'honesty',
-    title: {
-      en: 'Internal Clarity & Honesty Index',
-      ar: 'مؤشر الصدق والوضوح الداخلي'
-    },
-    percentage: 92,
-    description: {
-      en: 'Authentic persona that detests hypocrisy while maintaining brilliant, mindful diplomacy.',
-      ar: 'شخصية حقيقية تكره النفاق وتتجنب إيذاء الآخرين بدبلوماسية ذكية وراقية.'
-    }
-  },
-  {
-    id: 'appreciation',
-    title: {
-      en: 'Appreciation & Containment Index',
-      ar: 'مؤشر التقدير والاحتواء'
-    },
-    percentage: 88,
-    description: {
-      en: 'Highly attuned to thoughtful attentiveness; genuine appreciation of your gestures means the world to you.',
-      ar: 'عالية الحساسية للاهتمام؛ يفرق معك جداً التقدير الحقيقي لكلماتك وتصرفاتك.'
-    }
-  },
-  {
-    id: 'privacy',
-    title: {
-      en: 'Privacy Protection Level',
-      ar: 'مستوى حماية الخصوصية'
-    },
-    percentage: 85,
-    description: {
-      en: 'You grant reassurance to the deserving, but the master key to your inner vault remains with you alone.',
-      ar: 'تمنحين الأمان بسهولة لمن يستحق، لكن مفتاح أسرارك الحقيقية يظل معك وحدك.'
-    }
-  }
 ];

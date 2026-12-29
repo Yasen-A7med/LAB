@@ -17,10 +17,13 @@ import {
   ArrowUpToLine,
   ArrowDownToLine,
   ChevronsUp,
-  ChevronsDown
+  ChevronsDown,
+  ShieldCheck,
+  Play
 } from 'lucide-react';
 import type { ChatSession, ChatMessage, MediaAttachment } from './types';
 import { processWhatsAppFile, revokeMediaUrls } from './zipHandler';
+import { buildSyntheticDemoSession } from './demoChatGenerator';
 import { ChatBubble } from './ChatBubble';
 import { ChatInfoSidebar } from './ChatInfoSidebar';
 import { MediaModal } from './MediaModal';
@@ -102,6 +105,19 @@ export const WhatsAppViewerApp: React.FC<WhatsAppViewerAppProps> = ({ onBack }) 
     const file = e.target.files?.[0];
     if (!file) return;
     await loadFile(file);
+  };
+
+  const handleLoadDemoChat = () => {
+    if (session) revokeMediaUrls(session.mediaMap);
+    const demo = buildSyntheticDemoSession();
+    setSession(demo);
+    setErrorMsg(null);
+    setIsSidebarOpen(true);
+    setTimeout(() => {
+      if (chatScrollRef.current) {
+        chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
+      }
+    }, 80);
   };
 
   // Load File (ZIP or TXT)
@@ -536,16 +552,35 @@ export const WhatsAppViewerApp: React.FC<WhatsAppViewerAppProps> = ({ onBack }) 
                 </div>
               )}
 
+              {/* Privacy Trust Badge */}
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+                <ShieldCheck size={14} />
+                <span>100% Local &amp; Private — Processed in Your Browser</span>
+              </div>
+
               {/* Primary Action Buttons */}
-              <div className="w-full flex items-center justify-center">
+              <div className="w-full flex flex-col sm:flex-row items-center justify-center gap-3">
                 {/* Upload Custom File */}
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-[#00a884] hover:bg-[#008f6f] text-white font-bold text-sm shadow-xl shadow-[#00a884]/30 hover:scale-102 active:scale-98 transition-all flex items-center justify-center gap-2.5"
+                  className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-[#00a884] hover:bg-[#008f6f] text-white font-bold text-sm shadow-xl shadow-[#00a884]/30 hover:scale-102 active:scale-98 transition-all flex items-center justify-center gap-2.5 cursor-pointer"
                 >
                   <UploadCloud size={20} />
                   <span>Choose WhatsApp .ZIP or .TXT File</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleLoadDemoChat}
+                  className={`w-full sm:w-auto px-6 py-3.5 rounded-2xl border font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                    isDark
+                      ? 'bg-[#202c33] hover:bg-[#2a3942] border-[#00a884]/40 text-[#00a884]'
+                      : 'bg-white hover:bg-gray-50 border-[#00a884]/40 text-[#008069]'
+                  }`}
+                >
+                  <Play size={16} />
+                  <span>Try Demo Chat</span>
                 </button>
               </div>
 

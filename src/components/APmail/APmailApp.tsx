@@ -131,7 +131,7 @@ const APmailContent: React.FC<APmailAppProps> = ({ onBack }) => {
   ];
 
   return (
-    <div className={`h-screen w-screen flex flex-col bg-[#f6f8fc] dark:bg-[#14171a] text-gray-900 dark:text-gray-100 overflow-hidden font-sans select-none ${isDark ? 'dark' : ''}`}>
+    <div className={`h-screen w-screen flex flex-col bg-[#050604] text-[#eef4df] overflow-hidden font-sans select-none ${isDark ? 'dark' : ''}`}>
       {/* Header */}
       <APmailHeader
         onBack={onBack}

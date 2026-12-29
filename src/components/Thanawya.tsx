@@ -5,6 +5,7 @@ import {
   GraduationCap, AlertCircle, Sparkles, Filter 
 } from 'lucide-react';
 import type { ThanawyaProps, Record4 } from './Thanawya/types';
+import { THANAWYA_COHORTS } from './Thanawya/cohorts';
 import { useThanawyaWorker } from './Thanawya/hooks/useThanawyaWorker';
 import { ThanawyaSearchBar } from './Thanawya/components/ThanawyaSearchBar';
 import { StudentResultCard } from './Thanawya/components/StudentResultCard';
@@ -12,6 +13,10 @@ import { StudentResultCard } from './Thanawya/components/StudentResultCard';
 const SPRING_TRANSITION: Transition = { type: "spring", stiffness: 380, damping: 32 };
 
 export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
+  const [selectedYear, setSelectedYear] = useState<string>('2026');
+  const selectedCohort =
+    THANAWYA_COHORTS.find((c) => c.year === selectedYear) ?? THANAWYA_COHORTS[0];
+
   const {
     isReady,
     progressPct,
@@ -34,7 +39,7 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
     handleSubFilterChange,
     handleStatusFilterChange,
     handleSortByChange
-  } = useThanawyaWorker();
+  } = useThanawyaWorker(selectedCohort);
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -87,17 +92,52 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
                 <GraduationCap size={20} className="text-white" />
               </div>
-              <h1 className="font-bold text-base md:text-lg text-white">نتيجة الثانوية العامة 2026</h1>
+              <h1 className="font-bold text-sm sm:text-base md:text-lg text-white">أرشيف نتائج الثانوية العامة</h1>
             </div>
+          </div>
+
+          <div className="flex items-center bg-white/[0.04] p-1 rounded-xl border border-white/10 shrink-0">
+            {THANAWYA_COHORTS.map((cohort) => (
+              <button
+                key={cohort.year}
+                type="button"
+                onClick={() => setSelectedYear(cohort.year)}
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  selectedYear === cohort.year
+                    ? 'bg-indigo-600 text-white shadow'
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                {cohort.label}
+              </button>
+            ))}
           </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="relative z-10 max-w-3xl mx-auto px-4 pt-6 pb-16 space-y-5">
+        {/* Upcoming Cohort Slot */}
+        {!selectedCohort.available ? (
+          <div className="bg-[#0b0b14]/90 border border-white/10 rounded-2xl p-8 text-center space-y-4">
+            <GraduationCap size={36} className="mx-auto text-indigo-400" />
+            <h2 className="text-lg font-bold text-white">{selectedCohort.title}</h2>
+            <p className="text-xs sm:text-sm text-gray-400 max-w-md mx-auto">
+              {selectedCohort.upcomingNote}
+            </p>
+            <button
+              type="button"
+              onClick={() => setSelectedYear('2026')}
+              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
+            >
+              العودة لأرشيف 2026
+            </button>
+          </div>
+        ) : null}
+
         {/* Loading Progress State */}
         <AnimatePresence mode="wait">
-          {!isReady && !errorMsg && (
+          {selectedCohort.available && !isReady && !errorMsg && (
             <motion.div
               key="loading-progress"
               initial={{ opacity: 0, y: 10 }}

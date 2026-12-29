@@ -19,10 +19,9 @@ import './Dashboard/labLanding.css';
 
 interface DashboardProps {
   onLaunch: (id: string) => void;
-  swRegistered: boolean;
 }
 
-const Dashboard: React.FC<DashboardProps> = ({ onLaunch, swRegistered: _swRegistered }) => {
+const Dashboard: React.FC<DashboardProps> = ({ onLaunch }) => {
   const [activeDossierId, setActiveDossierId] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState<boolean>(() => isSoundMuted());
   const rootRef = useRef<HTMLDivElement | null>(null);

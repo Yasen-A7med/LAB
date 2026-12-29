@@ -37,7 +37,7 @@ export const BuilderHero: React.FC<BuilderHeroProps> = ({
             </h1>
 
             <p className="hero-bio">
-              I turn messy real-world operations into fast software and autonomous AI pipelines — {flagshipCount} live production &amp; simulation systems and {labCount} focused engineering tools.
+              I build software for messy real-world operations, plus automated AI workflows. Right now that covers {flagshipCount} live and simulation projects and {labCount} focused engineering tools.
             </p>
 
             <div className="hero-actions">

@@ -59,12 +59,12 @@ export const REELS_PIPELINE_STAGES: PipelineStage[] = [
     shortLabel: 'Multi-Agent Brain',
     title: 'Multi-Agent Brain',
     summary:
-      'Coordinated AI agents plan, script, debug, and wire the entire Yashoo Reels ecosystem.',
+      'Coordinated AI agents plan, script, debug, and wire the whole Yashoo Reels workflow.',
     tools: ['Multi-Agent Orchestration', 'script.json', 'Self-Debugging', 'Hub Provisioning'],
     highlights: [
-      'AI agents coordinate across tasks to generate structured episode configs (script.json).',
-      'Agents diagnose and fix their own rendering and integration errors across pipeline runs.',
-      'Even created and configured the live social channels plus this reels.yashoo.me hub.',
+      'AI agents split tasks and write structured episode configs (script.json).',
+      'Agents catch and fix their own rendering and integration errors between runs.',
+      'They also set up the live social channels and this reels.yashoo.me hub.',
     ],
   },
   {
@@ -76,9 +76,9 @@ export const REELS_PIPELINE_STAGES: PipelineStage[] = [
       'Automated cloud workflows turn episode specs into finished vertical MP4s with zero manual editing.',
     tools: ['GitHub Actions', 'Gemini Omni', 'Google Flow', 'Jules'],
     highlights: [
-      'Episode generation and cloud rendering are orchestrated end-to-end inside GitHub Actions.',
-      'Powered by AI media and coding agents including Gemini Omni, Google Flow, and Jules.',
-      'Produces crisp 9:16 vertical shorts with automated voice synthesis and quality checks.',
+      'Episode generation and cloud rendering run inside GitHub Actions.',
+      'Runs on AI media and coding agents: Gemini Omni, Google Flow, and Jules.',
+      'Outputs 9:16 vertical shorts with generated voice audio and automated checks.',
     ],
   },
   {
@@ -101,12 +101,12 @@ export const REELS_PIPELINE_STAGES: PipelineStage[] = [
     shortLabel: 'Publish & Ops',
     title: 'Autonomous Publishing & Cost Ops',
     summary:
-      'Automated daily cross-platform publishing paired with event-driven alerts to slash token burn.',
+      'Automated daily posting across four platforms, paired with event alerts to cut token spend.',
     tools: ['Muse', 'WhatsApp Alerts', '4 Live Channels', 'Zero Polling'],
     highlights: [
       'Muse handles daily automated prep and cross-platform publishing to YouTube, TikTok, Facebook, and Instagram.',
       'Instant WhatsApp event notifications replaced wasteful 30-minute polling loops.',
-      'Event-driven coordination keeps cloud runs fast, lean, and far lower in token cost.',
+      'Event-driven alerts keep cloud runs short and lower total token cost.',
     ],
   },
 ];
