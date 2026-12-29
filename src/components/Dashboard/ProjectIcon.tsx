@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Award,
   BookOpen,
+  Clapperboard,
   Compass,
   Cpu,
   Gamepad2,
@@ -20,6 +21,8 @@ interface ProjectIconProps {
 
 export const ProjectIcon: React.FC<ProjectIconProps> = ({ id, size = 18 }) => {
   switch (id) {
+    case 'yashoo-reels':
+      return <Clapperboard size={size} strokeWidth={2} aria-hidden="true" />;
     case 'madrasati':
       return <BookOpen size={size} strokeWidth={2} aria-hidden="true" />;
     case 'ois-creativa-giza':

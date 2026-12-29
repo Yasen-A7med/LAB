@@ -14,6 +14,7 @@ export type AppView =
   | 'yashoo-es'
   | 'quiz'
   | 'apmail'
+  | 'reels'
   | 'student-portal'
   | 'redirect';
 
@@ -36,6 +37,7 @@ export const ROUTES: Record<string, AppView> = {
   '/apmail': 'apmail',
   '/mail': 'apmail',
   '/gmail': 'apmail',
+  '/reels': 'reels',
   '/student-portal': 'student-portal',
 } as const;
 
@@ -44,12 +46,23 @@ export function isStudentPortalHost(): boolean {
   return window.location.hostname.toLowerCase().startsWith('student-portal.');
 }
 
+export function isReelsHost(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.location.hostname.toLowerCase().startsWith('reels.');
+}
+
 export function getViewFromPath(pathname: string): AppView {
   if (isStudentPortalHost()) {
     return 'student-portal';
   }
+  if (isReelsHost()) {
+    return 'reels';
+  }
   if (pathname.startsWith('/r/')) {
     return 'redirect';
+  }
+  if (pathname.startsWith('/reels')) {
+    return 'reels';
   }
   if (pathname.startsWith('/student-portal')) {
     return 'student-portal';
@@ -68,6 +81,7 @@ export function getPathFromView(view: AppView): string {
     case 'yashoo-es': return '/yashoo-es';
     case 'quiz': return '/quiz';
     case 'apmail': return '/apmail';
+    case 'reels': return '/reels';
     case 'student-portal': return '/student-portal';
     case 'redirect': return '/r';
     case 'dashboard':

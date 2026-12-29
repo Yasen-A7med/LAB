@@ -56,6 +56,8 @@ export function useNavigation(): UseNavigationReturn {
       navigate('quiz');
     } else if (id === 'apmail' || id === 'mail' || id === 'gmail') {
       navigate('apmail');
+    } else if (id === 'reels' || id === 'yashoo-reels') {
+      window.open('https://reels.yashoo.me', '_blank', 'noopener,noreferrer');
     }
   }, [navigate]);
 

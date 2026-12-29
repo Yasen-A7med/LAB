@@ -1,11 +1,26 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { LabHeader, type LandingSectionId } from './Dashboard/LabHeader';
-import { LabHero } from './Dashboard/LabHero';
-import { ReadyProjectsSection } from './Dashboard/ReadyProjectsSection';
-import { LabProjectsSection } from './Dashboard/LabProjectsSection';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  PORTFOLIO_PROJECTS,
+  type LoadoutFilter,
+  type PortfolioProject,
+} from './Dashboard/dossierData';
+import { LabHudHeader } from './Dashboard/LabHudHeader';
+import { BuilderHero } from './Dashboard/BuilderHero';
+import { ProjectCard } from './Dashboard/ProjectCard';
+import { ProjectDossierModal } from './Dashboard/ProjectDossierModal';
 import { LabFooter } from './Dashboard/LabFooter';
-import { LAB_EXPERIMENTS, MAINTENANCE_PROJECTS } from './Dashboard/projectsData';
+import {
+  isSoundMuted,
+  playCloseDossier,
+  playFilterSwitch,
+  playHoverTick,
+  playLaunchClick,
+  playOpenDossier,
+  setSoundMuted,
+} from './Dashboard/soundFx';
 import './Dashboard/labLanding.css';
+
+const EXPLORED_STORAGE_KEY = 'yashoo_lab_explored_v2';
 
 interface DashboardProps {
   onLaunch: (id: string) => void;
@@ -13,144 +28,291 @@ interface DashboardProps {
 }
 
 const Dashboard: React.FC<DashboardProps> = ({ onLaunch, swRegistered: _swRegistered }) => {
-  const [activeSection, setActiveSection] = useState<LandingSectionId>('ready-projects');
-  const [pingedId, setPingedId] = useState<string | null>(null);
-  const [revealed, setRevealed] = useState({
-    ready: false,
-    experiments: false,
-    maintenance: false,
-    footer: false,
+  const [activeFilter, setActiveFilter] = useState<LoadoutFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeDossierId, setActiveDossierId] = useState<string | null>(null);
+  const [isMuted, setIsMuted] = useState<boolean>(() => isSoundMuted());
+  const [exploredIds, setExploredIds] = useState<string[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(EXPLORED_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
   });
 
-  const readyRef = useRef<HTMLElement | null>(null);
-  const experimentsRef = useRef<HTMLElement | null>(null);
-  const maintenanceRef = useRef<HTMLElement | null>(null);
-  const footerRef = useRef<HTMLElement | null>(null);
-  const pingTimerRef = useRef<number | null>(null);
+  const deckRef = useRef<HTMLDivElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion || typeof IntersectionObserver === 'undefined') {
-      setRevealed({ ready: true, experiments: true, maintenance: true, footer: true });
-      return;
-    }
-
-    const revealObserver = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const target = entry.target;
-          if (target === readyRef.current) {
-            setRevealed((prev) => ({ ...prev, ready: true }));
-          } else if (target === experimentsRef.current) {
-            setRevealed((prev) => ({ ...prev, experiments: true }));
-          } else if (target === maintenanceRef.current) {
-            setRevealed((prev) => ({ ...prev, maintenance: true }));
-          } else if (target === footerRef.current) {
-            setRevealed((prev) => ({ ...prev, footer: true }));
-          }
-          obs.unobserve(target);
-        });
-      },
-      { threshold: 0.08 }
-    );
-
-    [readyRef.current, experimentsRef.current, maintenanceRef.current, footerRef.current].forEach((el) => {
-      if (el) revealObserver.observe(el);
-    });
-
-    const spyObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const sectionId = entry.target.id as LandingSectionId;
-          if (
-            sectionId === 'ready-projects' ||
-            sectionId === 'lab-experiments' ||
-            sectionId === 'maintenance-projects'
-          ) {
-            setActiveSection(sectionId);
-          }
-        });
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: 0.05 }
-    );
-
-    [readyRef.current, experimentsRef.current, maintenanceRef.current].forEach((el) => {
-      if (el) spyObserver.observe(el);
-    });
-
-    return () => {
-      revealObserver.disconnect();
-      spyObserver.disconnect();
+  const filterCounts = useMemo<Record<LoadoutFilter, number>>(() => {
+    const counts: Record<LoadoutFilter, number> = {
+      all: PORTFOLIO_PROJECTS.length,
+      flagship: 0,
+      lab: 0,
+      'ai-auto': 0,
+      'web-util': 0,
     };
+    PORTFOLIO_PROJECTS.forEach((p) => {
+      p.filterTags.forEach((tag) => {
+        counts[tag] += 1;
+      });
+    });
+    return counts;
   }, []);
 
+  const filteredProjects = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return PORTFOLIO_PROJECTS.filter((project) => {
+      const matchesFilter = activeFilter === 'all' || project.filterTags.includes(activeFilter);
+      if (!matchesFilter) return false;
+      if (!q) return true;
+      const haystack = [
+        project.title,
+        project.category,
+        project.hook,
+        project.statusBadge,
+        ...project.techStack,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [activeFilter, searchQuery]);
+
+  const flagshipProjects = useMemo(
+    () => filteredProjects.filter((p) => p.tier === 'flagship'),
+    [filteredProjects]
+  );
+
+  const labProjects = useMemo(
+    () => filteredProjects.filter((p) => p.tier === 'lab'),
+    [filteredProjects]
+  );
+
+  const exploredSet = useMemo(() => new Set(exploredIds), [exploredIds]);
+
+  const activeDossierIndex = useMemo(() => {
+    if (!activeDossierId) return -1;
+    return filteredProjects.findIndex((p) => p.id === activeDossierId);
+  }, [activeDossierId, filteredProjects]);
+
+  const activeDossier = activeDossierIndex >= 0 ? filteredProjects[activeDossierIndex] : null;
+
+  const markExplored = useCallback((projectId: string) => {
+    setExploredIds((prev) => {
+      if (prev.includes(projectId)) return prev;
+      const next = [...prev, projectId];
+      try {
+        window.localStorage.setItem(EXPLORED_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const handleOpenDossier = useCallback(
+    (project: PortfolioProject) => {
+      playOpenDossier();
+      setActiveDossierId(project.id);
+      markExplored(project.id);
+    },
+    [markExplored]
+  );
+
+  const handleCloseDossier = useCallback(() => {
+    playCloseDossier();
+    setActiveDossierId(null);
+  }, []);
+
+  const handleCycleDossier = useCallback(
+    (direction: -1 | 1) => {
+      if (filteredProjects.length <= 1 || activeDossierIndex < 0) return;
+      const nextIdx =
+        (activeDossierIndex + direction + filteredProjects.length) % filteredProjects.length;
+      const nextProject = filteredProjects[nextIdx];
+      playFilterSwitch();
+      setActiveDossierId(nextProject.id);
+      markExplored(nextProject.id);
+    },
+    [activeDossierIndex, filteredProjects, markExplored]
+  );
+
+  const handleSelectFilter = useCallback((filter: LoadoutFilter) => {
+    playFilterSwitch();
+    setActiveFilter(filter);
+  }, []);
+
+  const handleToggleMute = useCallback(() => {
+    setIsMuted((prev) => {
+      const next = !prev;
+      setSoundMuted(next);
+      return next;
+    });
+  }, []);
+
+  const handleTriggerSearch = useCallback(() => {
+    searchInputRef.current?.focus();
+    searchInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, []);
+
+  const handleExploreClick = useCallback(() => {
+    playFilterSwitch();
+    deckRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  // Global keyboard shortcuts: ESC, ArrowLeft/ArrowRight inside modal, / to search
   useEffect(() => {
-    return () => {
-      if (pingTimerRef.current !== null) {
-        window.clearTimeout(pingTimerRef.current);
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.isContentEditable;
+
+      if (e.key === 'Escape' && activeDossierId) {
+        e.preventDefault();
+        handleCloseDossier();
+        return;
+      }
+
+      if (activeDossierId && e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleCycleDossier(1);
+        return;
+      }
+
+      if (activeDossierId && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handleCycleDossier(-1);
+        return;
+      }
+
+      if (!activeDossierId && !isTyping && e.key === '/') {
+        e.preventDefault();
+        handleTriggerSearch();
       }
     };
-  }, []);
 
-  const handleQuickJump = useCallback((anchorId: string) => {
-    const el = document.getElementById(anchorId);
-    if (!el) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setActiveSection('lab-experiments');
-    setRevealed((prev) => ({ ...prev, experiments: true }));
-    setPingedId(anchorId);
-
-    if (pingTimerRef.current !== null) {
-      window.clearTimeout(pingTimerRef.current);
-    }
-    pingTimerRef.current = window.setTimeout(() => {
-      setPingedId(null);
-    }, 1250);
-  }, []);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeDossierId, handleCloseDossier, handleCycleDossier, handleTriggerSearch]);
 
   return (
     <div className="lab-landing">
-      <LabHeader activeSection={activeSection} onSelectSection={setActiveSection} />
+      <LabHudHeader
+        totalCount={PORTFOLIO_PROJECTS.length}
+        exploredCount={exploredSet.size}
+        isMuted={isMuted}
+        onToggleMute={handleToggleMute}
+        onTriggerSearch={handleTriggerSearch}
+      />
 
       <main>
-        <LabHero onQuickJump={handleQuickJump} />
-
-        <ReadyProjectsSection sectionRef={readyRef} isVisible={revealed.ready} />
-
-        <LabProjectsSection
-          id="lab-experiments"
-          headingId="experiments-heading"
-          title="Lab Experiments"
-          metaLabel={`${LAB_EXPERIMENTS.length} Tools`}
-          projects={LAB_EXPERIMENTS}
-          variant="experiments"
-          sectionRef={experimentsRef}
-          isVisible={revealed.experiments}
-          pingedId={pingedId}
-          onLaunch={onLaunch}
+        <BuilderHero
+          activeFilter={activeFilter}
+          filterCounts={filterCounts}
+          searchQuery={searchQuery}
+          searchInputRef={searchInputRef}
+          onSelectFilter={handleSelectFilter}
+          onSearchChange={setSearchQuery}
+          onExploreClick={handleExploreClick}
         />
 
-        <LabProjectsSection
-          id="maintenance-projects"
-          headingId="maintenance-heading"
-          title="Stopped & Under Maintenance"
-          metaLabel={`${MAINTENANCE_PROJECTS.length} Projects`}
-          note="Paused or updating — still opens normally."
-          projects={MAINTENANCE_PROJECTS}
-          variant="maintenance"
-          sectionRef={maintenanceRef}
-          isVisible={revealed.maintenance}
-          pingedId={pingedId}
-          onLaunch={onLaunch}
-        />
+        <div ref={deckRef} className="lab-container">
+          {filteredProjects.length === 0 ? (
+            <div className="deck-empty">
+              <p>No lab systems match &ldquo;{searchQuery}&rdquo;.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setActiveFilter('all');
+                }}
+              >
+                Reset Filter
+              </button>
+            </div>
+          ) : null}
+
+          {flagshipProjects.length > 0 ? (
+            <section id="production-systems" className="deck-section" aria-labelledby="tier1-heading">
+              <div className="deck-section-head">
+                <div>
+                  <h2 id="tier1-heading" className="deck-section-title">
+                    Production &amp; AI Systems
+                  </h2>
+                  <p className="deck-section-sub">
+                    Flagship live platforms, autonomous multi-agent pipelines, and interactive 3D simulation work.
+                  </p>
+                </div>
+                <span className="deck-section-meta">
+                  TIER 01 · {flagshipProjects.length} SYSTEMS
+                </span>
+              </div>
+
+              <div className="deck-grid-flagship">
+                {flagshipProjects.map((project) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    isExplored={exploredSet.has(project.id)}
+                    onOpen={handleOpenDossier}
+                    onHover={playHoverTick}
+                  />
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {labProjects.length > 0 ? (
+            <section id="lab-utilities" className="deck-section" aria-labelledby="tier2-heading">
+              <div className="deck-section-head">
+                <div>
+                  <h2 id="tier2-heading" className="deck-section-title">
+                    Lab Utilities &amp; Prototypes
+                  </h2>
+                  <p className="deck-section-sub">
+                    Browser-native tools, networking studies, archives, and automation experiments.
+                  </p>
+                </div>
+                <span className="deck-section-meta">
+                  TIER 02 · {labProjects.length} TOOLS
+                </span>
+              </div>
+
+              <div className="deck-grid-lab">
+                {labProjects.map((project) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    isExplored={exploredSet.has(project.id)}
+                    onOpen={handleOpenDossier}
+                    onHover={playHoverTick}
+                  />
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </div>
       </main>
 
-      <LabFooter footerRef={footerRef} isVisible={revealed.footer} />
+      <LabFooter />
+
+      <ProjectDossierModal
+        project={activeDossier}
+        projectIndex={activeDossierIndex}
+        totalProjects={filteredProjects.length}
+        onClose={handleCloseDossier}
+        onPrev={() => handleCycleDossier(-1)}
+        onNext={() => handleCycleDossier(1)}
+        onLaunchInternal={onLaunch}
+        onLaunchSound={playLaunchClick}
+      />
     </div>
   );
 };
 
 export default Dashboard;
-
