@@ -1,12 +1,12 @@
 export type ProjectTier = 'flagship' | 'lab';
 export type StatusBeacon = 'LIVE' | 'AUTONOMOUS AI' | 'LAB TOOL' | 'ARCHIVE';
-export type LoadoutFilter = 'all' | 'flagship' | 'lab' | 'ai-auto' | 'web-util';
 
 export interface ArchitectureNode {
   id: string;
   label: string;
   sublabel: string;
   tag?: string;
+  detail: string;
 }
 
 export interface TimelineEntry {
@@ -21,7 +21,6 @@ export interface PortfolioProject {
   tier: ProjectTier;
   statusBadge: StatusBeacon;
   category: string;
-  filterTags: Exclude<LoadoutFilter, 'all'>[];
   title: string;
   hook: string;
   originStory: string;
@@ -45,7 +44,6 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tier: 'flagship',
     statusBadge: 'LIVE',
     category: 'Event Platform',
-    filterTags: ['flagship', 'ai-auto', 'web-util'],
     title: 'Eventology',
     hook: 'Full event operations platform with QR ticketing, door scanning, analytics, and automated certificates.',
     originStory:
@@ -59,11 +57,41 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     architectureSummary:
       'Event-driven web ecosystem pairing Next.js API routes, PostgreSQL/Supabase with RLS, Cloudflare R2 media proxying, and real-time QR door verification.',
     architectureNodes: [
-      { id: 'reg', label: 'Registration', sublabel: 'Forms / Webhook', tag: 'INPUT' },
-      { id: 'db', label: 'Supabase DB', sublabel: 'RLS + Auth + Roles', tag: 'CORE' },
-      { id: 'qr', label: 'QR Ticket Vault', sublabel: 'Email + Wallet PDF', tag: 'ISSUE' },
-      { id: 'scan', label: 'Fast Scanner', sublabel: '60fps Door Check-in', tag: 'OPS' },
-      { id: 'cert', label: 'Certificates', sublabel: 'R2 + Batch Dispatch', tag: 'OUTPUT' },
+      {
+        id: 'reg',
+        label: 'Registration',
+        sublabel: 'Forms / Webhook',
+        tag: 'INPUT',
+        detail: 'Event-driven Google Forms webhooks trigger attendee intake instantly, eliminating 10-minute polling delays.',
+      },
+      {
+        id: 'db',
+        label: 'Supabase DB',
+        sublabel: 'RLS + Auth + Roles',
+        tag: 'CORE',
+        detail: 'PostgreSQL enforces strict Row Level Security across Super Admin, Organizers, and single-event client roles.',
+      },
+      {
+        id: 'qr',
+        label: 'QR Ticket Vault',
+        sublabel: 'Email + Wallet PDF',
+        tag: 'ISSUE',
+        detail: 'Generates high-contrast QR ticket plaques shielded from mobile dark-mode inversion and dispatches via SMTP.',
+      },
+      {
+        id: 'scan',
+        label: 'Fast Scanner',
+        sublabel: '60fps Door Check-in',
+        tag: 'OPS',
+        detail: 'Rush-hour camera scanner verifies tickets in real time with atomic check-in updates and live attendance counters.',
+      },
+      {
+        id: 'cert',
+        label: 'Certificates',
+        sublabel: 'R2 + Batch Dispatch',
+        tag: 'OUTPUT',
+        detail: 'Chunked queues render personalized certificates, store assets on Cloudflare R2, and email PDF attachments safely.',
+      },
     ],
     evolutionTimeline: [
       {
@@ -97,7 +125,6 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tier: 'flagship',
     statusBadge: 'AUTONOMOUS AI',
     category: 'Multi-Agent AI',
-    filterTags: ['flagship', 'ai-auto'],
     title: 'Yashoo Reels',
     hook: 'Autonomous daily short-form video factory orchestrated end-to-end by communicating AI agents.',
     originStory:
@@ -109,18 +136,48 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       'Structured episode state (EP0*, script.json, episodes_log.json) with strict idempotency checks and outfit/environment anti-repetition history.',
     ],
     architectureSummary:
-      'Decoupled cloud factory: scheduled agent scripting writes episode configs to GitHub, Actions renders and checks quality, Yashoo Drive Bridge streams MP4s to Drive, and Muse handles daily 5:30 PM prep and 6:00 PM publishing.',
+      'Decoupled cloud factory: agent scripting writes episode configs to GitHub, Actions renders and checks quality, Yashoo Drive Bridge streams MP4s to Drive, and Muse handles daily prep and publishing.',
     architectureNodes: [
-      { id: 'agents', label: 'AI Agents', sublabel: 'Gemini Omni · Flow · Jules', tag: 'SCRIPT' },
-      { id: 'gha', label: 'GitHub Actions', sublabel: 'TTS · HyperFrames · QA', tag: 'RENDER' },
-      { id: 'bridge', label: 'Drive Bridge', sublabel: 'Apps Script Resumable v3', tag: 'SYNC' },
-      { id: 'muse', label: 'Muse Scheduler', sublabel: '5:30 PM Prep · 6 PM Post', tag: 'PUBLISH' },
-      { id: 'live', label: '4 Live Channels', sublabel: 'YT · TikTok · FB · IG', tag: 'OUTPUT' },
+      {
+        id: 'agents',
+        label: 'Multi-Agent Brain',
+        sublabel: 'Gemini Omni · Flow · Jules',
+        tag: 'SCRIPT',
+        detail: 'Agents coordinate across tasks, write script.json configs, debug their own errors, and set up the live social channels plus reels.yashoo.me.',
+      },
+      {
+        id: 'gha',
+        label: 'GitHub Actions',
+        sublabel: 'TTS · HyperFrames · QA',
+        tag: 'RENDER',
+        detail: 'Cloud workflows synthesize voice audio, align captions, render 1080×1920 vertical MP4s, and run automated quality gates.',
+      },
+      {
+        id: 'bridge',
+        label: 'Drive Bridge',
+        sublabel: 'Apps Script Resumable v3',
+        tag: 'SYNC',
+        detail: 'Secret-authenticated Apps Script POST web app streams MP4s via Drive v3 Resumable Uploads with automatic deduplication.',
+      },
+      {
+        id: 'muse',
+        label: 'Muse Scheduler',
+        sublabel: 'Daily Prep & Event Alerts',
+        tag: 'PUBLISH',
+        detail: 'Automates daily cross-platform publishing while instant WhatsApp event notifications replace wasteful 30-minute polling loops.',
+      },
+      {
+        id: 'live',
+        label: '4 Live Channels',
+        sublabel: 'YT · TikTok · FB · IG',
+        tag: 'OUTPUT',
+        detail: 'Distributes finished shorts cleanly across YouTube Shorts, TikTok, Facebook Reels, and Instagram.',
+      },
     ],
     roleNote: 'AI Systems Architect — Designed the multi-agent topology, storage bridge, and event-driven cost optimizations.',
     techStack: ['GitHub Actions', 'Google Apps Script', 'Drive API v3', 'HyperFrames', 'Gemini TTS', 'WhatsApp Alerts'],
     externalUrl: 'https://reels.yashoo.me',
-    ctaLabel: 'Explore Live Output (reels.yashoo.me)',
+    ctaLabel: 'Explore Live Output',
     accentColor: '#eaff82',
     metaDomain: 'reels.yashoo.me',
   },
@@ -129,7 +186,6 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tier: 'flagship',
     statusBadge: 'LIVE',
     category: 'Multi-Tenant Portal',
-    filterTags: ['flagship', 'web-util'],
     title: 'OIS Creativa Giza',
     hook: 'Custom multi-tenant deployment on Eventology backend for Creativa Innovation Hub Giza hardware tracking.',
     originStory:
@@ -142,10 +198,34 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     architectureSummary:
       'Shared multi-tenant architecture layering bespoke routes and Creativa Giza branding directly over Eventology’s core backend APIs and data layer.',
     architectureNodes: [
-      { id: 'brand', label: 'Creativa UI', sublabel: 'Custom Routes & Identity', tag: 'TENANT' },
-      { id: 'gw', label: 'Shared API Layer', sublabel: 'Eventology Core Routes', tag: 'BACKEND' },
-      { id: 'auth', label: 'Scoped Access', sublabel: 'Role & Tenant Isolation', tag: 'AUTH' },
-      { id: 'ops', label: 'Fab & MVP Ops', sublabel: 'Tracking & Check-in', tag: 'PORTAL' },
+      {
+        id: 'brand',
+        label: 'Creativa UI',
+        sublabel: 'Custom Routes & Identity',
+        tag: 'TENANT',
+        detail: 'Bespoke visual theme and hub-specific route flows tailored to Creativa Innovation Hub Giza.',
+      },
+      {
+        id: 'gw',
+        label: 'Shared API Layer',
+        sublabel: 'Eventology Core Routes',
+        tag: 'BACKEND',
+        detail: 'Reuses Eventology API endpoints directly so fixes and upgrades roll out without duplicating server code.',
+      },
+      {
+        id: 'auth',
+        label: 'Scoped Access',
+        sublabel: 'Role & Tenant Isolation',
+        tag: 'AUTH',
+        detail: 'Enforces tenant-scoped visibility and role gates across organizers and fabrication leads.',
+      },
+      {
+        id: 'ops',
+        label: 'Fab & MVP Ops',
+        sublabel: 'Tracking & Check-in',
+        tag: 'PORTAL',
+        detail: 'Dedicated portal tracking hardware prototypes, lab sessions, and live event check-ins.',
+      },
     ],
     roleNote: 'Systems & Frontend Architect — Multi-tenant customization built on top of Eventology.',
     techStack: ['Next.js', 'Multi-Tenant Core', 'Eventology Backend', 'Supabase', 'Custom Routing'],
@@ -159,7 +239,6 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tier: 'flagship',
     statusBadge: 'LIVE',
     category: 'Education Platform',
-    filterTags: ['flagship', 'web-util'],
     title: 'Madrasati',
     hook: 'Production Egyptian K-12 platform built at the request of Dr. Mohamed Rabie for school sessions and lectures.',
     originStory:
@@ -172,10 +251,34 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     architectureSummary:
       'Multi-tenant Arabic-first platform integrating Next.js App Router, Supabase Postgres, Redis rate limiting, Turnstile verification, and direct OAuth.',
     architectureNodes: [
-      { id: 'portal', label: 'Arabic RTL UI', sublabel: 'Students · Parents · Staff', tag: 'CLIENT' },
-      { id: 'auth', label: 'Auth & Security', sublabel: 'OAuth · OTP · Turnstile', tag: 'GUARD' },
-      { id: 'redis', label: 'Upstash Redis', sublabel: 'Rate Limiting & Cache', tag: 'EDGE' },
-      { id: 'db', label: 'Supabase Postgres', sublabel: 'Multi-Tenant K-12 Data', tag: 'CORE' },
+      {
+        id: 'portal',
+        label: 'Arabic RTL UI',
+        sublabel: 'Students · Parents · Staff',
+        tag: 'CLIENT',
+        detail: 'Large-type Arabic-first interface optimized for phone ergonomics across 15 Egyptian K-12 grades and Baccalaureate tracks.',
+      },
+      {
+        id: 'auth',
+        label: 'Auth & Security',
+        sublabel: 'OAuth · OTP · Turnstile',
+        tag: 'GUARD',
+        detail: 'Combines direct Google OAuth with Gmail SMTP OTP codes and Cloudflare Turnstile bot protection.',
+      },
+      {
+        id: 'redis',
+        label: 'Upstash Redis',
+        sublabel: 'Rate Limiting & Cache',
+        tag: 'EDGE',
+        detail: 'Edge-fast rate limiting protects login, OTP dispatch, and session booking endpoints from abuse.',
+      },
+      {
+        id: 'db',
+        label: 'Supabase Postgres',
+        sublabel: 'Multi-Tenant K-12 Data',
+        tag: 'CORE',
+        detail: 'Stores schools, curricula, recorded lecture catalogs, bookings, and attendance records with strict scoping.',
+      },
     ],
     roleNote: 'Lead Developer & Architect — Requested by Dr. Mohamed Rabie for real school deployment.',
     techStack: ['Next.js', 'Supabase', 'Upstash Redis', 'Cloudflare Turnstile', 'Direct OAuth', 'Arabic RTL'],
@@ -189,7 +292,6 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tier: 'flagship',
     statusBadge: 'LIVE',
     category: '3D Simulation',
-    filterTags: ['flagship'],
     title: 'PneumoVibe',
     hook: 'Interactive 3D software simulation built to visualize and pitch an ISEF solar-panel cleaning drone concept.',
     originStory:
@@ -202,10 +304,34 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     architectureSummary:
       'Client-side 3D simulation running procedural solar-array geometry, kinematic swarm control, cockpit HUD telemetry, and Web Audio synthesis.',
     architectureNodes: [
-      { id: 'scene', label: '3D Solar Scene', sublabel: 'Three.js Procedural Array', tag: 'RENDER' },
-      { id: 'sim', label: 'Fleet Simulation', sublabel: 'Swarm & Storm Physics', tag: 'MODEL' },
-      { id: 'hud', label: 'FPV Cockpit HUD', sublabel: 'Joysticks & Telemetry', tag: 'CTRL' },
-      { id: 'audio', label: 'Web Audio Synth', sublabel: 'Live Flight Feedback', tag: 'AUDIO' },
+      {
+        id: 'scene',
+        label: '3D Solar Scene',
+        sublabel: 'Three.js Procedural Array',
+        tag: 'RENDER',
+        detail: 'Generates the desert terrain and solar panel grid procedurally in Three.js for lightweight, fast loading.',
+      },
+      {
+        id: 'sim',
+        label: 'Fleet Simulation',
+        sublabel: 'Swarm & Storm Physics',
+        tag: 'MODEL',
+        detail: 'Drives autonomous flight paths, hover clearances, and dynamic dust-storm scenarios in real time.',
+      },
+      {
+        id: 'hud',
+        label: 'FPV Cockpit HUD',
+        sublabel: 'Joysticks & Telemetry',
+        tag: 'CTRL',
+        detail: 'Provides live telemetry readouts, camera mode switching, and mobile virtual touch joysticks.',
+      },
+      {
+        id: 'audio',
+        label: 'Web Audio Synth',
+        sublabel: 'Live Flight Feedback',
+        tag: 'AUDIO',
+        detail: 'Synthesizes responsive rotor hum and UI cues directly in the browser without external audio packs.',
+      },
     ],
     roleNote: 'Software Simulation Builder — Interactive 3D software visualization/game created to pitch the ISEF concept (software demo, not hardware ownership).',
     techStack: ['Three.js', 'React', 'Web Audio API', 'Procedural 3D', 'Virtual Joysticks'],
@@ -220,7 +346,6 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tier: 'lab',
     statusBadge: 'LAB TOOL',
     category: 'Automation',
-    filterTags: ['lab', 'ai-auto'],
     title: 'CA — Certificate Automator',
     hook: 'Built after being asked to make 150 certificates manually; bulk-exports bilingual batches from Sheets.',
     originStory:
@@ -233,10 +358,34 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     architectureSummary:
       'Browser-based studio mapping spreadsheet columns onto an HTML5 Canvas template, streaming rendered PNG/PDF outputs into a downloadable ZIP.',
     architectureNodes: [
-      { id: 'tpl', label: 'Template', sublabel: 'Image / Sample Canvas', tag: 'INPUT' },
-      { id: 'data', label: 'Sheets / CSV', sublabel: 'Recipient Rows', tag: 'DATA' },
-      { id: 'canvas', label: 'RTL/LTR Canvas', sublabel: 'Drag & Style Layers', tag: 'STUDIO' },
-      { id: 'zip', label: 'Chunked Export', sublabel: 'JSZip / Batch PDF', tag: 'OUTPUT' },
+      {
+        id: 'tpl',
+        label: 'Template',
+        sublabel: 'Image / Sample Canvas',
+        tag: 'INPUT',
+        detail: 'Accepts uploaded certificate designs or Drive links directly inside the browser workspace.',
+      },
+      {
+        id: 'data',
+        label: 'Sheets / CSV',
+        sublabel: 'Recipient Rows',
+        tag: 'DATA',
+        detail: 'Parses public Google Sheets CSV exports and local spreadsheets with zero backend API keys.',
+      },
+      {
+        id: 'canvas',
+        label: 'RTL/LTR Canvas',
+        sublabel: 'Drag & Style Layers',
+        tag: 'STUDIO',
+        detail: 'Interactive coordinate editor supporting proper Arabic RTL shaping alongside English LTR typography.',
+      },
+      {
+        id: 'zip',
+        label: 'Chunked Export',
+        sublabel: 'JSZip / Batch PDF',
+        tag: 'OUTPUT',
+        detail: 'Renders certificates in throttled chunks into a single compressed ZIP archive.',
+      },
     ],
     roleNote: 'Solo Lab Build — Full client-side canvas engine and batch automation UI.',
     techStack: ['React', 'HTML5 Canvas', 'JSZip', 'Arabic RTL Fonts', 'Google Sheets CSV'],
@@ -250,7 +399,6 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tier: 'lab',
     statusBadge: 'LAB TOOL',
     category: 'Psychology Lab',
-    filterTags: ['lab', 'web-util'],
     title: 'Personality Compass',
     hook: 'Interactive 25-scenario assessment promoted out of maintenance with shareable archetype results.',
     originStory:
@@ -262,9 +410,27 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     architectureSummary:
       'Decoupled client-side quiz state machine feeding a multi-dimensional scoring engine and shareable result view.',
     architectureNodes: [
-      { id: 'q', label: '25 Scenarios', sublabel: 'Keyboard & Touch Flow', tag: 'INPUT' },
-      { id: 'score', label: 'Scoring Engine', sublabel: 'Axis & Archetype Math', tag: 'LOGIC' },
-      { id: 'card', label: 'Result Card', sublabel: 'EN / AR Shareable View', tag: 'OUTPUT' },
+      {
+        id: 'q',
+        label: '25 Scenarios',
+        sublabel: 'Keyboard & Touch Flow',
+        tag: 'INPUT',
+        detail: 'Fluid card progression with keyboard shortcuts and saved state across refreshes.',
+      },
+      {
+        id: 'score',
+        label: 'Scoring Engine',
+        sublabel: 'Axis & Archetype Math',
+        tag: 'LOGIC',
+        detail: 'Pure TypeScript scoring module decoupled from view components for easy calibration.',
+      },
+      {
+        id: 'card',
+        label: 'Result Card',
+        sublabel: 'EN / AR Shareable View',
+        tag: 'OUTPUT',
+        detail: 'Generates crisp bilingual archetype summaries with instant sharing.',
+      },
     ],
     roleNote: 'Creator & Frontend Engineer — Interactive assessment architecture and scoring system.',
     techStack: ['React', 'TypeScript', 'Framer Motion', 'Bilingual EN/AR', 'LocalStorage'],
@@ -277,7 +443,6 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tier: 'lab',
     statusBadge: 'LAB TOOL',
     category: 'Privacy Tool',
-    filterTags: ['lab', 'web-util'],
     title: 'WhatsApp Viewer',
     hook: '100% local browser reader and analytics viewer for exported WhatsApp .zip and .txt chats.',
     originStory:
@@ -289,9 +454,27 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     architectureSummary:
       'Zero-backend decompression pipeline using JSZip in memory, regex transcript parsing, Blob media mapping, and client-side search/stats.',
     architectureNodes: [
-      { id: 'zip', label: 'Local .zip/.txt', sublabel: 'Zero Server Upload', tag: 'PRIVATE' },
-      { id: 'parse', label: 'Locale Parser', sublabel: 'AR / EN / iOS / Android', tag: 'ENGINE' },
-      { id: 'ui', label: 'Chat & Media UI', sublabel: 'Opus Audio · Search', tag: 'VIEW' },
+      {
+        id: 'zip',
+        label: 'Local .zip/.txt',
+        sublabel: 'Zero Server Upload',
+        tag: 'PRIVATE',
+        detail: 'Files are decompressed strictly in browser RAM using JSZip — nothing ever touches a server.',
+      },
+      {
+        id: 'parse',
+        label: 'Locale Parser',
+        sublabel: 'AR / EN / iOS / Android',
+        tag: 'ENGINE',
+        detail: 'Normalizes Arabic-Indic digits, Unicode direction marks, and Android/iOS export formats.',
+      },
+      {
+        id: 'ui',
+        label: 'Chat & Media UI',
+        sublabel: 'Opus Audio · Search',
+        tag: 'VIEW',
+        detail: 'Replays voice notes, photos, and full-text highlighted search with managed Blob URL cleanup.',
+      },
     ],
     roleNote: 'Solo Lab Build — Client-side parser, media lightbox, and privacy-first architecture.',
     techStack: ['React', 'JSZip', 'Web Audio', 'Multi-Locale Parser', '100% Local'],
@@ -304,21 +487,38 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tier: 'lab',
     statusBadge: 'LAB TOOL',
     category: 'Smart Utility',
-    filterTags: ['lab', 'web-util'],
     title: 'Dynamic QR',
     hook: 'Mutable destination QR codes with password/PIN-protected editing and live scan analytics.',
     originStory:
       'Printing posters only to realize a registration link changed wastes time and money. Dynamic QR issues a permanent short redirect link so the printed code stays valid while the target destination can be updated securely anytime.',
     engineeringChallenges: [
-      'Combined serverless edge redirects (`api/r/[id].js`) with Supabase cloud persistence and local cache fallback.',
+      'Combined serverless edge redirects (api/r/[id].js) with Supabase cloud persistence and local cache fallback.',
       'Logged scan device/browser breakdowns without blocking the visitor’s redirect latency.',
     ],
     architectureSummary:
-      'Short-link redirect endpoint backed by Supabase `qr_codes` and `qr_scan_logs` tables, paired with SHA-256 password verification in the studio UI.',
+      'Short-link redirect endpoint backed by Supabase qr_codes and qr_scan_logs tables, paired with SHA-256 password verification in the studio UI.',
     architectureNodes: [
-      { id: 'studio', label: 'QR Studio', sublabel: 'Create · PIN Edit · Export', tag: 'UI' },
-      { id: 'edge', label: '/r/:id Redirect', sublabel: 'Serverless Resolver', tag: 'API' },
-      { id: 'db', label: 'Supabase Logs', sublabel: 'Targets & Scan Metrics', tag: 'DATA' },
+      {
+        id: 'studio',
+        label: 'QR Studio',
+        sublabel: 'Create · PIN Edit · Export',
+        tag: 'UI',
+        detail: 'Creates short redirect codes with SHA-256 hashed edit PINs and downloadable QR images.',
+      },
+      {
+        id: 'edge',
+        label: '/r/:id Redirect',
+        sublabel: 'Serverless Resolver',
+        tag: 'API',
+        detail: 'Fast Vercel serverless resolver looks up the live target URL and forwards visitors instantly.',
+      },
+      {
+        id: 'db',
+        label: 'Supabase Logs',
+        sublabel: 'Targets & Scan Metrics',
+        tag: 'DATA',
+        detail: 'Stores mutable redirect targets alongside non-blocking scan device and timestamp metrics.',
+      },
     ],
     roleNote: 'Solo Lab Build — Full-stack redirect resolver, analytics UI, and Supabase keep-alive.',
     techStack: ['React', 'Vercel Functions', 'Supabase', 'Web Crypto SHA-256', 'QRCode'],
@@ -331,21 +531,38 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tier: 'lab',
     statusBadge: 'LAB TOOL',
     category: 'Email Client',
-    filterTags: ['lab', 'web-util'],
     title: 'APmail',
     hook: 'Custom Gmail web client experiment powered solely by IMAP/SMTP and Google App Passwords.',
     originStory:
       'I built APmail to explore raw mail protocols without relying on full OAuth inbox suites or bloated webmail skins. It bridges a clean browser inbox directly to Gmail over IMAP/SMTP using a revocable 16-character App Password.',
     engineeringChallenges: [
-      'Consolidated all mail endpoints into a single serverless catch-all router (`api/apmail.js`) to stay within Vercel Hobby function limits.',
+      'Consolidated all mail endpoints into a single serverless catch-all router (api/apmail.js) to stay within Vercel Hobby function limits.',
       'Encrypted session credentials in transit with clean MIME parsing, folder mapping, and responsive mobile triage.',
     ],
     architectureSummary:
       'React mail client talking to a consolidated Node serverless IMAP/SMTP gateway with zero permanent password storage.',
     architectureNodes: [
-      { id: 'ui', label: 'APmail Client', sublabel: 'Triage · Compose · Mobile', tag: 'UI' },
-      { id: 'api', label: 'Unified API', sublabel: 'api/apmail.js Router', tag: 'GATEWAY' },
-      { id: 'mail', label: 'Gmail Servers', sublabel: 'IMAP / SMTP + App Key', tag: 'PROTOCOL' },
+      {
+        id: 'ui',
+        label: 'APmail Client',
+        sublabel: 'Triage · Compose · Mobile',
+        tag: 'UI',
+        detail: 'Responsive inbox interface supporting folders, message previews, replies, and mobile triage.',
+      },
+      {
+        id: 'api',
+        label: 'Unified API',
+        sublabel: 'api/apmail.js Router',
+        tag: 'GATEWAY',
+        detail: 'Single consolidated serverless router handles IMAP/SMTP actions inside Hobby function quotas.',
+      },
+      {
+        id: 'mail',
+        label: 'Gmail Servers',
+        sublabel: 'IMAP / SMTP + App Key',
+        tag: 'PROTOCOL',
+        detail: 'Connects directly using a revocable 16-character App Password with zero permanent storage.',
+      },
     ],
     roleNote: 'Solo Lab Build — Protocol bridge, unified serverless API, and responsive mail UI.',
     techStack: ['React', 'Node.js', 'IMAP / SMTP', 'ImapFlow', 'Nodemailer'],
@@ -358,21 +575,38 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tier: 'lab',
     statusBadge: 'ARCHIVE',
     category: 'Search Engine',
-    filterTags: ['lab', 'web-util'],
     title: 'Thanawya Archive',
     hook: 'Multi-year cohort examination search archive starting from 2026 using zero-allocation Web Workers.',
     originStory:
       'National exam result portals frequently freeze under traffic spikes and lack flexible name search. I built an offline-first browser search engine that decompresses a compact dataset once inside a Web Worker and queries hundreds of thousands of student rows instantaneously.',
     engineeringChallenges: [
-      'Refactored Levenshtein fuzzy search in the Web Worker to use reusable flat typed buffers (`prevRow`, `currRow`), eliminating garbage-collection spikes across 700,000+ records.',
+      'Refactored Levenshtein fuzzy search in the Web Worker to use reusable flat typed buffers (prevRow, currRow), eliminating garbage-collection spikes across 700,000+ records.',
       'Designed clean Arabic RTL cards, instant sub-filtering, and cohort architecture ready to expand beyond 2026.',
     ],
     architectureSummary:
       'Browser-side compressed dataset loaded into a dedicated Web Worker with flat-buffer fuzzy matching and paginated RTL rendering.',
     architectureNodes: [
-      { id: 'gz', label: 'Compressed Data', sublabel: 'Gzipped Cohort Archive', tag: 'STORE' },
-      { id: 'wk', label: 'Web Worker', sublabel: 'Flat-Buffer Fuzzy Search', tag: 'COMPUTE' },
-      { id: 'ui', label: 'RTL Result Grid', sublabel: 'Instant Filter & Sort', tag: 'UI' },
+      {
+        id: 'gz',
+        label: 'Compressed Data',
+        sublabel: 'Gzipped Cohort Archive',
+        tag: 'STORE',
+        detail: 'Compact gzipped archive streams into browser memory once per session with zero server lookups.',
+      },
+      {
+        id: 'wk',
+        label: 'Web Worker',
+        sublabel: 'Flat-Buffer Fuzzy Search',
+        tag: 'COMPUTE',
+        detail: 'Zero-allocation typed-array Levenshtein search scans 700,000+ rows without blocking the UI thread.',
+      },
+      {
+        id: 'ui',
+        label: 'RTL Result Grid',
+        sublabel: 'Instant Filter & Sort',
+        tag: 'UI',
+        detail: 'Paginated Arabic RTL cards deliver instant filtering, sorting, and seat-number lookups.',
+      },
     ],
     roleNote: 'Solo Lab Build — Web Worker memory optimization and Arabic search UI.',
     techStack: ['Web Workers', 'Typed Arrays', 'Gzip Streams', 'React', 'Arabic RTL'],
@@ -385,11 +619,10 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tier: 'lab',
     statusBadge: 'LAB TOOL',
     category: 'Systems Prototype',
-    filterTags: ['lab', 'ai-auto'],
     title: 'YD — Local Python–Web Bridge',
     hook: 'Desktop Python daemon paired with a React browser interface for local stream inspection and batch queuing.',
     originStory:
-      'Web apps cannot spawn native media tools directly due to browser sandboxing. YD is my engineering prototype exploring a lightweight local Python HTTP companion daemon (`yd_companion.py`) bridged cleanly to a browser dashboard with real-time queue polling.',
+      'Web apps cannot spawn native media tools directly due to browser sandboxing. YD is my engineering prototype exploring a lightweight local Python HTTP companion daemon (yd_companion.py) bridged cleanly to a browser dashboard with real-time queue polling.',
     engineeringChallenges: [
       'Built bidirectional localhost health checks so the UI adapts immediately between connected and waiting-for-daemon states.',
       'Structured asynchronous batch playlist processing and progress tracking without freezing the browser interface.',
@@ -397,9 +630,27 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     architectureSummary:
       'Two-process desktop architecture: a React control frontend communicating over localhost HTTP with a lightweight Python companion process.',
     architectureNodes: [
-      { id: 'web', label: 'React Control UI', sublabel: 'Queue & Quality Picker', tag: 'WEB' },
-      { id: 'ipc', label: 'Localhost Bridge', sublabel: 'JSON Health & Task API', tag: 'IPC' },
-      { id: 'py', label: 'Python Daemon', sublabel: 'yd_companion.py Worker', tag: 'LOCAL' },
+      {
+        id: 'web',
+        label: 'React Control UI',
+        sublabel: 'Queue & Quality Picker',
+        tag: 'WEB',
+        detail: 'Browser dashboard manages batch queues, format selectors, and live task status feedback.',
+      },
+      {
+        id: 'ipc',
+        label: 'Localhost Bridge',
+        sublabel: 'JSON Health & Task API',
+        tag: 'IPC',
+        detail: 'Bidirectional localhost HTTP polling detects whether the Python daemon is active or waiting.',
+      },
+      {
+        id: 'py',
+        label: 'Python Daemon',
+        sublabel: 'yd_companion.py Worker',
+        tag: 'LOCAL',
+        detail: 'Lightweight local companion process handles asynchronous native stream inspection and queuing.',
+      },
     ],
     roleNote: 'Systems Prototype — Exploring local daemon ↔ browser bridge communication.',
     techStack: ['Python', 'React', 'Localhost HTTP Bridge', 'Async Queuing', 'TypeScript'],
@@ -412,7 +663,6 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tier: 'lab',
     statusBadge: 'LAB TOOL',
     category: 'Networking Study',
-    filterTags: ['lab'],
     title: 'Proxy — XOR Reverse-Proxy Study',
     hook: 'Web networking experiment studying Service Worker request interception, Wisp transport, and XOR encoding.',
     originStory:
@@ -424,10 +674,34 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     architectureSummary:
       'Service Worker interception pipeline pairing XOR URL payload encoding with configurable BareMux/Epoxy transport endpoints and live diagnostics.',
     architectureNodes: [
-      { id: 'ui', label: 'URL Input', sublabel: 'Target Serialization', tag: 'CLIENT' },
-      { id: 'xor', label: 'XOR Codec', sublabel: 'Encoded Path Payload', tag: 'CODEC' },
-      { id: 'sw', label: 'Service Worker', sublabel: 'UV Request Intercept', tag: 'SW' },
-      { id: 'tx', label: 'BareMux / Wisp', sublabel: 'Transport Relay', tag: 'NET' },
+      {
+        id: 'ui',
+        label: 'URL Input',
+        sublabel: 'Target Serialization',
+        tag: 'CLIENT',
+        detail: 'Validates and prepares target request URLs for client-side codec transformation.',
+      },
+      {
+        id: 'xor',
+        label: 'XOR Codec',
+        sublabel: 'Encoded Path Payload',
+        tag: 'CODEC',
+        detail: 'Applies reversible character-level XOR encoding to serialize targets into clean request paths.',
+      },
+      {
+        id: 'sw',
+        label: 'Service Worker',
+        sublabel: 'UV Request Intercept',
+        tag: 'SW',
+        detail: 'Intercepts fetch events in the browser and rewrites response headers for sandboxed playback.',
+      },
+      {
+        id: 'tx',
+        label: 'BareMux / Wisp',
+        sublabel: 'Transport Relay',
+        tag: 'NET',
+        detail: 'Pluggable transport layer multiplexing browser requests through configurable Wisp/Epoxy endpoints.',
+      },
     ],
     roleNote: 'Academic Networking Study — Service Worker interception and transport diagnostics.',
     techStack: ['Service Workers', 'BareMux / Wisp', 'XOR Encoding', 'TypeScript', 'Diagnostics'],
@@ -435,12 +709,4 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     ctaLabel: 'Open Networking Study',
     accentColor: '#d98cb6',
   },
-];
-
-export const LOADOUT_FILTERS: { id: LoadoutFilter; label: string }[] = [
-  { id: 'all', label: 'All Loadout' },
-  { id: 'flagship', label: 'Production & AI' },
-  { id: 'lab', label: 'Lab Tools' },
-  { id: 'ai-auto', label: 'AI & Automation' },
-  { id: 'web-util', label: 'Web & Systems' },
 ];

@@ -1,20 +1,26 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowUpRight,
-  CheckCircle2,
-  Clapperboard,
+  ChevronLeft,
+  ChevronRight,
   Cpu,
-  Play,
   Radio,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { isReelsHost } from '../../types/routes';
 import {
-  RECENT_EPISODES,
-  REELS_CHANNELS,
-  REELS_PIPELINE_STAGES,
-  type ReelsChannel,
-} from './reelsData';
+  isSoundMuted,
+  playButtonHover,
+  playHoverTick,
+  playLaunchClick,
+  playNodeSelect,
+  playToggleSound,
+  setSoundMuted,
+} from '../Dashboard/soundFx';
+import { REELS_CHANNELS, REELS_PIPELINE_STAGES, type ReelsChannel } from './reelsData';
 import './reelsHub.css';
 
 interface YashooReelsHubProps {
@@ -44,7 +50,17 @@ const ChannelIcon: React.FC<{ id: ReelsChannel['id'] }> = ({ id }) => {
     case 'instagram':
     default:
       return (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
           <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
           <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
@@ -55,8 +71,14 @@ const ChannelIcon: React.FC<{ id: ReelsChannel['id'] }> = ({ id }) => {
 
 export const YashooReelsHub: React.FC<YashooReelsHubProps> = ({ onBack }) => {
   const onSubdomain = isReelsHost();
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const [isMuted, setIsMuted] = useState<boolean>(() => isSoundMuted());
+  const [activeStageIndex, setActiveStageIndex] = useState<number>(0);
+
+  const activeStage = REELS_PIPELINE_STAGES[activeStageIndex];
 
   const handleBackToLab = () => {
+    playLaunchClick();
     if (onSubdomain) {
       window.location.href = 'https://yashoo.me';
     } else {
@@ -64,15 +86,88 @@ export const YashooReelsHub: React.FC<YashooReelsHubProps> = ({ onBack }) => {
     }
   };
 
+  const handleToggleMute = useCallback(() => {
+    setIsMuted((prev) => {
+      const next = !prev;
+      setSoundMuted(next);
+      playToggleSound(!next);
+      return next;
+    });
+  }, []);
+
+  const handleSelectStage = (idx: number) => {
+    if (idx === activeStageIndex) {
+      playNodeSelect();
+      return;
+    }
+    setActiveStageIndex(idx);
+    playNodeSelect();
+  };
+
+  const handleStepStage = (dir: -1 | 1) => {
+    const next = (activeStageIndex + dir + REELS_PIPELINE_STAGES.length) % REELS_PIPELINE_STAGES.length;
+    setActiveStageIndex(next);
+    playNodeSelect();
+  };
+
+  const handlePortalMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!window.matchMedia('(hover: hover)').matches) return;
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const rx = ((y - rect.height / 2) / rect.height) * -5;
+    const ry = ((x - rect.width / 2) / rect.width) * 5;
+    el.style.setProperty('--mx', `${x}px`);
+    el.style.setProperty('--my', `${y}px`);
+    el.style.transform = `perspective(820px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
+  };
+
+  const handlePortalLeave = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.currentTarget.style.transform = '';
+  };
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    if (!window.matchMedia('(hover: hover)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let rafId = 0;
+    let gx = -999;
+    let gy = -999;
+
+    const flush = () => {
+      rafId = 0;
+      el.style.setProperty('--gx', `${gx}px`);
+      el.style.setProperty('--gy', `${gy}px`);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      gx = e.clientX;
+      gy = e.clientY;
+      if (!rafId) rafId = window.requestAnimationFrame(flush);
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   return (
-    <div className="reels-hub">
+    <div ref={rootRef} className="reels-hub">
       <div className="reels-grid-bg" aria-hidden="true" />
+      <div className="reels-cursor-glow" aria-hidden="true" />
+      <div className="reels-scanlines" aria-hidden="true" />
 
       <header className="reels-header">
         <div className="reels-container reels-header-inner">
           <button
             type="button"
             onClick={handleBackToLab}
+            onMouseEnter={playButtonHover}
             className="reels-back-btn"
             aria-label="Back to The LAB"
           >
@@ -80,56 +175,74 @@ export const YashooReelsHub: React.FC<YashooReelsHubProps> = ({ onBack }) => {
             <span>The LAB</span>
           </button>
 
-          <div className="reels-status-pill">
-            <span className="reels-status-dot" aria-hidden="true" />
-            <span>AUTONOMOUS AI FACTORY</span>
+          <div className="reels-header-right">
+            <div className="reels-status-pill">
+              <span className="reels-status-dot" aria-hidden="true" />
+              <span className="reels-status-text">AUTONOMOUS AI FACTORY</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleToggleMute}
+              onMouseEnter={playButtonHover}
+              className={`reels-sfx-btn${isMuted ? ' is-muted' : ' is-on'}`}
+              aria-label={isMuted ? 'Enable interface sound effects' : 'Mute interface sound effects'}
+              aria-pressed={!isMuted}
+            >
+              <span className="reels-sfx-led" aria-hidden="true" />
+              {isMuted ? (
+                <VolumeX size={15} aria-hidden="true" />
+              ) : (
+                <Volume2 size={15} aria-hidden="true" />
+              )}
+              <span className="reels-sfx-label">{isMuted ? 'SFX OFF' : 'SFX ON'}</span>
+            </button>
           </div>
         </div>
       </header>
 
       <main className="reels-container reels-main">
+        {/* Framed Banner + Official Square Logo Centerpiece */}
         <section className="reels-hero">
-          <div className="reels-avatar-wrap">
+          <div className="reels-banner-frame">
             <img
-              src="/yasen-avatar.png"
-              alt="Yasen Ahmed (Yashoo)"
-              className="reels-avatar"
-              width={92}
-              height={92}
+              src="/yashoo-reels-banner.jpg"
+              alt="Learn English with Yashoo banner"
+              className="reels-banner-img"
+              width={1400}
+              height={788}
             />
-            <span className="reels-avatar-badge" aria-hidden="true">
-              <Clapperboard size={14} />
-            </span>
+            <div className="reels-banner-fade" aria-hidden="true" />
+          </div>
+
+          <div className="reels-avatar-wrap">
+            <span className="hud-corner hud-tl" aria-hidden="true" />
+            <span className="hud-corner hud-tr" aria-hidden="true" />
+            <span className="hud-corner hud-bl" aria-hidden="true" />
+            <span className="hud-corner hud-br" aria-hidden="true" />
+            <img
+              src="/yashoo-reels-logo.png"
+              alt="Yashoo Reels official logo"
+              className="reels-avatar"
+              width={116}
+              height={116}
+            />
           </div>
 
           <h1 className="reels-title">Yashoo Reels</h1>
           <p className="reels-subtitle">
-            Daily interactive English shorts written, voiced, rendered, QA-checked, and published by coordinated AI agents. Built by Yasen Ahmed.
+            Autonomous daily short-form video factory built by Yasen Ahmed — scripted, rendered, bridged, and published by coordinated AI agents.
           </p>
-
-          <div className="reels-metrics-row">
-            <div className="reels-metric">
-              <span className="reels-metric-val">16+</span>
-              <span className="reels-metric-label">Verified Episodes</span>
-            </div>
-            <div className="reels-metric">
-              <span className="reels-metric-val">1080×1920</span>
-              <span className="reels-metric-label">30fps Vertical</span>
-            </div>
-            <div className="reels-metric">
-              <span className="reels-metric-val">6:00 PM</span>
-              <span className="reels-metric-label">Daily Drop (Cairo)</span>
-            </div>
-          </div>
         </section>
 
+        {/* Interactive Game-Portal Channel Grid */}
         <section className="reels-section" aria-labelledby="channels-heading">
           <div className="reels-section-head">
             <h2 id="channels-heading" className="reels-section-title">
               <Radio size={17} aria-hidden="true" />
               Watch on Live Channels
             </h2>
-            <span className="reels-section-meta">4 Platforms</span>
+            <span className="reels-section-meta">4 PORTALS</span>
           </div>
 
           <div className="reels-channels-grid">
@@ -140,11 +253,25 @@ export const YashooReelsHub: React.FC<YashooReelsHubProps> = ({ onBack }) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="reels-channel-card"
+                style={{ '--portal-accent': channel.accentColor } as React.CSSProperties}
+                onMouseEnter={playHoverTick}
+                onMouseMove={handlePortalMove}
+                onMouseLeave={handlePortalLeave}
+                onClick={playLaunchClick}
               >
+                <div className="reels-portal-spotlight" aria-hidden="true" />
+                <span className="lock-bracket lock-tl" aria-hidden="true" />
+                <span className="lock-bracket lock-tr" aria-hidden="true" />
+                <span className="lock-bracket lock-bl" aria-hidden="true" />
+                <span className="lock-bracket lock-br" aria-hidden="true" />
+
                 <div className="reels-channel-top">
                   <span
                     className="reels-channel-icon"
-                    style={{ color: channel.accentColor, borderColor: `${channel.accentColor}40` }}
+                    style={{
+                      color: channel.accentColor,
+                      borderColor: `${channel.accentColor}55`,
+                    }}
                   >
                     <ChannelIcon id={channel.id} />
                   </span>
@@ -152,62 +279,123 @@ export const YashooReelsHub: React.FC<YashooReelsHubProps> = ({ onBack }) => {
                     <ArrowUpRight size={17} />
                   </span>
                 </div>
+
                 <div className="reels-channel-body">
                   <h3 className="reels-channel-name">{channel.platform}</h3>
                   <p className="reels-channel-handle">{channel.handle}</p>
                   <p className="reels-channel-desc">{channel.description}</p>
+                </div>
+
+                <div className="reels-portal-foot">
+                  <span>ENTER PORTAL</span>
+                  <ArrowUpRight size={13} aria-hidden="true" />
                 </div>
               </a>
             ))}
           </div>
         </section>
 
+        {/* Interactive Pipeline Node Inspector */}
         <section className="reels-section" aria-labelledby="pipeline-heading">
           <div className="reels-section-head">
             <h2 id="pipeline-heading" className="reels-section-title">
               <Cpu size={17} aria-hidden="true" />
               How the AI Factory Runs
             </h2>
-            <span className="reels-section-meta">Zero Manual Rendering</span>
+            <span className="reels-section-meta">INTERACTIVE INSPECTOR</span>
           </div>
 
-          <div className="reels-pipeline-grid">
-            {REELS_PIPELINE_STAGES.map((stage, idx) => (
-              <div key={stage.step} className="reels-stage-card">
-                <div className="reels-stage-top">
-                  <span className="reels-stage-num">{stage.step}</span>
-                  {idx < REELS_PIPELINE_STAGES.length - 1 ? (
-                    <span className="reels-stage-connector" aria-hidden="true">→</span>
-                  ) : null}
-                </div>
-                <h3 className="reels-stage-title">{stage.title}</h3>
-                <p className="reels-stage-tools">{stage.tools}</p>
-                <p className="reels-stage-detail">{stage.detail}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+          <div className="reels-inspector-shell">
+            <div className="reels-stage-selector" role="tablist" aria-label="AI pipeline stages">
+              {REELS_PIPELINE_STAGES.map((stage, idx) => {
+                const isSelected = idx === activeStageIndex;
+                return (
+                  <button
+                    key={stage.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => handleSelectStage(idx)}
+                    onMouseEnter={playButtonHover}
+                    className={`reels-node-btn${isSelected ? ' is-active' : ''}`}
+                  >
+                    <span className="lock-bracket lock-tl" aria-hidden="true" />
+                    <span className="lock-bracket lock-tr" aria-hidden="true" />
+                    <span className="lock-bracket lock-bl" aria-hidden="true" />
+                    <span className="lock-bracket lock-br" aria-hidden="true" />
+                    <span className="reels-node-step">STAGE {stage.step}</span>
+                    <span className="reels-node-label">{stage.shortLabel}</span>
+                    {isSelected ? (
+                      <motion.span
+                        layoutId="reelsActiveStageBar"
+                        className="reels-node-active-bar"
+                        transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                      />
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
 
-        <section className="reels-section" aria-labelledby="episodes-heading">
-          <div className="reels-section-head">
-            <h2 id="episodes-heading" className="reels-section-title">
-              <Play size={17} aria-hidden="true" />
-              Recent Verified Releases
-            </h2>
-            <span className="reels-section-meta">Latest 6</span>
-          </div>
-
-          <div className="reels-episodes-list">
-            {RECENT_EPISODES.map((ep) => (
-              <div key={ep.code} className="reels-episode-row">
-                <span className="reels-ep-code">{ep.code}</span>
-                <span className="reels-ep-title">{ep.title}</span>
-                <span className="reels-ep-status">
-                  <CheckCircle2 size={14} aria-hidden="true" />
-                  {ep.status}
+            <div className="reels-inspector-panel" role="tabpanel" aria-live="polite">
+              <div className="reels-inspector-top">
+                <span className="reels-inspector-code">
+                  STAGE {activeStage.step} // 0{REELS_PIPELINE_STAGES.length}
                 </span>
+
+                <div className="reels-inspector-nav">
+                  <button
+                    type="button"
+                    onClick={() => handleStepStage(-1)}
+                    onMouseEnter={playButtonHover}
+                    className="reels-step-btn"
+                    aria-label="Previous pipeline stage"
+                  >
+                    <ChevronLeft size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleStepStage(1)}
+                    onMouseEnter={playButtonHover}
+                    className="reels-step-btn"
+                    aria-label="Next pipeline stage"
+                  >
+                    <ChevronRight size={15} />
+                  </button>
+                </div>
               </div>
-            ))}
+
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeStage.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  className="reels-inspector-body"
+                >
+                  <h3 className="reels-inspector-title">{activeStage.title}</h3>
+                  <p className="reels-inspector-summary">{activeStage.summary}</p>
+
+                  <ul className="reels-inspector-list">
+                    {activeStage.highlights.map((item) => (
+                      <li key={item}>
+                        <span className="reels-list-chevron" aria-hidden="true">▸</span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="reels-tools-row">
+                    {activeStage.tools.map((tool) => (
+                      <span key={tool} className="reels-tool-chip">
+                        {tool}
+                      </span>
+                    ))}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
         </section>
       </main>
@@ -216,8 +404,16 @@ export const YashooReelsHub: React.FC<YashooReelsHubProps> = ({ onBack }) => {
         <div className="reels-container reels-footer-inner">
           <span>© 2026 Yashoo Reels · Built by Yasen Ahmed</span>
           <div className="reels-footer-links">
-            <a href="https://yashoo.me">yashoo.me</a>
-            <a href="https://github.com/Yasen-A7med/LAB" target="_blank" rel="noopener noreferrer">
+            <a href="https://yashoo.me" onMouseEnter={playButtonHover} onClick={playLaunchClick}>
+              yashoo.me
+            </a>
+            <a
+              href="https://github.com/Yasen-A7med/LAB"
+              target="_blank"
+              rel="noopener noreferrer"
+              onMouseEnter={playButtonHover}
+              onClick={playLaunchClick}
+            >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z" />
               </svg>

@@ -8,16 +8,13 @@ export interface ReelsChannel {
 }
 
 export interface PipelineStage {
-  step: string;
+  id: string;
+  step: '01' | '02' | '03' | '04';
+  shortLabel: string;
   title: string;
-  tools: string;
-  detail: string;
-}
-
-export interface VerifiedEpisode {
-  code: string;
-  title: string;
-  status: string;
+  summary: string;
+  tools: string[];
+  highlights: string[];
 }
 
 export const REELS_CHANNELS: ReelsChannel[] = [
@@ -26,7 +23,7 @@ export const REELS_CHANNELS: ReelsChannel[] = [
     platform: 'YouTube Shorts',
     handle: 'Yashoo (@Yasen-A7med)',
     url: 'https://www.youtube.com/@Yasen-A7med',
-    description: 'Interactive English speaking shorts published daily at 6:00 PM Cairo time.',
+    description: 'Interactive English speaking shorts published automatically.',
     accentColor: '#ff4e45',
   },
   {
@@ -34,7 +31,7 @@ export const REELS_CHANNELS: ReelsChannel[] = [
     platform: 'TikTok',
     handle: '@yasen.ahmed.saleh',
     url: 'https://www.tiktok.com/@yasen.ahmed.saleh',
-    description: 'Vertical 9:16 doodle episodes with timed YOU reply lines and punchy hooks.',
+    description: 'Vertical 9:16 doodle episodes with timed reply beats.',
     accentColor: '#69f0e4',
   },
   {
@@ -42,7 +39,7 @@ export const REELS_CHANNELS: ReelsChannel[] = [
     platform: 'Facebook Page',
     handle: 'Yashoo (Reels)',
     url: 'https://www.facebook.com/profile.php?id=61597309711619',
-    description: 'Daily Reels mirror with community comments and discussion threads.',
+    description: 'Automated Reels mirror with community comment threads.',
     accentColor: '#6ea8fe',
   },
   {
@@ -57,40 +54,59 @@ export const REELS_CHANNELS: ReelsChannel[] = [
 
 export const REELS_PIPELINE_STAGES: PipelineStage[] = [
   {
+    id: 'brain',
     step: '01',
-    title: 'Multi-Agent Scripting & Direction',
-    tools: 'GitHub Actions · Gemini Omni · Google Flow · Jules',
-    detail:
-      'Agents scan trending topics, create EP0* episode folders with script.json, pick from 21 indie-doodle environments, and rotate 10 character outfits so episodes never repeat.',
+    shortLabel: 'Multi-Agent Brain',
+    title: 'Multi-Agent Brain',
+    summary:
+      'Coordinated AI agents plan, script, debug, and wire the entire Yashoo Reels ecosystem.',
+    tools: ['Multi-Agent Orchestration', 'script.json', 'Self-Debugging', 'Hub Provisioning'],
+    highlights: [
+      'AI agents coordinate across tasks to generate structured episode configs (script.json).',
+      'Agents diagnose and fix their own rendering and integration errors across pipeline runs.',
+      'Even created and configured the live social channels plus this reels.yashoo.me hub.',
+    ],
   },
   {
+    id: 'render',
     step: '02',
-    title: 'Cloud Voice, Render & Vision QA',
-    tools: 'Gemini TTS · faster-whisper · HyperFrames · FFmpeg',
-    detail:
-      'Synthesizes voice audio, aligns word-level timings, renders 1080×1920 @ 30fps vertical video, normalizes loudness to -14 LUFS, and runs automated Vision QA checks.',
+    shortLabel: 'Cloud Render',
+    title: 'Cloud Render Pipeline',
+    summary:
+      'Automated cloud workflows turn episode specs into finished vertical MP4s with zero manual editing.',
+    tools: ['GitHub Actions', 'Gemini Omni', 'Google Flow', 'Jules'],
+    highlights: [
+      'Episode generation and cloud rendering are orchestrated end-to-end inside GitHub Actions.',
+      'Powered by AI media and coding agents including Gemini Omni, Google Flow, and Jules.',
+      'Produces crisp 9:16 vertical shorts with automated voice synthesis and quality checks.',
+    ],
   },
   {
+    id: 'bridge',
     step: '03',
+    shortLabel: 'Drive Bridge',
     title: 'Yashoo Drive Bridge',
-    tools: 'Google Apps Script · Drive v3 Resumable Uploads',
-    detail:
-      'Secret-authenticated POST web app that streams finished MP4s directly from GitHub Actions into Google Drive while cleaning duplicates and bypassing quota walls.',
+    summary:
+      'Custom Google Apps Script bridge streams rendered MP4s straight into Google Drive without quota errors.',
+    tools: ['Google Apps Script', 'Drive v3 Resumable', 'Secret POST Auth', 'Auto-Deduplication'],
+    highlights: [
+      'Uses Drive v3 Resumable Uploads to stream large rendered MP4s directly from GitHub Actions.',
+      'Every incoming transfer is protected with secret-authenticated POST verification.',
+      'Runs automatic duplicate cleanup to prevent storage bloat and bypass quota errors.',
+    ],
   },
   {
+    id: 'ops',
     step: '04',
-    title: 'Publishing & Event Alerts',
-    tools: 'Muse · Buffer · Make · WhatsApp Alerts',
-    detail:
-      'Preps daily releases at 5:30 PM and publishes at 6:00 PM across YouTube, TikTok, Facebook, and Instagram. Instant WhatsApp notifications replaced wasteful 30-min polling loops.',
+    shortLabel: 'Publish & Ops',
+    title: 'Autonomous Publishing & Cost Ops',
+    summary:
+      'Automated daily cross-platform publishing paired with event-driven alerts to slash token burn.',
+    tools: ['Muse', 'WhatsApp Alerts', '4 Live Channels', 'Zero Polling'],
+    highlights: [
+      'Muse handles daily automated prep and cross-platform publishing to YouTube, TikTok, Facebook, and Instagram.',
+      'Instant WhatsApp event notifications replaced wasteful 30-minute polling loops.',
+      'Event-driven coordination keeps cloud runs fast, lean, and far lower in token cost.',
+    ],
   },
-];
-
-export const RECENT_EPISODES: VerifiedEpisode[] = [
-  { code: 'EP16', title: 'Why Generic Horoscopes Feel Made for You', status: 'Verified' },
-  { code: 'EP15', title: 'WOOP: The Four-Step Fix for Phone Scrolling', status: 'Verified' },
-  { code: 'EP14', title: 'Why a Small Mistake Makes You More Likable', status: 'Verified' },
-  { code: 'EP13', title: "Too Many Choices? Here's the Fix", status: 'Verified' },
-  { code: 'EP12', title: 'One-Hour Tasks Always Take Three', status: 'Verified' },
-  { code: 'EP11', title: "You Can't Change People... Until You Do", status: 'Verified' },
 ];

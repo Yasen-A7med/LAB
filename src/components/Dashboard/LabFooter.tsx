@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
+import { playButtonHover, playLaunchClick } from './soundFx';
 
 interface LabFooterProps {
   footerRef?: React.RefObject<HTMLElement | null>;
@@ -9,6 +10,7 @@ export const LabFooter: React.FC<LabFooterProps> = ({ footerRef }) => {
   const [copiedKey, setCopiedKey] = useState<'phone' | 'email' | null>(null);
 
   const handleCopy = (value: string, key: 'phone' | 'email') => {
+    playLaunchClick();
     const triggerFeedback = () => {
       setCopiedKey(key);
       window.setTimeout(() => {
@@ -54,6 +56,7 @@ export const LabFooter: React.FC<LabFooterProps> = ({ footerRef }) => {
             <button
               type="button"
               className="footer-row"
+              onMouseEnter={playButtonHover}
               onClick={() => handleCopy('+201128209072', 'phone')}
               aria-label="Copy phone number +20 11 28209072"
             >
@@ -80,6 +83,7 @@ export const LabFooter: React.FC<LabFooterProps> = ({ footerRef }) => {
             <button
               type="button"
               className="footer-row"
+              onMouseEnter={playButtonHover}
               onClick={() => handleCopy('ya3777250@gmail.com', 'email')}
               aria-label="Copy email address ya3777250@gmail.com"
             >
@@ -108,6 +112,8 @@ export const LabFooter: React.FC<LabFooterProps> = ({ footerRef }) => {
               target="_blank"
               rel="noopener noreferrer"
               className="footer-row"
+              onMouseEnter={playButtonHover}
+              onClick={playLaunchClick}
             >
               <span className="footer-label">Linktree</span>
               <span className="footer-row-right">
@@ -125,6 +131,8 @@ export const LabFooter: React.FC<LabFooterProps> = ({ footerRef }) => {
               target="_blank"
               rel="noopener noreferrer"
               className="footer-row"
+              onMouseEnter={playButtonHover}
+              onClick={playLaunchClick}
             >
               <span className="footer-label">GitHub</span>
               <span className="footer-row-right">
