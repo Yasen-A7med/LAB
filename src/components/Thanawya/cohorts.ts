@@ -12,7 +12,7 @@ export const THANAWYA_COHORTS: ThanawyaCohort[] = [
     year: '2026',
     label: '2026',
     title: 'نتيجة الثانوية العامة 2026',
-    dataUrl: '/thanawya/data.json.gz',
+    dataUrl: '/thanawya/archive-2026.gz',
     available: true,
   },
   {

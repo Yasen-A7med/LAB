@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence, type Transition } from 'framer-motion';
 import {
   ArrowRight,
@@ -10,12 +10,15 @@ import {
   Sparkles,
   Filter,
   Award,
+  Zap,
 } from 'lucide-react';
-import type { ThanawyaProps, Record4 } from './Thanawya/types';
+import type { ThanawyaProps, Record4, WorkerResultItem } from './Thanawya/types';
 import { THANAWYA_COHORTS } from './Thanawya/cohorts';
 import { useThanawyaWorker } from './Thanawya/hooks/useThanawyaWorker';
 import { ThanawyaSearchBar } from './Thanawya/components/ThanawyaSearchBar';
 import { StudentResultCard } from './Thanawya/components/StudentResultCard';
+import { StudentDetailModal } from './Thanawya/components/StudentDetailModal';
+import { formatCopyText, formatShareText } from './Thanawya/utils/recordMeta';
 
 const SPRING_TRANSITION: Transition = { type: 'spring', stiffness: 380, damping: 32 };
 
@@ -28,11 +31,15 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
     isReady,
     progressPct,
     loadMsg,
+    totalRecords,
     casesList,
+    caseCounts,
     errorMsg,
     query,
     setQuery,
     statusFilter,
+    minScore,
+    maxScore,
     sortBy,
     subFilterText,
     searching,
@@ -40,38 +47,37 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
     results,
     totalMatches,
     page,
-    setPage,
     totalPages,
+    searchTimeMs,
+    fuzzyFallback,
     dispatchSearch,
+    handleClearQuery,
     handleSubFilterChange,
     handleStatusFilterChange,
+    handleScoreRangeChange,
     handleSortByChange,
+    handlePageChange,
   } = useThanawyaWorker(selectedCohort);
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [selectedItem, setSelectedItem] = useState<WorkerResultItem | null>(null);
+  const resultsTopRef = useRef<HTMLDivElement>(null);
 
   const handleCopyResult = (rec: Record4) => {
-    const seat = rec[0];
-    const name = rec[1];
-    const score = rec[2];
-    const caseName = casesList[rec[3]] || '';
-    const perc = !isNaN(parseFloat(score)) ? ((parseFloat(score) / 320) * 100).toFixed(1) + '%' : '';
-
-    const text = `🎓 نتيجة الطالب: ${name}\n🔢 رقم الجلوس: ${seat}\n📊 المجموع: ${score} (${perc})\n📌 الحالة: ${caseName}`;
+    const text = formatCopyText(rec, casesList, selectedCohort.year);
     navigator.clipboard.writeText(text);
-    setCopiedId(seat);
+    setCopiedId(rec[0]);
     setTimeout(() => setCopiedId(null), 2000);
   };
 
   const handleShareResult = (rec: Record4) => {
-    const seat = rec[0];
-    const name = rec[1];
-    const score = rec[2];
-    const caseName = casesList[rec[3]] || '';
-    const perc = !isNaN(parseFloat(score)) ? ((parseFloat(score) / 320) * 100).toFixed(1) + '%' : '';
-
-    const text = `🎓 نتيجة الثانوية العامة 2026\n👤 ${name}\n🔢 رقم الجلوس: ${seat}\n📊 المجموع: ${score} (${perc})\n📌 الحالة: ${caseName}`;
+    const text = formatShareText(rec, casesList, selectedCohort.year);
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+  };
+
+  const goToPage = (nextPage: number) => {
+    handlePageChange(nextPage);
+    resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
@@ -96,6 +102,7 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
         <header className="relative z-10 max-w-4xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <motion.button
+              type="button"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={onBack}
@@ -127,7 +134,10 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
                 <button
                   key={cohort.year}
                   type="button"
-                  onClick={() => setSelectedYear(cohort.year)}
+                  onClick={() => {
+                    setSelectedItem(null);
+                    setSelectedYear(cohort.year);
+                  }}
                   className={`relative px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     active ? 'text-[#0F235C]' : 'text-blue-100 hover:text-white'
                   }`}
@@ -152,7 +162,7 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
             <span>دفعة {selectedCohort.label} · استعلام فوري محلي</span>
           </div>
           <p className="text-xs sm:text-sm text-blue-100 max-w-lg mx-auto">
-            ابحث بالاسم أو رقم الجلوس مع فرز سريع وفلاتر الحالة وحساب النسبة المئوية تلقائياً.
+            ابحث بالاسم أو رقم الجلوس مع فرز سريع وفلاتر الحالة وحساب النسبة المئوية والترتيب بدقة.
           </p>
         </div>
       </div>
@@ -206,7 +216,7 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
                   style={{ background: 'linear-gradient(90deg, #1E3A8A 0%, #2563EB 65%, #D97706 100%)' }}
                   initial={{ width: '0%' }}
                   animate={{ width: `${progressPct}%` }}
-                  transition={{ duration: 0.3, ease: 'easeOut' }}
+                  transition={{ duration: 0.25, ease: 'easeOut' }}
                 />
               </div>
 
@@ -229,46 +239,72 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
             <ThanawyaSearchBar
               query={query}
               onQueryChange={setQuery}
+              onClearQuery={handleClearQuery}
               onSearch={() => dispatchSearch({ page: 1 })}
               searching={searching}
+              totalRecords={totalRecords}
               casesList={casesList}
+              caseCounts={caseCounts}
               statusFilter={statusFilter}
               onStatusFilterChange={handleStatusFilterChange}
+              minScore={minScore}
+              maxScore={maxScore}
+              onScoreRangeChange={handleScoreRangeChange}
               sortBy={sortBy}
               onSortByChange={handleSortByChange}
               springTransition={SPRING_TRANSITION}
             />
 
             {searched && (
-              <div className="space-y-4 pt-2">
+              <div ref={resultsTopRef} className="space-y-4 pt-2 scroll-mt-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-[#CBD5E1] rounded-2xl p-3.5 shadow-sm">
-                  <div className="text-xs text-[#334155] font-bold flex items-center gap-2">
+                  <div className="text-xs text-[#334155] font-bold flex flex-wrap items-center gap-2">
                     <span className="px-2.5 py-1 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] font-extrabold text-sm tabular-nums">
                       {totalMatches.toLocaleString('ar-EG')}
                     </span>
                     <span>نتيجة مطابقة</span>
+                    {searchTimeMs !== null && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#64748B] tabular-nums">
+                        <Zap size={12} className="text-[#D97706]" />
+                        {searchTimeMs} مللي ثانية
+                      </span>
+                    )}
                   </div>
 
-                  {totalMatches > 1 && (
+                  {/* Keep sub-filter visible whenever there are >1 matches OR an active sub-filter */}
+                  {(totalMatches > 1 || subFilterText.length > 0) && (
                     <div className="flex items-center gap-2 bg-[#F4F6FA] border border-[#CBD5E1] rounded-xl px-3 py-1.5 flex-1 max-w-full sm:max-w-[300px]">
                       <Filter size={14} className="text-[#1D4ED8] shrink-0" />
                       <input
                         type="text"
                         value={subFilterText}
                         onChange={(e) => handleSubFilterChange(e.target.value)}
-                        placeholder="فلترة داخل النتائج..."
+                        placeholder="فلترة داخل كل النتائج..."
                         className="w-full bg-transparent border-none outline-none text-[#0F172A] text-xs py-1 placeholder:text-[#94A3B8]"
                         autoComplete="off"
                         spellCheck={false}
                       />
                       {subFilterText && (
-                        <button onClick={() => handleSubFilterChange('')} className="text-[#64748B] hover:text-[#0F172A]">
+                        <button
+                          type="button"
+                          onClick={() => handleSubFilterChange('')}
+                          className="text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                          title="مسح الفلترة"
+                        >
                           <X size={14} />
                         </button>
                       )}
                     </div>
                   )}
                 </div>
+
+                {/* Fuzzy / Phonetic Fallback Notice */}
+                {fuzzyFallback && totalMatches > 0 && (
+                  <div className="bg-[#FEF3C7]/70 border border-[#F59E0B]/40 rounded-xl px-4 py-2.5 text-xs text-[#92400E] font-semibold flex items-center gap-2">
+                    <Sparkles size={14} className="text-[#D97706] shrink-0" />
+                    <span>لم نعثر على تطابق حرفي، تم عرض أقرب نتائج بالتصحيح الذكي للإملاء والحروف المتشابهة.</span>
+                  </div>
+                )}
 
                 {results.length > 0 ? (
                   <>
@@ -277,17 +313,18 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
                       initial="hidden"
                       animate="visible"
                       variants={{
-                        visible: { transition: { staggerChildren: 0.04 } },
+                        visible: { transition: { staggerChildren: 0.03 } },
                       }}
                     >
-                      {results.map(({ rec }, i) => (
+                      {results.map((item) => (
                         <StudentResultCard
-                          key={i}
-                          rec={rec}
+                          key={item.rec[0]}
+                          rec={item.rec}
                           casesList={casesList}
                           copiedId={copiedId}
                           onCopy={handleCopyResult}
                           onShare={handleShareResult}
+                          onSelect={() => setSelectedItem(item)}
                           springTransition={SPRING_TRANSITION}
                         />
                       ))}
@@ -296,31 +333,27 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
                     {totalPages > 1 && (
                       <div className="flex items-center justify-center gap-2 pt-4">
                         <motion.button
+                          type="button"
                           whileTap={{ scale: 0.9 }}
-                          onClick={() => {
-                            const p = Math.max(1, page - 1);
-                            setPage(p);
-                            dispatchSearch({ page: p });
-                          }}
+                          onClick={() => goToPage(Math.max(1, page - 1))}
                           disabled={page === 1}
                           className="p-2.5 rounded-xl border border-[#CBD5E1] bg-white text-[#334155] disabled:opacity-35 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
+                          aria-label="الصفحة السابقة"
                         >
                           <ChevronRight size={18} />
                         </motion.button>
 
-                        <span className="text-xs text-[#334155] font-bold px-3">
-                          صفحة {page} من {totalPages}
+                        <span className="text-xs text-[#334155] font-bold px-3 tabular-nums">
+                          صفحة {page.toLocaleString('ar-EG')} من {totalPages.toLocaleString('ar-EG')}
                         </span>
 
                         <motion.button
+                          type="button"
                           whileTap={{ scale: 0.9 }}
-                          onClick={() => {
-                            const p = Math.min(totalPages, page + 1);
-                            setPage(p);
-                            dispatchSearch({ page: p });
-                          }}
+                          onClick={() => goToPage(Math.min(totalPages, page + 1))}
                           disabled={page === totalPages}
                           className="p-2.5 rounded-xl border border-[#CBD5E1] bg-white text-[#334155] disabled:opacity-35 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
+                          aria-label="الصفحة التالية"
                         >
                           <ChevronLeft size={18} />
                         </motion.button>
@@ -328,8 +361,17 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
                     )}
                   </>
                 ) : (
-                  <div className="bg-white border border-[#CBD5E1] rounded-2xl p-8 text-center text-[#64748B] text-xs font-medium">
-                    لم يتم العثور على نتائج تطابق معلومات بحثك.
+                  <div className="bg-white border border-[#CBD5E1] rounded-2xl p-8 text-center text-[#64748B] text-xs font-medium space-y-2">
+                    <p>لم يتم العثور على نتائج تطابق معلومات بحثك.</p>
+                    {subFilterText && (
+                      <button
+                        type="button"
+                        onClick={() => handleSubFilterChange('')}
+                        className="px-4 py-1.5 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] font-bold hover:bg-blue-100 cursor-pointer"
+                      >
+                        مسح الفلترة داخل النتائج
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -337,6 +379,18 @@ export const Thanawya: React.FC<ThanawyaProps> = ({ onBack }) => {
           </div>
         )}
       </main>
+
+      {/* Student Detail Modal / Bottom Sheet */}
+      <StudentDetailModal
+        item={selectedItem}
+        casesList={casesList}
+        cohortYear={selectedCohort.year}
+        copiedId={copiedId}
+        onCopy={handleCopyResult}
+        onShare={handleShareResult}
+        onClose={() => setSelectedItem(null)}
+        springTransition={SPRING_TRANSITION}
+      />
     </div>
   );
 };
