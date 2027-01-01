@@ -1,0 +1,30 @@
+{
+  "name": "Yashoo LAB",
+  "short_name": "Yashoo LAB",
+  "description": "AI Systems Builder & Full-Stack Engineering Portfolio by Yasen Ahmed.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050604",
+  "theme_color": "#050604",
+  "icons": [
+    {
+      "src": "/icon-192-v2.png?v=20270101",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512-v2.png?v=20270101",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512-v2.png?v=20270101",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

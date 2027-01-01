@@ -5,8 +5,14 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Cpu,
+  MessageCircle,
+  MessageSquareText,
   Radio,
+  Send,
+  ShieldCheck,
+  Sparkles,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -20,7 +26,14 @@ import {
   playToggleSound,
   setSoundMuted,
 } from '../Dashboard/soundFx';
-import { REELS_CHANNELS, REELS_PIPELINE_STAGES, type ReelsChannel } from './reelsData';
+import {
+  DAILY_AUTOPILOT_STEPS,
+  REELS_CHANNELS,
+  REELS_PIPELINE_STAGES,
+  REELS_TRANSPARENCY_FACTS,
+  type DailyAutopilotStep,
+  type ReelsChannel,
+} from './reelsData';
 import './reelsHub.css';
 
 interface YashooReelsHubProps {
@@ -69,6 +82,20 @@ const ChannelIcon: React.FC<{ id: ReelsChannel['id'] }> = ({ id }) => {
   }
 };
 
+const StepIcon: React.FC<{ id: DailyAutopilotStep['id'] }> = ({ id }) => {
+  switch (id) {
+    case 'production':
+      return <Sparkles size={20} aria-hidden="true" />;
+    case 'publishing':
+      return <Send size={19} aria-hidden="true" />;
+    case 'replies':
+      return <MessageSquareText size={20} aria-hidden="true" />;
+    case 'report':
+    default:
+      return <MessageCircle size={20} aria-hidden="true" />;
+  }
+};
+
 export const YashooReelsHub: React.FC<YashooReelsHubProps> = ({ onBack }) => {
   const onSubdomain = isReelsHost();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -96,10 +123,6 @@ export const YashooReelsHub: React.FC<YashooReelsHubProps> = ({ onBack }) => {
   }, []);
 
   const handleSelectStage = (idx: number) => {
-    if (idx === activeStageIndex) {
-      playNodeSelect();
-      return;
-    }
     setActiveStageIndex(idx);
     playNodeSelect();
   };
@@ -178,7 +201,7 @@ export const YashooReelsHub: React.FC<YashooReelsHubProps> = ({ onBack }) => {
           <div className="reels-header-right">
             <div className="reels-status-pill">
               <span className="reels-status-dot" aria-hidden="true" />
-              <span className="reels-status-text">AUTONOMOUS AI FACTORY</span>
+              <span className="reels-status-text">DAILY AUTOPILOT · $0/MO</span>
             </div>
 
             <button
@@ -202,7 +225,7 @@ export const YashooReelsHub: React.FC<YashooReelsHubProps> = ({ onBack }) => {
       </header>
 
       <main className="reels-container reels-main">
-        {/* Framed Banner + Official Square Logo Centerpiece */}
+        {/* Framed Banner + Official Logo Centerpiece */}
         <section className="reels-hero">
           <div className="reels-banner-frame">
             <img
@@ -231,8 +254,64 @@ export const YashooReelsHub: React.FC<YashooReelsHubProps> = ({ onBack }) => {
 
           <h1 className="reels-title">Yashoo Reels</h1>
           <p className="reels-subtitle">
-            Autonomous daily short-form video factory built by Yasen Ahmed — scripted, rendered, bridged, and published by coordinated AI agents.
+            A daily English Reels channel running on $0/month free-tier AI tools. Every day at 5:30 PM it renders a new video, then publishes to four platforms at 6:00 PM sharp. It also watches comments around the clock with automatic replies and sends a daily WhatsApp status report.
           </p>
+        </section>
+
+        {/* Simple Real-World Visual Autopilot Timeline */}
+        <section className="reels-section" aria-labelledby="daily-flow-heading">
+          <div className="reels-section-head">
+            <h2 id="daily-flow-heading" className="reels-section-title">
+              <Clock size={17} aria-hidden="true" />
+              How It Actually Runs Every Day
+            </h2>
+            <span className="reels-section-meta">30-SECOND OVERVIEW</span>
+          </div>
+
+          <div className="reels-timeline-grid">
+            {DAILY_AUTOPILOT_STEPS.map((item) => (
+              <article
+                key={item.id}
+                className={`reels-step-card${item.featured ? ' is-featured' : ''}`}
+                style={{ '--step-accent': item.accentColor } as React.CSSProperties}
+              >
+                <div className="reels-step-card-top">
+                  <span className="reels-step-icon">
+                    <StepIcon id={item.id} />
+                  </span>
+                  <div className="reels-step-badges">
+                    <span className="reels-step-time">{item.timeBadge}</span>
+                    {item.featured ? (
+                      <span className="reels-step-featured-tag">AUTO-ENGAGEMENT</span>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="reels-step-card-body">
+                  <span className="reels-step-num">STEP {item.step}</span>
+                  <h3 className="reels-step-title">{item.title}</h3>
+                  <p className="reels-step-summary">{item.summary}</p>
+                  <p className="reels-step-detail">{item.detail}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Real Stack & Transparency Strip */}
+        <section className="reels-transparency-section" aria-labelledby="transparency-heading">
+          <div className="reels-transparency-head">
+            <ShieldCheck size={16} aria-hidden="true" />
+            <h2 id="transparency-heading">Real Stack &amp; Transparency</h2>
+          </div>
+          <div className="reels-transparency-grid">
+            {REELS_TRANSPARENCY_FACTS.map((fact) => (
+              <div key={fact.label} className="reels-fact-chip">
+                <span className="reels-fact-label">{fact.label}</span>
+                <span className="reels-fact-value">{fact.value}</span>
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* Interactive Game-Portal Channel Grid */}
@@ -295,12 +374,12 @@ export const YashooReelsHub: React.FC<YashooReelsHubProps> = ({ onBack }) => {
           </div>
         </section>
 
-        {/* Interactive Pipeline Node Inspector */}
+        {/* Interactive Technical Pipeline Inspector */}
         <section className="reels-section" aria-labelledby="pipeline-heading">
           <div className="reels-section-head">
             <h2 id="pipeline-heading" className="reels-section-title">
               <Cpu size={17} aria-hidden="true" />
-              How the AI Factory Runs
+              Under the Hood (For Engineers)
             </h2>
             <span className="reels-section-meta">INTERACTIVE INSPECTOR</span>
           </div>
@@ -402,7 +481,7 @@ export const YashooReelsHub: React.FC<YashooReelsHubProps> = ({ onBack }) => {
 
       <footer className="reels-footer">
         <div className="reels-container reels-footer-inner">
-          <span>© 2026 Yashoo Reels · Built by Yasen Ahmed</span>
+          <span>© 2027 Yashoo Reels · Built by Yasen Ahmed</span>
           <div className="reels-footer-links">
             <a href="https://yashoo.me" onMouseEnter={playButtonHover} onClick={playLaunchClick}>
               yashoo.me
