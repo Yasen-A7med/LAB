@@ -55,7 +55,7 @@ export const REELS_CHANNELS: ReelsChannel[] = [
     platform: 'Facebook Page',
     handle: 'Yashoo (Reels)',
     url: 'https://www.facebook.com/profile.php?id=61597309711619',
-    description: 'Auto-published Reels with 24/7 smart auto-replies.',
+    description: 'Auto-published Reels with daily 5:30–6:00 PM smart auto-replies.',
     accentColor: '#6ea8fe',
   },
   {
@@ -92,11 +92,11 @@ export const DAILY_AUTOPILOT_STEPS: DailyAutopilotStep[] = [
   {
     id: 'replies',
     step: '03',
-    timeBadge: 'AUTO-ENGAGEMENT · 24/7',
+    timeBadge: '5:30–6:00 PM DAILY',
     title: 'Comment Monitoring & Smart Auto-Replies',
-    summary: 'Watches incoming comments and sends natural automatic replies.',
+    summary: 'Replies to all new viewer comments during the daily 5:30–6:00 PM run.',
     detail:
-      'Once an episode is live, the bot checks new viewer comments 24/7. It writes natural, relevant replies so discussions stay active without typing by hand.',
+      'Every day between 5:30 PM and 6:00 PM, while the pipeline is active, it scans all new viewer comments across published posts and sends natural, relevant replies automatically.',
     featured: true,
     accentColor: '#7ee787',
   },
@@ -116,7 +116,7 @@ export const REELS_TRANSPARENCY_FACTS: TransparencyFact[] = [
   { label: 'MONTHLY COST', value: '$0 / month (free-tier AI)' },
   { label: 'DAILY BUILD', value: '5:30 PM automated render' },
   { label: 'AUTO PUBLISH', value: '6:00 PM on 4 platforms' },
-  { label: 'ENGAGEMENT', value: 'Automated comment replies' },
+  { label: 'ENGAGEMENT', value: 'Daily 5:30–6:00 PM auto-replies' },
   { label: 'MONITORING', value: 'Daily WhatsApp report' },
   { label: 'STORAGE BRIDGE', value: 'Drive v3 resumable upload' },
 ];
@@ -156,10 +156,10 @@ export const REELS_PIPELINE_STAGES: PipelineStage[] = [
     shortLabel: 'Auto Replies',
     title: 'Automated Comment Monitoring & Replies',
     summary:
-      'Monitors incoming viewer comments 24/7 and posts natural smart auto-replies.',
-    tools: ['Comment Watcher', 'Context-Aware Replies', '24/7 Loop', 'Community Ops'],
+      'During the daily 5:30–6:00 PM run window, the workflow checks all incoming viewer comments and posts natural smart replies.',
+    tools: ['Comment Watcher', 'Context-Aware Replies', '5:30–6:00 PM Batch', 'Community Ops'],
     highlights: [
-      'Polls new comments around the clock.',
+      'Scans all new viewer comments during the daily 5:30–6:00 PM working window instead of running 24/7.',
       'Writes natural, topic-relevant replies to viewer questions and reactions directly on each post.',
       'Keeps discussions active without manual replying.',
     ],

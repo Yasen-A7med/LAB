@@ -254,7 +254,7 @@ export const YashooReelsHub: React.FC<YashooReelsHubProps> = ({ onBack }) => {
 
           <h1 className="reels-title">Yashoo Reels</h1>
           <p className="reels-subtitle">
-            A daily English Reels channel running on $0/month free-tier AI tools. Every day at 5:30 PM it renders a new video, then publishes to four platforms at 6:00 PM sharp. It also watches comments around the clock with automatic replies and sends a daily WhatsApp status report.
+            A daily English Reels channel running on $0/month free-tier AI tools. Every day at 5:30 PM it renders a new video, then publishes to four platforms at 6:00 PM sharp. During that 5:30–6:00 PM window, it also replies to every new viewer comment automatically, then sends a daily WhatsApp status report.
           </p>
         </section>
 
